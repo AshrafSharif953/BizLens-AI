@@ -31,7 +31,7 @@ html, body, [class*="css"], .stApp {{ font-family: 'Cairo', 'Inter', system-ui, 
 [data-testid="stMainBlockContainer"], [data-testid="stAppViewContainer"] .main .block-container {{ direction: {direction}; text-align: {align}; padding-top: 1.4rem; max-width: 1280px; }}
 [data-testid="stSidebar"] {{ background: {side}; }}
 [data-testid="stSidebar"] * {{ color: #E8EEF8 !important; }}
-[data-testid="stSidebar"] [data-baseweb="select"] * {{ color: #fff !important; -webkit-text-fill-color: #fff !important; }}
+[data-testid="stSidebar"] [data-testid="stSelectbox"] * {{ background-color: #1B3358 !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }}
 [data-testid="stSidebar"] [data-baseweb="select"] > div {{ background: rgba(255,255,255,.10) !important; border-color: rgba(255,255,255,.25) !important; }}
 [data-testid="stSidebar"] .stRadio label {{ padding: 6px 10px; border-radius: 10px; }}
 [data-testid="stSidebar"] .stRadio label:hover {{ background: rgba(255,255,255,.08); }}
