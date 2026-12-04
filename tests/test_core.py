@@ -267,3 +267,38 @@ def test_brief_and_quality(frame):
         pdf = brief.build_brief(frame, lg, "EGP", "Test")
         assert pdf[:4] == b"%PDF"
     assert "total" in shop.quality_report(frame)
+
+
+import pytest as _pt
+
+
+@_pt.mark.parametrize("q,key", [
+    ("الدنيا ماشية ازاي الشهر ده", "summary"),
+    ("ايه اللي بيخسرنا", "review"),
+    ("هنبيع كام الشهر الجاي", "forecast"),
+    ("مين احسن عميل عندنا", "rank"),
+    ("كام اوردر اتلغى", None),
+])
+def test_egyptian_dialect(frame, q, key):
+    a = assistant.ask(q, frame)
+    assert a.ok
+    if key:
+        assert a.key.startswith(key) or a.key == key
+
+
+def test_messy_header_and_totals():
+    from rasdix import loader
+    csv = "تقرير المبيعات,,,\n,,,\nالتاريخ,المنتج,الكمية,الايراد\n2025-01-01,شاي,2,100\n2025-01-02,سكر,1,50\nالإجمالي,,3,150\n"
+    lf = loader.load_bytes("m.csv", csv.encode("utf-8"))
+    assert list(lf.df.columns)[:2] == ["التاريخ", "المنتج"]
+    assert len(lf.df) == 2
+
+
+def test_debt_aging():
+    from rasdix import debt
+    import pandas as pd
+    d = debt.aging(pd.DataFrame({"customer": ["A", "B", "", "C"], "amount": [100, 50, 10, 0], "due": ["2026-01-01", "2026-03-10", "2026-01-01", "2026-01-01"]}), "2026-03-15")
+    assert list(d["customer"]) == ["A", "B"]
+    assert d.iloc[0]["bucket"] == "d61_plus" and d.iloc[1]["bucket"] == "d1_30"
+    assert debt.summary(d)["total"] == 150
+    assert "100" in debt.reminder("A", 100, 5, "en")

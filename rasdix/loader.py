@@ -99,11 +99,52 @@ def load_bytes(name: str, data: bytes, sheet: str | None = None) -> LoadedFile:
         lf = LoadedFile(name, df, None, None, enc)
     if len(lf.df) > MAX_ROWS:
         raise LoadError("too_many_rows", rows=MAX_ROWS)
-    lf.df = lf.df.dropna(how="all").dropna(axis=1, how="all").reset_index(drop=True)
+    lf.df = fix_header(lf.df.dropna(how="all").dropna(axis=1, how="all").reset_index(drop=True))
+    lf.df = drop_total_rows(lf.df)
     lf.df.columns = [str(c).strip() for c in lf.df.columns]
     if lf.df.empty:
         raise LoadError("empty_file")
     return lf
+
+
+TOTAL_WORDS = ("total", "grand total", "subtotal", "sum", "الاجمالي", "إجمالي", "اجمالي", "الإجمالي", "المجموع", "مجموع", "الجملة", "جمله")
+
+
+def _bad_header(cols) -> bool:
+    cols = [str(c) for c in cols]
+    bad = sum(1 for c in cols if c.startswith("Unnamed") or c.strip().replace(".", "", 1).isdigit())
+    return bad >= max(2, len(cols) * 0.4)
+
+
+def fix_header(df: pd.DataFrame) -> pd.DataFrame:
+    """Messy sheets often start with a title or blank rows. Find the real header row in the first 15 rows."""
+    if not _bad_header(df.columns):
+        return df
+    n = len(df.columns)
+    for i in range(min(15, len(df))):
+        row = df.iloc[i]
+        texts = [v for v in row if isinstance(v, str) and v.strip() and not v.strip().replace(".", "", 1).isdigit()]
+        if len(texts) >= max(2, n * 0.6):
+            out = df.iloc[i + 1:].copy()
+            names, seen = [], {}
+            for j, v in enumerate(row):
+                nm = str(v).strip() if isinstance(v, str) and v.strip() else f"col_{j + 1}"
+                seen[nm] = seen.get(nm, 0) + 1
+                names.append(nm if seen[nm] == 1 else f"{nm}_{seen[nm]}")
+            out.columns = names
+            return out.dropna(how="all").reset_index(drop=True)
+    return df
+
+
+def drop_total_rows(df: pd.DataFrame) -> pd.DataFrame:
+    """Remove summary rows ("Total", "الإجمالي") that would be double counted."""
+    if df.empty:
+        return df
+    def is_total(row) -> bool:
+        vals = [str(v).strip().lower() for v in row.iloc[:3] if isinstance(v, str)]
+        return any(v in TOTAL_WORDS for v in vals)
+    mask = df.apply(is_total, axis=1)
+    return df[~mask].reset_index(drop=True) if mask.any() else df
 
 
 def neutralize_formulas(df: pd.DataFrame) -> pd.DataFrame:

@@ -15,7 +15,7 @@ from rasdix import __version__
 from rasdix import anomaly as anom
 from rasdix import assistant as asst
 from rasdix import charts, cleaning, customers as cust, forecast as fc, i18n, brief, insights, llm, loader, metrics as mt, shop
-from rasdix import health
+from rasdix import debt, health
 from rasdix import products as prod
 from rasdix import reports, schema, theme
 from rasdix.filters import Filters, apply_filters, previous_period
@@ -429,6 +429,10 @@ def health_card(df):
       <div class="lbl">{t("health_title")}</div>
       <div class="val" style="color:{col}">{h["score"]}<span style="font-size:.5em;opacity:.7"> / 100</span> &nbsp;<span style="font-size:.5em">{t("h_" + h["level"])}</span></div>
       <div class="bl-muted" style="margin:4px 0 8px">{t("health_sub")}</div>{chips}</div>''', unsafe_allow_html=True)
+    with st.expander(t("why_title")):
+        st.caption(t("why_head"))
+        rows = [{t("why_val"): (f'{p["value"]:.0f}%' if p["value"] == p["value"] else "-"), t("why_pts"): f'{p["points"]:g}/{p["max"]}', t("why_tip"): t("tip_" + p["key"]), "": t(p["key"])} for p in h["parts"]]
+        st.dataframe(pd.DataFrame(rows)[["", t("why_val"), t("why_pts"), t("why_tip")]], hide_index=True, use_container_width=True)
 
 
 def page_overview():
@@ -815,6 +819,27 @@ def page_assistant():
             _answer_block(m["ans"], m["text"], f"chat{i}")
 
 
+def debt_section(cur):
+    st.subheader(t("debt_title"))
+    st.caption(t("debt_sub"))
+    base = st.session_state.get("debts", pd.DataFrame({"customer": pd.Series(dtype="string"), "amount": pd.Series(dtype="float"), "due": pd.Series(dtype="datetime64[ns]")}))
+    ed = st.data_editor(base, num_rows="dynamic", use_container_width=True, key="debt_ed", column_config={
+        "customer": st.column_config.TextColumn(t("debt_cust")), "amount": st.column_config.NumberColumn(t("debt_amt"), min_value=0.0),
+        "due": st.column_config.DateColumn(t("debt_due"))})
+    st.session_state["debts"] = ed
+    d = debt.aging(ed)
+    if d.empty:
+        st.caption(t("debt_none"))
+        return
+    sm = debt.summary(d)
+    st.write(t("debt_total", total=_iso(M(sm["total"])), n=_iso(sm["count"]), over=_iso(M(sm["overdue"]))))
+    st.bar_chart(pd.DataFrame({"x": [t("bk_" + b) for b in debt.BUCKETS], "v": [sm["by_bucket"][b] for b in debt.BUCKETS]}).set_index("x"))
+    who = st.selectbox(t("debt_pick"), [f'{r.customer} ({r.amount:,.0f})' for r in d.itertuples()])
+    r = d.iloc[[f'{x.customer} ({x.amount:,.0f})' for x in d.itertuples()].index(who)]
+    st.caption(t("debt_msg"))
+    st.code(debt.reminder(str(r["customer"]), float(r["amount"]), int(r["days_late"]), lang(), cur), language=None)
+
+
 def page_shop():
     st.title(t("shop_title"))
     st.caption(t("shop_intro"))
@@ -858,6 +883,7 @@ def page_shop():
     else:
         st.caption(t("due_sub"))
         tbl(ex)
+    debt_section(cur)
     st.subheader(t("days_title"))
     bd = shop.best_days(df, lang())
     st.bar_chart(bd.set_index("day"))

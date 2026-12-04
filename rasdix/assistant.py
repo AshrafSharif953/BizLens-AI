@@ -27,20 +27,20 @@ MONTHS = {
 MONTH_AR = {1: "يناير", 2: "فبراير", 3: "مارس", 4: "أبريل", 5: "مايو", 6: "يونيو", 7: "يوليو", 8: "أغسطس", 9: "سبتمبر", 10: "أكتوبر", 11: "نوفمبر", 12: "ديسمبر"}
 
 ENTITY = {
-    "product": ["product", "products", "item", "items", "منتج", "منتجات", "المنتجات", "المنتج", "صنف", "اصناف"],
+    "product": ["product", "products", "item", "items", "منتج", "منتجات", "المنتجات", "المنتج", "صنف", "اصناف", "بضاعه", "حاجه", "سلعه", "سلع"],
     "city": ["city", "cities", "region", "مدينه", "مدن", "المدن", "المدينه", "محافظه", "محافظات"],
-    "customer": ["customer", "customers", "client", "clients", "عميل", "عملاء", "العملاء", "العميل", "زبون", "زباين"],
+    "customer": ["customer", "customers", "client", "clients", "عميل", "عملاء", "العملاء", "العميل", "زبون", "زباين", "زبائن", "كستمر"],
     "category": ["category", "categories", "فئه", "فئات", "الفئات", "تصنيف", "تصنيفات", "قسم", "اقسام"],
     "payment": ["payment", "payments", "طريقه الدفع", "طرق الدفع", "الدفع"],
 }
 METRIC = {
-    "profit": ["profit", "profits", "ربح", "ارباح", "الارباح", "الربح", "صافي"],
-    "revenue": ["revenue", "sales", "income", "ايرادات", "الايرادات", "مبيعات", "المبيعات", "ايراد", "دخل"],
-    "orders": ["orders", "order", "طلبات", "الطلبات", "طلب"],
-    "customers": ["customers count", "number of customers", "how many customers", "عدد العملاء", "كم عميل", "كم عدد العملاء"],
+    "profit": ["profit", "profits", "ربح", "ارباح", "الارباح", "الربح", "صافي", "مكسب", "المكسب", "كسبنا", "كسب", "مكاسب"],
+    "revenue": ["revenue", "sales", "income", "ايرادات", "الايرادات", "مبيعات", "المبيعات", "ايراد", "دخل", "كسبنا", "بعنا", "بيع", "فلوس", "الفلوس", "كاش"],
+    "orders": ["orders", "order", "طلبات", "الطلبات", "طلب", "اوردر", "اوردرات", "الاوردرات"],
+    "customers": ["customers count", "number of customers", "how many customers", "عدد العملاء", "كم عميل", "كام عميل", "عدد الزباين", "كم عدد العملاء"],
     "aov": ["average order", "aov", "avg order", "متوسط قيمه الطلب", "متوسط الطلب", "متوسط قيمة الطلب"],
     "margin": ["margin", "هامش"],
-    "cancel": ["cancel", "cancellation", "cancelled", "canceled", "الغاء", "ملغي", "ملغيه", "الملغيه", "الغاءات", "المرتجعات"],
+    "cancel": ["cancel", "cancellation", "cancelled", "canceled", "الغاء", "كنسل", "اتلغي", "اتلغت", "مرتجع", "ملغي", "ملغيه", "الملغيه", "الغاءات", "المرتجعات"],
 }
 
 
@@ -142,23 +142,23 @@ def ask(question: str, frame: pd.DataFrame) -> Answer:
     if not q.strip() or frame.empty:
         return Answer("not_understood", ok=False)
 
-    if _has(q, ["ملخص", "summary", "summarize", "overview", "لخص", "اداء المتجر", "performance"]):
+    if _has(q, ["ملخص", "summary", "summarize", "overview", "الدنيا ماشيه", "ماشي ازاي", "الحال", "الاحوال", "عامل ايه", "حاله الشغل", "الشغل ماشي", "لخص", "اداء المتجر", "performance"]):
         return _summary(frame)
-    if _has(q, ["لماذا", "ليه", "why", "سبب", "اسباب"]) and _has(q, ["انخفض", "قلت", "نزلت", "انخفضت", "تراجع", "تراجعت", "drop", "dropped", "decrease", "decreased", "decline", "declined", "fell", "down", "lower", "نقص", "قل"]):
+    if _has(q, ["لماذا", "ليه", "ليش", "علشان ايه", "why", "سبب", "اسباب"]) and _has(q, ["انخفض", "قلت", "نزلت", "انخفضت", "تراجع", "تراجعت", "drop", "dropped", "decrease", "decreased", "decline", "declined", "fell", "down", "lower", "نقص", "قل", "وقعت", "وقع", "هبطت", "هبط", "قلت", "نزل"]):
         return _why_drop(frame)
-    if _has(q, ["تحتاج مراجعه", "مراجعه", "review", "problem", "problems", "خسر", "تخسر", "losing", "loss", "مشاكل", "مشكله"]) and (_entity(q, "product") == "product"):
+    if _has(q, ["تحتاج مراجعه", "مراجعه", "review", "problem", "problems", "خسر", "تخسر", "بتخسر", "بيخسر", "بيخسرنا", "خسرنا", "بتخسرنا", "بتضر", "بيضر", "خسارة", "خساره", "بتخسرنا", "عايزه تتراجع", "losing", "loss", "مشاكل", "مشكله"]) and (_entity(q, "product") == "product"):
         return _review(frame)
-    if _has(q, ["توقع", "توقعات", "forecast", "predict", "prediction", "next month", "الشهر القادم", "القادم", "future"]):
+    if _has(q, ["توقع", "توقعات", "forecast", "predict", "prediction", "next month", "الشهر القادم", "القادم", "الشهر الجاي", "الجاي", "هنبيع", "هيبقي", "هيبقى", "هنكسب", "future"]):
         return _forecast(frame)
-    if _has(q, ["شاذه", "غير طبيعيه", "anomaly", "anomalies", "unusual", "outlier", "outliers", "غريبه"]):
+    if _has(q, ["شاذه", "غير طبيعيه", "anomaly", "anomalies", "unusual", "outlier", "outliers", "غريبه", "حاجه غريبه", "مش طبيعي", "مش طبيعيه", "عجيبه"]):
         return _anomalies(frame)
     months = _months_in(q, frame)
     if len(months) >= 2 and (_has(q, ["قارن", "مقارنه", "compare", "comparison", "vs", "versus", "مقابل", "بين"]) or len(months) == 2):
         return _compare_months(frame, months[0], months[1], _metric(q))
     ent = _entity(q)
-    asks_rank = _has(q, ["افضل", "اعلي", "اكتر", "اكثر", "الاكثر", "اعلى", "top", "best", "highest", "biggest", "most", "leading"])
-    asks_worst = _has(q, ["اسوا", "اضعف", "اقل", "الاقل", "worst", "lowest", "least", "bottom", "weakest", "ضعيف"])
-    if ent and (asks_rank or asks_worst or _has(q, ["مين", "من هو", "من هي", "who", "which", "ما هي", "ما هو", "what are", "ايه", "اي", "أي"])) and not _has(q, ["كم عدد", "how many", "عدد"]):
+    asks_rank = _has(q, ["افضل", "اعلي", "اكتر", "اكثر", "الاكثر", "اعلى", "اغلي", "احسن", "الاحسن", "اشطر", "top", "best", "highest", "biggest", "most", "leading"])
+    asks_worst = _has(q, ["اسوا", "اضعف", "اقل", "الاقل", "worst", "lowest", "least", "bottom", "weakest", "ضعيف", "اوحش", "الاوحش", "وحش", "اقل حاجه"])
+    if ent and (asks_rank or asks_worst or _has(q, ["مين", "من هو", "من هي", "مين", "مين اللي", "فين", "who", "which", "ما هي", "ما هو", "what are", "ايه", "اي", "أي"])) and not _has(q, ["كم عدد", "how many", "عدد"]):
         return _rank(frame, ent, _metric(q), _number(q), ascending=asks_worst and not asks_rank)
     if months and len(months) == 1:
         return _single_month(frame, months[0], _metric(q))
