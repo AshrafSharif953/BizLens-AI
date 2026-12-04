@@ -1,8 +1,8 @@
-# Mizan | ميزان
+# Rebhly | ربحلي
 
 **Local-first business analytics for small stores. Your data never leaves your machine.**
 
-Mizan | ميزان turns a messy sales export (CSV or Excel) into clear answers: what sells, what loses money, which customers matter, what looks wrong, and what next month may look like. No accounts, no cloud, no paid APIs. Everything runs on your own computer.
+Rebhly | ربحلي turns a messy sales export (CSV or Excel) into clear answers: what sells, what loses money, which customers matter, what looks wrong, and what next month may look like. No accounts, no cloud, no paid APIs. Everything runs on your own computer.
 
 Arabic and English UI, dark and light themes, and one-click PDF/Excel/CSV reports.
 
@@ -31,8 +31,8 @@ Arabic and English UI, dark and light themes, and one-click PDF/Excel/CSV report
 ## Install and run
 
 ```bash
-git clone https://github.com/AshrafSharif953/BizLens-AI.git
-cd BizLens-AI
+git clone https://github.com/AshrafSharif953/Rebhly.git
+cd Rebhly
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 streamlit run app.py
@@ -57,7 +57,7 @@ python -m pytest -q
 
 ```
 app.py                  Streamlit app (12 pages)
-bizlens/                Core library (pure Python, no UI)
+rebhly/                Core library (pure Python, no UI)
   schema.py             Column detection & mapping
   loader.py             CSV/Excel loading
   cleaning.py           Cleaning pipeline + audit log

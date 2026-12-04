@@ -7,7 +7,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from bizlens import schema  # noqa: E402
+from rebhly import schema  # noqa: E402
 
 
 @pytest.fixture(scope="session")

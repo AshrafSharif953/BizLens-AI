@@ -1,6 +1,6 @@
 # Architecture
 
-Mizan | ميزان is deliberately simple: a pure-Python core library (`bizlens/`) plus a thin Streamlit UI (`app.py`).
+Rebhly | ربحلي is deliberately simple: a pure-Python core library (`rebhly/`) plus a thin Streamlit UI (`app.py`).
 
 ## Layers
 

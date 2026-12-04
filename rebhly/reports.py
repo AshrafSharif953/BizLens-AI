@@ -143,9 +143,9 @@ def build_pdf(df: pd.DataFrame, lang: str = "en", currency: str = "", business: 
     k = c["kpis"]
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=1.8 * cm, rightMargin=1.8 * cm, topMargin=1.6 * cm, bottomMargin=1.6 * cm,
-                            title=i18n.tr(lang, "rep_title"), author="Mizan | ميزان")
+                            title=i18n.tr(lang, "rep_title"), author="Rebhly | ربحلي")
     story = []
-    story.append(Paragraph((business or "Mizan | ميزان"), st_small))
+    story.append(Paragraph((business or "Rebhly | ربحلي"), st_small))
     story.append(Paragraph(i18n.tr(lang, "rep_title"), st_h1))
     start = df["date"].min().strftime("%Y-%m-%d") if "date" in df and df["date"].notna().any() else ""
     end = df["date"].max().strftime("%Y-%m-%d") if "date" in df and df["date"].notna().any() else ""
@@ -266,7 +266,7 @@ def build_pdf(df: pd.DataFrame, lang: str = "en", currency: str = "", business: 
         canvas.saveState()
         canvas.setFont(font, 8)
         canvas.setFillColor(colors.HexColor("#5B6B85"))
-        canvas.drawCentredString(A4[0] / 2, 0.9 * cm, f"Mizan | ميزان  |  {doc_.page}")
+        canvas.drawCentredString(A4[0] / 2, 0.9 * cm, f"Rebhly | ربحلي  |  {doc_.page}")
         canvas.restoreState()
 
     doc.build(story, onFirstPage=footer, onLaterPages=footer)
