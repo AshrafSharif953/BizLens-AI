@@ -15,7 +15,7 @@ from rasdix import __version__
 from rasdix import anomaly as anom
 from rasdix import assistant as asst
 from rasdix import charts, cleaning, customers as cust, forecast as fc, i18n, brief, insights, llm, loader, metrics as mt, shop
-from rasdix import bridge, debt, health
+from rasdix import bridge, debt, health, trust
 from rasdix import products as prod
 from rasdix import reports, schema, theme
 from rasdix.filters import Filters, apply_filters, previous_period
@@ -258,7 +258,8 @@ def page_upload():
                 st.caption("• " + t("file_loaded", name=lf.name, rows=f"{len(lf.df):,}", cols=len(lf.df.columns)))
             if len(loaded) > 1:
                 st.caption(t("merge_note"))
-            sig = tuple((lf.name, lf.sheet, len(lf.df)) for lf in loaded)
+            import hashlib
+            sig = tuple((lf.name, lf.sheet, len(lf.df), hashlib.sha1(lf.df.to_csv(index=False).encode()).hexdigest()[:12]) for lf in loaded)
             if S("upload_sig") != sig:
                 raw = pd.concat([lf.df.assign(**{"_source_file": lf.name}) if len(loaded) > 1 else lf.df for lf in loaded], ignore_index=True, sort=False)
                 set_dataset(raw, [lf.name for lf in loaded])
@@ -319,6 +320,7 @@ def page_preview():
     with st.expander(t("health"), expanded=False):
         for k, v in parts.items():
             st.progress(min(max(v / 100, 0.0), 1.0), text=f"{t('health_' + k)}: {v:.0f}%")
+    _trust_panel(frame(), raw)
     st.subheader(t("what_we_can"))
     caps = schema.capabilities(frame())
     cc = st.columns(5)
@@ -474,6 +476,9 @@ def page_overview():
         for r in insights.recommendations(df, 12)[:3]:
             st.markdown(f'<div class="bl-rec"><span class="bl-pill bl-{r["level"]}">{t("h_" + r["level"]) if ("h_" + r["level"]) in i18n.EN else r["level"].upper()}</span> &nbsp; {i18n.render_recommendation(lang(), r, S("currency", ""))}</div>',
                         unsafe_allow_html=True)
+    _asof = trust.as_of(df)
+    if _asof is not None:
+        st.caption(t("as_of_line", d=f"{_asof:%Y-%m-%d}"))
     main_keys = [x for x in ("revenue", "profit", "orders", "growth") if x in all_k]
     cols = st.columns(len(main_keys))
     for col, key in zip(cols, main_keys):
@@ -877,6 +882,24 @@ def tracker_section(cur):
         return
     st.write(t("tk_summary", n=_iso(sm["n"]), done=_iso(sm["done"]), late=_iso(sm["late"]), exp=_iso(M(sm["expected"])), act=_iso(M(sm["actual"]))))
     st.download_button(t("tk_dl"), ed.to_csv(index=False).encode("utf-8-sig"), "decisions.csv", "text/csv")
+
+
+def _trust_panel(df, raw):
+    """Plain-language answer to "can I trust these numbers?"."""
+    items = trust.checks(df, raw)
+    sc = trust.score(items)
+    lvl = "trust_high" if sc >= 85 else ("trust_medium" if sc >= 65 else "trust_low")
+    st.subheader(t("trust_title"))
+    st.caption(t("trust_sub"))
+    color = "bl-up" if sc >= 85 else ("bl-flat" if sc >= 65 else "bl-down")
+    st.markdown(f'<span class="{color}" style="font-size:1.6rem;font-weight:700">{sc}/100</span> &nbsp; {t("trust_score")}: {t(lvl)}', unsafe_allow_html=True)
+    rows = []
+    for it in items:
+        val = it["value"]
+        if it["key"] in ("trust_coverage", "trust_fresh"):
+            val = f"{val} {t('trust_days')}"
+        rows.append({t("c_name"): t(it["key"]), t("c_value"): val, t("trust_state"): t("trust_" + it["level"])})
+    st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
 
 
 def hero_line(df):
