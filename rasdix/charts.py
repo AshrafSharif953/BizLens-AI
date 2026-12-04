@@ -51,6 +51,8 @@ def bars(df: pd.DataFrame, x: str, y: str, title: str, dark=False, rtl=False, ho
     fig.update_layout(yaxis_title=None, xaxis_title=None)
     if horizontal:
         fig.update_yaxes(categoryorder="array", categoryarray=d[x].tolist(), autorange=True)
+        if rtl:
+            fig.update_xaxes(autorange="reversed")
     return _style(fig, dark, max(300, 28 * len(d) + 110) if horizontal else 340, rtl)
 
 
@@ -59,6 +61,8 @@ def profit_bars(df: pd.DataFrame, x: str, y: str, title: str, dark=False, rtl=Fa
     colors = [GREEN if v >= 0 else RED for v in d[y]]
     fig = go.Figure(go.Bar(x=d[y], y=d[x], orientation="h", marker_color=colors))
     fig.update_layout(title=title, yaxis_title=None, xaxis_title=None)
+    if rtl:
+        fig.update_xaxes(autorange="reversed")
     return _style(fig, dark, max(300, 28 * len(d) + 110), rtl)
 
 

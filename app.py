@@ -121,6 +121,8 @@ def tbl(df: pd.DataFrame, money: tuple = (), pct: tuple = (), height: int | None
         elif pd.api.types.is_datetime64_any_dtype(d[c]):
             d[c] = d[c].dt.strftime("%Y-%m-%d")
     d = d.rename(columns={c: (t(f"c_{c}") if f"c_{c}" in i18n.EN else c) for c in d.columns})
+    if rtl():  # Arabic tables read right to left: first column on the right
+        d = d[list(reversed(list(d.columns)))]
     kw = {"height": height} if height else {}
     st.dataframe(d, use_container_width=True, hide_index=True, **kw)
 
@@ -620,14 +622,17 @@ def page_products():
     if not pa.empty:
         st.subheader(t("action_title"))
         st.caption(t("action_sub"))
-        view = pd.DataFrame({t("c_product"): pa["product"],
-                             t("col_problem"): ["{} ({})".format(t("prob_" + r), i18n.fmt_pct(v) if r != "losing_money" else M(v)) for r, v in zip(pa["reason"], pa["value"])],
-                             t("col_action"): [t(x) for x in pa["action"]]})
+        cols = [(t("c_product"), list(pa["product"])),
+                (t("col_problem"), ["{} ({})".format(t("prob_" + r), i18n.fmt_pct(v) if r != "losing_money" else M(v)) for r, v in zip(pa["reason"], pa["value"])]),
+                (t("col_action"), [t(x) for x in pa["action"]])]
+        if rtl():
+            cols = cols[::-1]
+        view = pd.DataFrame(dict(cols))
         st.dataframe(view, hide_index=True, use_container_width=True, height=min(80 + 36 * len(view), 420))
     if has_profit:
         c3, c4 = st.columns(2)
         with c3:
-            st.subheader("⚠️ " + t("losing_money"))
+            st.subheader("▼ " + t("losing_money"))
             tbl(prod.losing_money(pt)[["product", "revenue", "profit", "margin_pct"]], money=("revenue", "profit"))
         with c4:
             st.subheader(t("low_margin"))
@@ -846,7 +851,7 @@ def bridge_section(df):
     st.write(t("br_sub", prev=_iso(b["prev"]), cur=_iso(b["cur"]), total=_iso(M(b["total"])), pct=_iso(f"{pct:+.1f}%")))
     fig = charts.waterfall([b["prev"], t("br_volume"), t("br_price"), t("br_new"), t("br_lost"), b["cur"]],
                            [b["volume"], b["price"], b["new"], b["lost"]],
-                           b["prev_rev"], b["cur_rev"], t("br_title"), M, dark=dark(), rtl=rtl())
+                           b["prev_rev"], b["cur_rev"], "", M, dark=dark(), rtl=rtl())
     chart(fig, "br_waterfall")
     if b["top_down"] and abs(b["top_down"][0][1]) > abs(b["total"]):
         st.caption(t("br_offset", big=_iso(M(abs(b["top_down"][0][1]))), net=_iso(M(abs(b["total"])))))
