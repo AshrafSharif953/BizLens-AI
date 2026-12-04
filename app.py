@@ -132,8 +132,12 @@ def filter_bar(df: pd.DataFrame, key: str = "flt", compare: bool = True):
         if "date" in df and df["date"].notna().any():
             lo, hi = df["date"].min().date(), df["date"].max().date()
             with c1:
+                preset = st.radio(t("preset"), ["all", "7", "30", "90"], horizontal=True, key=f"{key}_preset",
+                                  format_func=lambda x: t("pr_all") if x == "all" else t("pr_" + x))
                 rng = st.date_input(t("period"), value=(lo, hi), min_value=lo, max_value=hi, key=f"{key}_date")
-            if isinstance(rng, (tuple, list)) and len(rng) == 2:
+            if preset != "all":
+                f.start, f.end = pd.Timestamp(hi) - pd.Timedelta(days=int(preset) - 1), pd.Timestamp(hi)
+            elif isinstance(rng, (tuple, list)) and len(rng) == 2:
                 f.start, f.end = pd.Timestamp(rng[0]), pd.Timestamp(rng[1])
             else:
                 f.start, f.end = pd.Timestamp(lo), pd.Timestamp(hi)
@@ -357,6 +361,14 @@ def _orders_series(df: pd.DataFrame, freq: str) -> pd.DataFrame:
     return s.rename("orders").reset_index().rename(columns={"date": "period"})
 
 
+def note(notes: dict, key: str):
+    if key in notes:
+        k, p = notes[key]
+        if lang() == "ar" and isinstance(p.get("name"), str):
+            p = dict(p, name="\u2068" + p["name"] + "\u2069")
+        st.caption("\u25c6 " + t(k, **p))
+
+
 def health_card(df):
     h = health.health_score(df)
     if h["score"] is None:
@@ -396,19 +408,28 @@ def page_overview():
              "customers": (t("k_customers"), f"{k['customers']:,}" if k["customers"] is not None else "-", deltas.get("customers")),
              "cancel": (t("k_cancel"), i18n.fmt_pct(k["cancel_rate"]), None),
              "growth": (t("k_growth"), i18n.fmt_pct(growth) if not np.isnan(growth) else t("growth_na"), None if np.isnan(growth) else growth)}
-    health_card(df)
-    st.subheader(t("today_title"))
-    st.caption(t("today_sub"))
-    for r in insights.recommendations(df, 12)[:3]:
-        st.markdown(f'<div class="bl-rec"><span class="bl-pill bl-{r["level"]}">{r["level"].upper()}</span> &nbsp; {i18n.render_recommendation(lang(), r, S("currency", ""))}</div>',
-                    unsafe_allow_html=True)
-    chosen = st.multiselect(t("kpi_choose"), list(all_k), default=list(all_k), format_func=lambda x: all_k[x][0], key="kpi_sel")
-    for i in range(0, len(chosen), 4):
-        cols = st.columns(4)
-        for col, key in zip(cols, chosen[i:i + 4]):
-            lbl, val, dl = all_k[key]
-            with col:
-                kpi_card(lbl, val, dl, (growth_note if key == "growth" else t("vs_prev")) if dl is not None else "")
+    notes = insights.chart_notes(df)
+    with st.container(border=True):
+        health_card(df)
+        st.subheader(t("today_title"))
+        st.caption(t("today_sub"))
+        for r in insights.recommendations(df, 12)[:3]:
+            st.markdown(f'<div class="bl-rec"><span class="bl-pill bl-{r["level"]}">{r["level"].upper()}</span> &nbsp; {i18n.render_recommendation(lang(), r, S("currency", ""))}</div>',
+                        unsafe_allow_html=True)
+    main_keys = [x for x in ("revenue", "profit", "orders", "growth") if x in all_k]
+    cols = st.columns(len(main_keys))
+    for col, key in zip(cols, main_keys):
+        lbl, val, dl = all_k[key]
+        with col:
+            kpi_card(lbl, val, dl, (growth_note if key == "growth" else t("vs_prev")) if dl is not None else "")
+    with st.expander(t("more_kpis")):
+        rest = [x for x in all_k if x not in main_keys]
+        for i in range(0, len(rest), 4):
+            cols = st.columns(4)
+            for col, key in zip(cols, rest[i:i + 4]):
+                lbl, val, dl = all_k[key]
+                with col:
+                    kpi_card(lbl, val, dl, t("vs_prev") if dl is not None else "")
     if np.isnan(k["profit"]):
         st.caption(t("profit_na"))
     st.caption(t("growth_note"))
@@ -418,10 +439,12 @@ def page_overview():
     c1, c2 = st.columns([3, 2])
     with c1:
         chart(charts.trend(ts, "revenue", t("chart_revenue_trend"), dark(), rtl(), pts, t("prev_period")), "ov_rev")
+        note(notes, "trend")
     with c2:
         tp = mt.by_dimension(df, "product")
         if not tp.empty:
             chart(charts.bars(tp, "product", "revenue", t("chart_top_products"), dark(), rtl(), top=8), "ov_top")
+            note(notes, "top_product")
     c3, c4, c5 = st.columns(3)
     with c3:
         ct = mt.by_dimension(df, "city")
@@ -518,6 +541,10 @@ def page_products():
     with c2:
         if has_profit:
             chart(charts.profit_bars(pt.sort_values("profit", ascending=False), "product", "profit", t("top_by_profit"), d, r, top=10), "p_prof")
+    if has_profit:
+        for _, lr in prod.losing_money(pt).head(3).iterrows():
+            st.markdown(f'''<div class="bl-rec" style="border-inline-start:6px solid #DC2626;background:rgba(220,38,38,.06)">
+              <b style="color:#DC2626">{t("alert_loss", name=lr["product"])}</b><br>{t("alert_loss_sub", loss=M(abs(lr["profit"])))}</div>''', unsafe_allow_html=True)
     pa = health.product_actions(df)
     if not pa.empty:
         st.subheader(t("action_title"))
@@ -598,6 +625,17 @@ def page_customers():
                 fig.add_bar(x=nr["month"], y=nr["returning"], name=t("returning"), marker_color="#27AE60")
                 fig.update_layout(barmode="stack", title=t("cust_new_ret"))
                 chart(charts._style(fig, d, 340, r), "c_newret")
+        note(insights.chart_notes(df), "customers")
+        if "last_order" in ct:
+            today = df["date"].max()
+            lap = ct[(today - ct["last_order"]).dt.days >= 90].head(10).copy()
+            if not lap.empty:
+                lap["days_since"] = (today - lap["last_order"]).dt.days
+                st.subheader(t("lapsed_title"))
+                st.caption(t("lapsed_sub", days=90))
+                tbl(lap[["customer", "orders", "revenue", "last_order", "days_since"]], money=("revenue",))
+                st.caption(t("lapsed_msg_title"))
+                st.code(t("lapsed_msg"), language=None)
         seg = cust.value_segments(ct)
         sc = seg["segment"].value_counts().reset_index()
         sc.columns = ["segment", "count"]

@@ -67,3 +67,24 @@ def recommendations(df: pd.DataFrame, max_items: int = 10) -> list[dict]:
         out.append({"level": "good", "key": "rec_none", "params": {}})
     order = {"risk": 0, "warn": 1, "info": 2, "good": 3}
     return sorted(out, key=lambda x: order[x["level"]])[:max_items]
+
+
+def chart_notes(df: pd.DataFrame) -> dict:
+    """One plain sentence per chart: {chart: (key, params)}. Only for what the data supports."""
+    out: dict = {}
+    live = df[~df["cancelled"]] if "cancelled" in df else df
+    if "date" in live and "revenue" in live and not live.empty:
+        ts = mt.time_series(df, mt.pick_freq(df), "revenue", trim=True)
+        if len(ts) >= 3:
+            i = int(ts["revenue"].values.argmax()); j = int(ts["revenue"].values.argmin())
+            out["trend"] = ("note_trend", {"peak": ts["period"].iloc[i].strftime("%Y-%m-%d"), "low": ts["period"].iloc[j].strftime("%Y-%m-%d"),
+                                           "ratio": float(ts["revenue"].iloc[i] / max(ts["revenue"].iloc[j], 1))})
+    t = prod.product_table(df)
+    if not t.empty and t["revenue"].sum() > 0:
+        top = t.sort_values("revenue", ascending=False).iloc[0]
+        out["top_product"] = ("note_top", {"name": str(top["product"]), "pct": float(top["revenue"] / t["revenue"].sum() * 100)})
+    if "customer" in live and live["customer"].notna().any() and "revenue" in live:
+        s = live.groupby("customer")["revenue"].sum().sort_values(ascending=False)
+        n = max(1, int(round(len(s) * 0.1)))
+        out["customers"] = ("note_cust", {"n": n, "pct": float(s.head(n).sum() / s.sum() * 100)})
+    return out

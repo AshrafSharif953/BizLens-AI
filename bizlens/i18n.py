@@ -145,6 +145,15 @@ EN = {
     "prob_losing_money": "Selling below cost", "prob_low_margin": "Very thin margin", "prob_declining": "Sales are falling",
     "act_losing": "Raise the price or renegotiate the cost", "act_thin": "Try a small price increase", "act_declining": "Check price, stock and promotion",
     "today_title": "3 things to do today", "today_sub": "The most important actions from your data, most urgent first.",
+    "c_margin_pct": "Margin %", "c_change_pct": "Change %", "c_before": "Before", "c_recent": "Recent", "c_avg_unit_cost": "Avg unit cost", "c_cum_share": "Cumulative share %", "c_abc": "Class",
+    "c_payment": "Payment", "c_last_order": "Last order", "c_first_order": "First order", "c_days_since": "Days since last order",
+    "more_kpis": "More indicators", "preset": "Quick period", "pr_all": "All data", "pr_7": "Last 7 days", "pr_30": "Last 30 days", "pr_90": "Last 90 days", "pr_month": "Last month in data",
+    "note_trend": "Best period: {peak}. Weakest: {low}. The best was {ratio:.1f}x the weakest.",
+    "note_top": "{name} alone is {pct:.0f}% of your revenue.",
+    "note_cust": "Your top {n} customers bring {pct:.0f}% of revenue.",
+    "alert_loss": "Losing money: {name}", "alert_loss_sub": "You lose {loss} on it in this period. Raise the price, lower the cost, or stop selling it.",
+    "lapsed_title": "Customers who stopped buying", "lapsed_sub": "Good customers with no order for {days}+ days. Contact them first.",
+    "lapsed_msg_title": "Ready message (copy and send on WhatsApp)", "lapsed_msg": "Hi! We miss you. Here is a small offer for your next order. Thank you for being our customer.",
 }
 
 AR = {
@@ -289,6 +298,15 @@ AR = {
     "prob_losing_money": "بيتباع بأقل من التكلفة", "prob_low_margin": "هامش ربح ضعيف جدًا", "prob_declining": "مبيعاته بتنزل",
     "act_losing": "ارفع السعر أو فاوض على التكلفة", "act_thin": "جرّب ترفع السعر شوية", "act_declining": "راجع السعر والمخزون والعروض",
     "today_title": "٣ حاجات تعملها النهاردة", "today_sub": "أهم القرارات من بياناتك، الأهم الأول.",
+    "c_margin_pct": "الهامش %", "c_change_pct": "التغيّر %", "c_before": "قبل", "c_recent": "مؤخرًا", "c_avg_unit_cost": "متوسط تكلفة الوحدة", "c_cum_share": "النسبة التراكمية %", "c_abc": "الفئة",
+    "c_payment": "الدفع", "c_last_order": "آخر طلب", "c_first_order": "أول طلب", "c_days_since": "أيام من آخر طلب",
+    "more_kpis": "مؤشرات أكتر", "preset": "فترة سريعة", "pr_all": "كل البيانات", "pr_7": "آخر 7 أيام", "pr_30": "آخر 30 يوم", "pr_90": "آخر 90 يوم", "pr_month": "آخر شهر في البيانات",
+    "note_trend": "أحسن فترة: {peak}. أضعف فترة: {low}. الأحسن كانت {ratio:.1f} ضعف الأضعف.",
+    "note_top": "{name} لوحده بيمثل {pct:.0f}% من إيراداتك.",
+    "note_cust": "أفضل {n} عميل بيجيبوا {pct:.0f}% من الإيراد.",
+    "alert_loss": "بيخسّرك: {name}", "alert_loss_sub": "بتخسر {loss} عليه في الفترة دي. ارفع السعر أو قلل التكلفة أو وقف بيعه.",
+    "lapsed_title": "عملاء بطلوا يشتروا", "lapsed_sub": "عملاء كويسين من غير طلب بقالهم {days}+ يوم. كلمهم الأول.",
+    "lapsed_msg_title": "رسالة جاهزة (انسخها وابعتها واتساب)", "lapsed_msg": "أهلًا! وحشتنا. جهزنالك عرض بسيط على طلبك الجاي. شكرًا إنك عميلنا.",
 }
 
 STRINGS = {"en": EN, "ar": AR}

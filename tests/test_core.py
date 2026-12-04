@@ -233,3 +233,12 @@ def test_report_masks_customer_names(frame):
     d = reports.mask_customers(frame)
     assert d["customer"].str.startswith("C-").all()
     assert b"C1616" not in reports.build_csv(frame, mask=True)
+
+
+def test_health_and_notes(frame):
+    demo_df = frame
+    from bizlens import health, insights
+    h = health.health_score(demo_df)
+    assert 0 <= h["score"] <= 100 and h["parts"]
+    assert "trend" in insights.chart_notes(demo_df)
+    assert not health.product_actions(demo_df).empty
