@@ -94,5 +94,5 @@ FR.update({
 "tk_owner": "Responsable", "tk_deadline": "Échéance", "tk_expected": "Gain attendu", "tk_actual": "Gain réel", "tk_status": "Statut", "tk_open": "ouvert", "tk_done": "terminé",
 "tk_summary": "{n} décisions, {done} terminées, {late} en retard. Gain attendu {exp}, gain réel {act}.", "tk_dl": "Télécharger en CSV", "tk_empty": "Ajoutez une ligne pour commencer.",
 "hero_up": "Le chiffre d'affaires a augmenté de {pct} en {cur}.", "hero_down": "Le chiffre d'affaires a baissé de {pct} en {cur}.", "hero_flat": "Chiffre d'affaires stable en {cur}.",
-"hero_cause": "Raison principale : {name} ({v}).", "hero_loss": "{n} produit(s) perdent de l'argent.", "goal_done": "Ce mois-ci : {got} ({pct} % de l'objectif). Le mois est terminé.",
+"hero_cause": "Raison principale : {name} ({v}).", "hero_loss": "{n} produit(s) perdent de l'argent.", "goal_done": "Mois terminé : {got} ({pct} % de l'objectif).",
 })

@@ -93,5 +93,5 @@ TR.update({
 "tk_owner": "Sorumlu", "tk_deadline": "Son tarih", "tk_expected": "Beklenen kazanç", "tk_actual": "Gerçek kazanç", "tk_status": "Durum", "tk_open": "açık", "tk_done": "tamam",
 "tk_summary": "{n} karar, {done} tamamlandı, {late} gecikmiş. Beklenen kazanç {exp}, gerçek {act}.", "tk_dl": "CSV olarak indir", "tk_empty": "Başlamak için bir satır ekleyin.",
 "hero_up": "{cur} ayında gelir {pct} arttı.", "hero_down": "{cur} ayında gelir {pct} düştü.", "hero_flat": "{cur} ayında gelir sabit kaldı.",
-"hero_cause": "Ana neden: {name} ({v}).", "hero_loss": "{n} ürün zarar ettiriyor.", "goal_done": "Bu ay: {got} (hedefin %{pct}). Ay bitti.",
+"hero_cause": "Ana neden: {name} ({v}).", "hero_loss": "{n} ürün zarar ettiriyor.", "goal_done": "Ay tamamlandı: {got} (hedefin %{pct}).",
 })

@@ -93,5 +93,5 @@ ES.update({
 "tk_owner": "Responsable", "tk_deadline": "Fecha límite", "tk_expected": "Ganancia esperada", "tk_actual": "Ganancia real", "tk_status": "Estado", "tk_open": "abierto", "tk_done": "hecho",
 "tk_summary": "{n} decisiones, {done} hechas, {late} atrasadas. Ganancia esperada {exp}, real {act}.", "tk_dl": "Descargar CSV", "tk_empty": "Añada una fila para empezar.",
 "hero_up": "Los ingresos subieron {pct} en {cur}.", "hero_down": "Los ingresos bajaron {pct} en {cur}.", "hero_flat": "Ingresos estables en {cur}.",
-"hero_cause": "Motivo principal: {name} ({v}).", "hero_loss": "{n} producto(s) pierden dinero.", "goal_done": "Este mes: {got} ({pct}% del objetivo). El mes terminó.",
+"hero_cause": "Motivo principal: {name} ({v}).", "hero_loss": "{n} producto(s) pierden dinero.", "goal_done": "Mes terminado: {got} ({pct}% del objetivo).",
 })

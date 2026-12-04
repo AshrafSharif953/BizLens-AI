@@ -67,7 +67,10 @@ def _shape_ar(text: str) -> str:
     try:
         import arabic_reshaper
         from bidi.algorithm import get_display
-        return get_display(arabic_reshaper.reshape(str(text)))
+        _t = str(text)
+        for _c in ("\u2066", "\u2067", "\u2068", "\u2069"):
+            _t = _t.replace(_c, "")
+        return get_display(arabic_reshaper.reshape(_t))
     except Exception:
         return str(text)
 
@@ -118,7 +121,7 @@ def build_pdf(df: pd.DataFrame, lang: str = "en", currency: str = "", business: 
         try:
             import arabic_reshaper
             from bidi.algorithm import get_display
-            shape = lambda s: get_display(arabic_reshaper.reshape(str(s)))
+            shape = lambda s: get_display(arabic_reshaper.reshape(str(s).replace("\u2067", "").replace("\u2069", "").replace("\u2068", "").replace("\u2066", "")))
         except Exception:
             pass
     T = lambda key, **kw: shape(i18n.tr(lang, key, **kw))
@@ -174,8 +177,8 @@ def build_pdf(df: pd.DataFrame, lang: str = "en", currency: str = "", business: 
     story.append(Paragraph(i18n.tr(lang, "rep_kpis"), st_h2))
     kp = [[T("c_name"), T("c_value")],
           [T("k_revenue"), shape(M(k["revenue"]))], [T("k_profit"), shape(M(k["profit"]))], [T("k_orders"), shape(i18n.fmt_num(k["orders"]))],
-          [T("k_aov"), shape(M(k["aov"]))], [T("k_margin"), shape(i18n.fmt_pct(k["margin"]))],
-          [T("k_customers"), shape(i18n.fmt_num(k["customers"]) if k["customers"] is not None else "-")], [T("k_cancel"), shape(i18n.fmt_pct(k["cancel_rate"]))]]
+          [T("k_aov"), shape(M(k["aov"]))], [T("k_margin"), shape(i18n.fmt_pct(k["margin"], lang=lang))],
+          [T("k_customers"), shape(i18n.fmt_num(k["customers"]) if k["customers"] is not None else "-")], [T("k_cancel"), shape(i18n.fmt_pct(k["cancel_rate"], lang=lang))]]
     story.append(table(kp, [W * 0.55, W * 0.45]))
 
     # monthly revenue chart
@@ -208,7 +211,7 @@ def build_pdf(df: pd.DataFrame, lang: str = "en", currency: str = "", business: 
         worst = pt.sort_values("profit").head(5)
         rows = [[T("c_product"), T("c_revenue"), T("c_profit"), T("c_margin")]]
         for _, r in worst.iterrows():
-            rows.append([shape(str(r["product"])), shape(M(r["revenue"])), shape(M(r["profit"])), shape(i18n.fmt_pct(r["margin_pct"]))])
+            rows.append([shape(str(r["product"])), shape(M(r["revenue"])), shape(M(r["profit"])), shape(i18n.fmt_pct(r["margin_pct"], lang=lang))])
         story.append(table(rows, [W * 0.34, W * 0.22, W * 0.22, W * 0.22]))
 
     # top products

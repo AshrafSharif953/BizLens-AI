@@ -328,3 +328,25 @@ def test_detect_kind():
     from rasdix import schema
     assert schema.detect_kind(["Employee", "Salary", "Department"])[0] == "payroll"
     assert schema.detect_kind(["order_id", "product", "revenue", "quantity"])[0] == "sales"
+
+
+def test_number_formatting_is_bidi_safe():
+    from rasdix import i18n
+    ar = i18n.fmt_money(-56774, "EGP", "ar")
+    assert ar.startswith("\u2067") and ar.endswith("\u2069")
+    assert "ج.م" in ar and "-" not in ar and "\u2212" in ar
+    pct = i18n.fmt_pct(-5.4, lang="ar")
+    assert pct.startswith("\u2067") and "\u2212" in pct and "-" not in pct
+    # English stays plain
+    assert i18n.fmt_money(250000, "EGP", "en") == "250 K EGP"
+    assert i18n.fmt_pct(-5.4) == "\u22125.4%"
+
+
+def test_singular_plural_and_goal_wording():
+    from rasdix import i18n
+    one = i18n.tr("en", "hero_loss", n=1)
+    assert "product(s)" not in one and "1 product is" in one
+    many = i18n.tr("en", "hero_loss", n=3)
+    assert "product(s)" not in many and "products" in many
+    assert "so far" not in i18n.tr("en", "goal_done", got="1", pct="50")
+    assert "لحد دلوقتي" not in i18n.tr("ar", "goal_done", got="1", pct="50")

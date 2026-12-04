@@ -8,7 +8,7 @@ EN = {
     "nav_home": "Home", "nav_upload": "Upload", "nav_preview": "Data Preview", "nav_cleaning": "Data Cleaning",
     "nav_overview": "Overview", "nav_sales": "Sales Analytics", "nav_products": "Product Analytics",
       "sim_title": "Price simulator", "sim_product": "Product", "sim_change": "Change price by %", "sim_text": "Estimated sales volume change: {vol}%. Revenue change: {rev}. Profit change: {prof}.", "sim_note": "Rough estimate: assumes a 1% price rise loses about 1% of volume.",
-    "goal_done": "This month so far: {got} ({pct}% of target). The month is over.",
+    "goal_done": "Month complete: {got} ({pct}% of target).",
     "br_title": "Why did revenue change?", "br_sub": "{prev} to {cur}: {total} ({pct}).", "br_volume": "Selling more or fewer units", "br_price": "Price changes",
     "br_new": "New products", "br_lost": "Products no longer sold", "br_up": "Biggest gains", "br_down": "Biggest drops", "br_cust": "New customers brought {new}. Customers who did not return cost {lost}.",
     "br_none": "Not enough months of data for this.", "br_effect": "Effect",
@@ -202,7 +202,7 @@ AR = {
     "nav_home": "الرئيسية", "nav_upload": "رفع البيانات", "nav_preview": "معاينة البيانات", "nav_cleaning": "تنظيف البيانات",
     "nav_overview": "نظرة عامة", "nav_sales": "تحليل المبيعات", "nav_products": "تحليل المنتجات",
       "sim_title": "محاكي الأسعار", "sim_product": "المنتج", "sim_change": "غيّر السعر بنسبة %", "sim_text": "التغير المتوقع في الكمية: {vol}%. التغير في الإيراد: {rev}. التغير في الربح: {prof}.", "sim_note": "تقدير تقريبي: بنفترض إن زيادة السعر 1% بتقلل الكمية حوالي 1%.",
-    "goal_done": "لحد دلوقتي الشهر ده: {got} ({pct}% من الهدف). الشهر خلص.",
+    "goal_done": "الشهر خلص: {got} ({pct}% من الهدف).",
     "br_title": "الإيراد اتغير ليه؟", "br_sub": "من {prev} لـ {cur}: {total} ({pct}).", "br_volume": "بيع كمية أكتر أو أقل", "br_price": "تغيّر الأسعار",
     "br_new": "منتجات جديدة", "br_lost": "منتجات وقفت", "br_up": "أكبر زيادة", "br_down": "أكبر نزول", "br_cust": "العملاء الجداد جابوا {new}. وعملاء ما رجعوش كلفوك {lost}.",
     "br_none": "مفيش شهور كفاية للتحليل ده.", "br_effect": "الأثر",
@@ -399,12 +399,26 @@ STRINGS = {"en": EN, "ar": AR, "fr": FR, "es": ES, "tr": TR}
 LANG_NAMES = {"ar": "العربية", "en": "English", "fr": "Français", "es": "Español", "tr": "Türkçe"}
 
 
+_PLURAL = {"en": ("product(s)", "product", "products"),
+           "es": ("producto(s)", "producto", "productos"),
+           "fr": ("produit(s)", "produit", "produits")}
+
+
 def tr(lang: str, key: str, **kw) -> str:
     s = STRINGS.get(lang, EN).get(key) or EN.get(key) or key
     try:
-        return s.format(**kw) if kw else s
+        out = s.format(**kw) if kw else s
     except (KeyError, IndexError, ValueError):
-        return s
+        out = s
+    forms = _PLURAL.get(lang)
+    if forms and forms[0] in out:
+        one = kw.get("n") == 1
+        out = out.replace(forms[0], forms[1] if one else forms[2])
+        if one:  # singular subject needs the singular verb
+            out = {"en": lambda t: t.replace(" are ", " is "),
+                   "es": lambda t: t.replace("pierden", "pierde"),
+                   "fr": lambda t: t.replace("perdent", "perde")}[lang](out)
+    return out
 
 
 # ------------------------------------------------------------------ number formatting
@@ -417,26 +431,43 @@ def fmt_num(v, decimals: int = 0, lang: str = "en") -> str:
     return f"{v:,.{decimals}f}"
 
 
+MINUS = "\u2212"
+
+
+def _num(v, decimals: int = 0) -> str:
+    """Number with a real minus sign (U+2212), never a trailing hyphen."""
+    t = f"{abs(v):,.{decimals}f}"
+    return (MINUS + t) if v < 0 else t
+
+
+def _isolate(s: str) -> str:
+    """Keep a number+unit unit together and right-to-left so bidi cannot reorder it."""
+    return "\u2067" + s + "\u2069"
+
+
 def fmt_money(v, currency: str = "", lang: str = "en") -> str:
     if v is None or (isinstance(v, float) and math.isnan(v)):
         return "-"
     a = abs(v)
     ar = lang == "ar"
+    sign = MINUS if v < 0 else ""
     if a >= 1_000_000:
-        s = f"{v / 1_000_000:,.2f} " + ("مليون" if ar else "M")
+        body = f"{a / 1_000_000:,.2f} " + ("مليون" if ar else "M")
     elif a >= 100_000:
-        s = f"{v / 1_000:,.0f} " + ("ألف" if ar else "K")
+        body = f"{a / 1_000:,.0f} " + ("ألف" if ar else "K")
     else:
-        s = f"{v:,.0f}"
+        body = f"{a:,.0f}"
     if ar and currency.strip().upper() == "EGP":
         currency = "ج.م"
-    return f"{s} {currency}".strip()
+    out = f"{sign}{body} {currency}".strip()
+    return _isolate(out) if ar else out
 
 
-def fmt_pct(v, decimals: int = 1) -> str:
+def fmt_pct(v, decimals: int = 1, lang: str = "en") -> str:
     if v is None or (isinstance(v, float) and math.isnan(v)):
         return "-"
-    return f"{v:.{decimals}f}%"
+    out = _num(v, decimals) + "%"
+    return _isolate(out) if lang == "ar" else out
 
 
 def fmt_delta(v) -> str:
@@ -475,11 +506,11 @@ def render_anomaly(lang: str, a, currency: str = "") -> tuple[str, str]:
 
 def render_answer(lang: str, ans, currency: str = "") -> str:
     k, p = ans.key, ans.params
-    M = lambda v: fmt_money(v, currency)
+    M = lambda v: fmt_money(v, currency, lang)
     if k == "scalar" or k == "scalar_month":
         m = p["metric"]
         v = p["value"]
-        s = {"revenue": M(v), "profit": M(v), "aov": M(v), "orders": fmt_num(v), "customers": fmt_num(v), "margin": fmt_pct(v), "cancel": fmt_pct(v)}[m]
+        s = {"revenue": M(v), "profit": M(v), "aov": M(v), "orders": fmt_num(v), "customers": fmt_num(v), "margin": fmt_pct(v, lang=lang), "cancel": fmt_pct(v, lang=lang)}[m]
         if k == "scalar":
             return tr(lang, f"ans_scalar_{m}", v=s)
         return tr(lang, f"ans_scalar_month_{m}", v=s, month=p["month"])
@@ -488,7 +519,7 @@ def render_answer(lang: str, ans, currency: str = "") -> str:
         return tr(lang, "ans_rank", head=head, entity=tr(lang, f"ent_{p['entity']}"), metric=tr(lang, f"met_{p['metric']}"))
     if k == "compare_months":
         m = p["metric"]
-        fmt = (lambda v: fmt_pct(v)) if m in ("margin", "cancel") else ((lambda v: fmt_num(v)) if m in ("orders", "customers") else M)
+        fmt = (lambda v: fmt_pct(v, lang=lang)) if m in ("margin", "cancel") else ((lambda v: fmt_num(v)) if m in ("orders", "customers") else M)
         ch = p["change"]
         d = "dir_flat" if (ch != ch or abs(ch) < 0.05) else ("dir_up" if ch > 0 else "dir_down")
         return tr(lang, "ans_compare", metric=tr(lang, f"met_{m}") if f"met_{m}" in EN else tr(lang, f"k_{m}"), a=p["a"], b=p["b"], va=fmt(p["va"]), vb=fmt(p["vb"]),

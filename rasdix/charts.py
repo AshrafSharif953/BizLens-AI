@@ -47,6 +47,7 @@ def bars(df: pd.DataFrame, x: str, y: str, title: str, dark=False, rtl=False, ho
     else:
         fig = px.bar(d, x=x, y=y, title=title, color_discrete_sequence=[color or BLUE])
     fig.update_traces(marker_line_width=0)
+    fig.update_yaxes(tickformat=",.0f")
     fig.update_layout(yaxis_title=None, xaxis_title=None)
     if horizontal:
         fig.update_yaxes(categoryorder="array", categoryarray=d[x].tolist(), autorange=True)

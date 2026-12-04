@@ -60,7 +60,7 @@ def build_brief(df: pd.DataFrame, lang: str = "ar", currency: str = "", business
     ts = mt.time_series(df, "MS", "revenue", trim=True)
     g = mt.growth(float(ts["revenue"].iloc[-1]), float(ts["revenue"].iloc[-2])) if len(ts) >= 2 else float("nan")
     items = [(T("k_revenue"), M(k["revenue"])), (T("k_profit"), M(k["profit"])), (T("k_orders"), f"{k['orders']:,.0f}"),
-             (T("k_growth"), i18n.fmt_pct(g) if g == g else "-")]
+             (T("k_growth"), i18n.fmt_pct(g, lang=lang) if g == g else "-")]
     if rtl:
         items = items[::-1]
     tbl = Table([[cell(v, kv) for _, v in items], [cell(l, kl) for l, _ in items]], colWidths=[W / 4] * 4)
