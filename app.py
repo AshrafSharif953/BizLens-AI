@@ -94,8 +94,8 @@ def kpi_card(label: str, value: str, delta: float | None = None, sub: str = ""):
     d = ""
     if delta is not None and not (isinstance(delta, float) and np.isnan(delta)):
         cls = "bl-up" if delta > 0 else ("bl-down" if delta < 0 else "bl-flat")
-        d = f'<div class="dlt {cls}">{i18n.fmt_delta(delta)} <span class="bl-muted" style="font-weight:500">{sub}</span></div>'
-    st.markdown(f'<div class="bl-kpi"><div class="lbl">{label}</div><div class="val">{value}</div>{d}</div>', unsafe_allow_html=True)
+        d = f'<div class="dlt {cls}"><bdi dir="ltr">{i18n.fmt_delta(delta)}</bdi> <span class="bl-muted" style="font-weight:500">{sub}</span></div>'
+    st.markdown(f'<div class="bl-kpi"><div class="lbl">{label}</div><div class="val"><bdi dir="ltr">{value}</bdi></div>{d}</div>', unsafe_allow_html=True)
 
 
 def tbl(df: pd.DataFrame, money: tuple = (), pct: tuple = (), height: int | None = None):
@@ -828,9 +828,9 @@ def bridge_section(df):
         st.caption(t("br_none"))
         return
     pct = b["total"] / b["prev_rev"] * 100 if b["prev_rev"] else 0
-    st.write(t("br_sub", prev=b["prev"], cur=b["cur"], total=_iso(M(b["total"])), pct=_iso(f"{pct:+.1f}%")))
+    st.write(t("br_sub", prev=_iso(b["prev"]), cur=_iso(b["cur"]), total=_iso(M(b["total"])), pct=_iso(f"{pct:+.1f}%")))
     rows = pd.DataFrame({"x": [t("br_volume"), t("br_price"), t("br_new"), t("br_lost")], t("br_effect"): [b["volume"], b["price"], b["new"], b["lost"]]}).set_index("x")
-    st.bar_chart(rows)
+    st.bar_chart(rows, horizontal=True)
     c1, c2 = st.columns(2)
     with c1:
         st.caption(t("br_up"))
@@ -882,10 +882,10 @@ def hero_line(df):
         return
     pct = b["total"] / b["prev_rev"] * 100
     key = "hero_up" if pct > 1 else ("hero_down" if pct < -1 else "hero_flat")
-    parts = [t(key, pct=_iso(f"{abs(pct):.1f}%"), cur=b["cur"])]
+    parts = [t(key, pct=_iso(f"{abs(pct):.1f}%"), cur=_iso(b["cur"]))]
     side = b["top_down"] if pct < 0 else b["top_up"]
     if side:
-        parts.append(t("hero_cause", name="\u2068" + side[0][0] + "\u2069", v=_iso(M(side[0][1]))))
+        parts.append(t("hero_cause", name="\u2068" + side[0][0] + "\u2069", v=_iso(M(abs(side[0][1])))))
     t_ = prod.product_table(df)
     if not t_.empty and "profit" in t_:
         n = len(prod.losing_money(t_))

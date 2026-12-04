@@ -4,7 +4,7 @@
 
 Rasdix | رصدكس turns a messy sales export (CSV or Excel) into clear answers: what sells, what loses money, which customers matter, what looks wrong, and what next month may look like. No accounts, no cloud, no paid APIs. Everything runs on your own computer.
 
-Arabic and English UI, dark and light themes, and one-click PDF/Excel/CSV reports.
+Arabic (Egyptian tone), English, French, Spanish and Turkish UI, dark and light themes, and one-click PDF/Excel/CSV reports.
 
 ---
 
@@ -20,7 +20,8 @@ Arabic and English UI, dark and light themes, and one-click PDF/Excel/CSV report
 - **AI assistant** — a rules-based assistant that answers questions like "why did sales drop in June?" from your actual data. It never guesses: if the data can't answer, it says so. An optional bring-your-own LLM mode exists but is off by default, needs explicit consent, and sends aggregates only.
 - **Forecasting** — simple, honest next-period forecasts with confidence bands and a clear warning when the data is too thin.
 - **Reports** — one-click PDF, Excel, and CSV exports, safe against spreadsheet formula injection.
-- **Customization** — Arabic/English, dark/light, per-page filters, Cairo and Inter fonts.
+- **Decisions** — variance bridge (why revenue changed), what-if scenarios, decision tracker, debt tracker with reminder text, one-page executive brief PDF, data quality check, and a "why this score" breakdown.
+- **Customization** — 5 languages (ar, en, fr, es, tr), dark/light, per-page filters, Cairo and Inter fonts.
 
 ## Privacy
 
@@ -69,7 +70,7 @@ rasdix/                Core library (pure Python, no UI)
   assistant.py          Rules-based assistant
   insights.py           Insight engine
   reports.py            PDF/Excel/CSV export
-  i18n.py               Arabic/English strings
+  i18n.py               UI strings (ar, en; fr, es, tr in locales/)
   theme.py, charts.py   Styling and Plotly helpers
   llm.py                Optional BYO-LLM adapter (off by default)
 scripts/                Sample-data generator and page smoke tests
