@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from rebhly import anomaly, assistant, cleaning, customers, forecast, i18n, insights, loader, metrics, products, reports, schema
+from rasdix import anomaly, assistant, cleaning, customers, forecast, i18n, insights, loader, metrics, products, reports, schema
 
 
 # ---- schema
@@ -237,7 +237,7 @@ def test_report_masks_customer_names(frame):
 
 def test_health_and_notes(frame):
     demo_df = frame
-    from rebhly import health, insights
+    from rasdix import health, insights
     h = health.health_score(demo_df)
     assert 0 <= h["score"] <= 100 and h["parts"]
     assert "trend" in insights.chart_notes(demo_df)
@@ -245,7 +245,7 @@ def test_health_and_notes(frame):
 
 
 def test_shop_tools(frame):
-    from rebhly import shop
+    from rasdix import shop
     assert "12" in shop.daily_summary(frame, "en") or len(shop.daily_summary(frame, "ar")) > 20
     assert not shop.stock_tools(frame).empty
     assert shop.goal_progress(frame, 1000)["target"] == 1000
@@ -254,7 +254,7 @@ def test_shop_tools(frame):
 
 
 def test_sim_and_due(frame):
-    from rebhly import shop
+    from rasdix import shop
     p = frame["product"].iloc[0]
     r = shop.price_sim(frame, p, 10)
     assert r["new_rev"] >= 0

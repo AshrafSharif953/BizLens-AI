@@ -1,6 +1,6 @@
 # Architecture
 
-Rebhly | ربحلي is deliberately simple: a pure-Python core library (`rebhly/`) plus a thin Streamlit UI (`app.py`).
+Rasdix | رصدكس is deliberately simple: a pure-Python core library (`rasdix/`) plus a thin Streamlit UI (`app.py`).
 
 ## Layers
 

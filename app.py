@@ -1,4 +1,4 @@
-"""Rebhly (ربحلي) - See Your Business Clearly.
+"""Rasdix (رصدكس) - See Your Business Clearly.
 
 Run with:  streamlit run app.py
 """
@@ -11,21 +11,21 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from rebhly import __version__
-from rebhly import anomaly as anom
-from rebhly import assistant as asst
-from rebhly import charts, cleaning, customers as cust, forecast as fc, i18n, insights, llm, loader, metrics as mt, shop
-from rebhly import health
-from rebhly import products as prod
-from rebhly import reports, schema, theme
-from rebhly.filters import Filters, apply_filters, previous_period
+from rasdix import __version__
+from rasdix import anomaly as anom
+from rasdix import assistant as asst
+from rasdix import charts, cleaning, customers as cust, forecast as fc, i18n, insights, llm, loader, metrics as mt, shop
+from rasdix import health
+from rasdix import products as prod
+from rasdix import reports, schema, theme
+from rasdix.filters import Filters, apply_filters, previous_period
 
 ROOT = Path(__file__).parent
 DEMOS = {"demo_store": "sample_store.csv", "demo_messy": "sample_messy.csv", "demo_arabic": "sample_store_ar.xlsx"}
 PAGES = ["home", "upload", "preview", "cleaning", "overview", "sales", "products", "customers", "insights", "assistant", "shop", "reports", "settings"]
 NEEDS_DATA = set(PAGES) - {"home", "upload", "settings"}
 
-st.set_page_config(page_title="Rebhly | ربحلي", page_icon="🔍", layout="wide", initial_sidebar_state="auto")
+st.set_page_config(page_title="Rasdix | رصدكس", page_icon="🔍", layout="wide", initial_sidebar_state="auto")
 
 
 # ------------------------------------------------------------------ state and helpers
@@ -34,13 +34,13 @@ def S(key, default=None):
 
 
 def init_state():
-    for k, v in {"lang": os.environ.get("REBHLY_LANG", "ar") if os.environ.get("REBHLY_LANG", "ar") in ("ar", "en") else "ar", "dark": False, "currency": "EGP", "page": "home", "chat": [], "llm_on": False, "raw": None, "mapping": None,
+    for k, v in {"lang": os.environ.get("RASDIX_LANG", "ar") if os.environ.get("RASDIX_LANG", "ar") in ("ar", "en") else "ar", "dark": False, "currency": "EGP", "page": "home", "chat": [], "llm_on": False, "raw": None, "mapping": None,
                  "frame_orig": None, "clean_frame": None, "clean_log": [], "file_names": []}.items():
         st.session_state.setdefault(k, v)
 
 
 def lang() -> str:
-    return S("lang", os.environ.get("REBHLY_LANG", "ar"))
+    return S("lang", os.environ.get("RASDIX_LANG", "ar"))
 
 
 def t(key: str, **kw) -> str:
@@ -166,7 +166,7 @@ def filter_bar(df: pd.DataFrame, key: str = "flt", compare: bool = True):
 
 # ------------------------------------------------------------------ pages
 def page_home():
-    st.markdown(f'<div class="bl-hero"><h1>Rebhly | ربحلي</h1><p style="font-size:1.25rem;font-weight:700;margin-bottom:6px">{t("tagline")}</p>'
+    st.markdown(f'<div class="bl-hero"><h1>Rasdix | رصدكس</h1><p style="font-size:1.25rem;font-weight:700;margin-bottom:6px">{t("tagline")}</p>'
                 f'<p>{t("hero_sub")}</p></div>', unsafe_allow_html=True)
     c1, c2, _ = st.columns([1, 1, 2])
     c1.button(t("go_upload"), on_click=go, args=("upload",), type="primary", use_container_width=True)
@@ -347,7 +347,7 @@ def page_cleaning():
         st.session_state["clean_frame"] = None
         st.session_state["clean_log"] = []
         st.info(t("fix_reset"))
-    b3.download_button(t("download_clean"), reports.build_csv(frame()), "rebhly_cleaned.csv", "text/csv")
+    b3.download_button(t("download_clean"), reports.build_csv(frame()), "rasdix_cleaned.csv", "text/csv")
 
 
 def _orders_series(df: pd.DataFrame, freq: str) -> pd.DataFrame:
@@ -838,11 +838,11 @@ def page_reports():
         st.session_state["rep_csv"] = reports.build_csv(df, mask)
     d1, d2, d3 = st.columns(3)
     if S("rep_pdf"):
-        d1.download_button(t("dl_pdf"), S("rep_pdf"), "rebhly_report.pdf", "application/pdf", use_container_width=True)
+        d1.download_button(t("dl_pdf"), S("rep_pdf"), "rasdix_report.pdf", "application/pdf", use_container_width=True)
     if S("rep_xlsx"):
-        d2.download_button(t("dl_xlsx"), S("rep_xlsx"), "rebhly_report.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True)
+        d2.download_button(t("dl_xlsx"), S("rep_xlsx"), "rasdix_report.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True)
     if S("rep_csv"):
-        d3.download_button(t("dl_csv"), S("rep_csv"), "rebhly_data.csv", "text/csv", use_container_width=True)
+        d3.download_button(t("dl_csv"), S("rep_csv"), "rasdix_data.csv", "text/csv", use_container_width=True)
     if S("rep_pdf") or S("rep_xlsx") or S("rep_csv"):
         st.success(t("report_ready"))
     st.caption(t("rep_note"))
@@ -886,7 +886,7 @@ NAV_KEYS = {"home": "nav_home", "upload": "nav_upload", "preview": "nav_preview"
 def main():
     init_state()
     with st.sidebar:
-        st.markdown(f"## 🔍 Rebhly | ربحلي")
+        st.markdown(f"## 🔍 Rasdix | رصدكس")
         st.caption(i18n.tr(lang(), "tagline"))
         choice = st.radio("lang", ["ar", "en"], format_func=lambda x: "العربية" if x == "ar" else "English", horizontal=True, label_visibility="collapsed",
                           index=0 if lang() == "ar" else 1, key="lang_radio")
