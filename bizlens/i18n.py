@@ -138,6 +138,12 @@ EN = {
     "ans_unavailable": "The data cannot answer that yet. It needs a {need} column ({what}).", "ans_not_understood": "I did not understand that question, so I will not guess. Try one of the examples below.",
     "need_cost": "cost or profit", "need_customer": "customer", "need_status": "order status", "need_date": "date", "need_history": "longer history", "need_city": "city", "need_product": "product", "need_category": "category", "need_payment": "payment method",
     "download": "Download", "yes": "Yes", "no": "No", "close": "Close", "version": "Version",
+    "health_title": "Business health", "health_sub": "A simple 0-100 score from margin, growth, cancellations, losing products and repeat customers.",
+    "h_margin": "Profit margin", "h_growth": "Monthly growth", "h_cancel": "Cancelled orders", "h_losing": "Products losing money", "h_repeat": "Repeat customers",
+    "h_good": "Healthy", "h_warn": "Needs attention", "h_risk": "At risk", "h_na": "Not enough data", "health_pts": "points",
+    "action_title": "Product action center", "action_sub": "What to fix first, and what to do about it.", "col_problem": "Problem", "col_action": "Suggested action",
+    "prob_losing_money": "Selling below cost", "prob_low_margin": "Very thin margin", "prob_declining": "Sales are falling",
+    "act_losing": "Raise the price or renegotiate the cost", "act_thin": "Try a small price increase", "act_declining": "Check price, stock and promotion",
 }
 
 AR = {
@@ -275,6 +281,12 @@ AR = {
     "ans_unavailable": "البيانات مش بتجاوب على ده لسه. محتاجة عمود {need} ({what}).", "ans_not_understood": "مفهمتش السؤال ده، ومش هخمّن. جرّب واحد من الأمثلة تحت.",
     "need_cost": "تكلفة أو ربح", "need_customer": "عميل", "need_status": "حالة الطلب", "need_date": "تاريخ", "need_history": "تاريخ أطول", "need_city": "مدينة", "need_product": "منتج", "need_category": "فئة", "need_payment": "طريقة دفع",
     "download": "تحميل", "yes": "نعم", "no": "لا", "close": "إغلاق", "version": "الإصدار",
+    "health_title": "صحة النشاط", "health_sub": "درجة بسيطة من 100 مبنية على الهامش والنمو والإلغاء والمنتجات الخاسرة وتكرار الشراء.",
+    "h_margin": "هامش الربح", "h_growth": "النمو الشهري", "h_cancel": "الطلبات الملغية", "h_losing": "منتجات بتخسر", "h_repeat": "عملاء بيرجعوا يشتروا",
+    "h_good": "كويس", "h_warn": "محتاج انتباه", "h_risk": "في خطر", "h_na": "البيانات مش كفاية", "health_pts": "نقطة",
+    "action_title": "مركز قرارات المنتجات", "action_sub": "إيه اللي تصلحه الأول وتعمل فيه إيه.", "col_problem": "المشكلة", "col_action": "اللي المفروض تعمله",
+    "prob_losing_money": "بيتباع بأقل من التكلفة", "prob_low_margin": "هامش ربح ضعيف جدًا", "prob_declining": "مبيعاته بتنزل",
+    "act_losing": "ارفع السعر أو فاوض على التكلفة", "act_thin": "جرّب ترفع السعر شوية", "act_declining": "راجع السعر والمخزون والعروض",
 }
 
 STRINGS = {"en": EN, "ar": AR}

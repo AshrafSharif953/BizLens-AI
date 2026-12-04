@@ -15,6 +15,7 @@ from bizlens import __version__
 from bizlens import anomaly as anom
 from bizlens import assistant as asst
 from bizlens import charts, cleaning, customers as cust, forecast as fc, i18n, insights, llm, loader, metrics as mt
+from bizlens import health
 from bizlens import products as prod
 from bizlens import reports, schema, theme
 from bizlens.filters import Filters, apply_filters, previous_period
@@ -356,6 +357,18 @@ def _orders_series(df: pd.DataFrame, freq: str) -> pd.DataFrame:
     return s.rename("orders").reset_index().rename(columns={"date": "period"})
 
 
+def health_card(df):
+    h = health.health_score(df)
+    if h["score"] is None:
+        return
+    col = {"good": "#16A34A", "warn": "#F59E0B", "risk": "#DC2626", "na": "#64748B"}[h["level"]]
+    chips = "".join(f'<span class="bl-pill bl-info" style="margin:2px 4px">{t(p["key"])}: {p["points"]:g}/{p["max"]}</span>' for p in h["parts"])
+    st.markdown(f'''<div class="bl-kpi" style="border-inline-start:6px solid {col};margin-bottom:12px">
+      <div class="lbl">{t("health_title")}</div>
+      <div class="val" style="color:{col}">{h["score"]}<span style="font-size:.5em;opacity:.7"> / 100</span> &nbsp;<span style="font-size:.5em">{t("h_" + h["level"])}</span></div>
+      <div class="bl-muted" style="margin:4px 0 8px">{t("health_sub")}</div>{chips}</div>''', unsafe_allow_html=True)
+
+
 def page_overview():
     st.title(t("overview_title"))
     if not need_data():
@@ -383,6 +396,7 @@ def page_overview():
              "customers": (t("k_customers"), f"{k['customers']:,}" if k["customers"] is not None else "-", deltas.get("customers")),
              "cancel": (t("k_cancel"), i18n.fmt_pct(k["cancel_rate"]), None),
              "growth": (t("k_growth"), i18n.fmt_pct(growth) if not np.isnan(growth) else t("growth_na"), None if np.isnan(growth) else growth)}
+    health_card(df)
     chosen = st.multiselect(t("kpi_choose"), list(all_k), default=list(all_k), format_func=lambda x: all_k[x][0], key="kpi_sel")
     for i in range(0, len(chosen), 4):
         cols = st.columns(4)
@@ -394,8 +408,8 @@ def page_overview():
         st.caption(t("profit_na"))
     st.caption(t("growth_note"))
     freq = mt.pick_freq(df)
-    ts = mt.time_series(df, freq, "revenue")
-    pts = mt.time_series(prev, freq, "revenue") if prev is not None else None
+    ts = mt.time_series(df, freq, "revenue", trim=True)
+    pts = mt.time_series(prev, freq, "revenue", trim=True) if prev is not None else None
     c1, c2 = st.columns([3, 2])
     with c1:
         chart(charts.trend(ts, "revenue", t("chart_revenue_trend"), dark(), rtl(), pts, t("prev_period")), "ov_rev")
@@ -417,7 +431,7 @@ def page_overview():
         if not cg.empty:
             chart(charts.donut(cg, "category", "revenue", t("chart_by_category"), dark(), rtl()), "ov_cat")
     if not np.isnan(k["profit"]):
-        chart(charts.trend(mt.time_series(df, freq, "profit"), "profit", t("chart_profit_trend"), dark(), rtl()), "ov_profit")
+        chart(charts.trend(mt.time_series(df, freq, "profit", trim=True), "profit", t("chart_profit_trend"), dark(), rtl()), "ov_profit")
     st.subheader(t("rep_recs"))
     for r in insights.recommendations(df)[:4]:
         st.markdown(f'<div class="bl-rec"><span class="bl-pill bl-{r["level"]}">{r["level"].upper()}</span> &nbsp; {i18n.render_recommendation(lang(), r, S("currency", ""))}</div>',
@@ -432,7 +446,7 @@ def page_sales():
     if df.empty:
         return
     freq = mt.pick_freq(df)
-    ts = mt.time_series(df, freq, "revenue")
+    ts = mt.time_series(df, freq, "revenue", trim=True)
     o = _orders_series(df, freq)
     c1, c2 = st.columns(2)
     with c1:
@@ -502,6 +516,14 @@ def page_products():
     with c2:
         if has_profit:
             chart(charts.profit_bars(pt.sort_values("profit", ascending=False), "product", "profit", t("top_by_profit"), d, r, top=10), "p_prof")
+    pa = health.product_actions(df)
+    if not pa.empty:
+        st.subheader(t("action_title"))
+        st.caption(t("action_sub"))
+        view = pd.DataFrame({t("c_product"): pa["product"],
+                             t("col_problem"): ["{} ({})".format(t("prob_" + r), i18n.fmt_pct(v) if r != "losing_money" else M(v)) for r, v in zip(pa["reason"], pa["value"])],
+                             t("col_action"): [t(x) for x in pa["action"]]})
+        st.dataframe(view, hide_index=True, use_container_width=True, height=min(80 + 36 * len(view), 420))
     if has_profit:
         c3, c4 = st.columns(2)
         with c3:

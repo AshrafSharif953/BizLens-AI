@@ -44,12 +44,19 @@ def kpi_deltas(cur: dict, prev: dict | None) -> dict:
             if cur.get(k) is not None and prev.get(k) is not None}
 
 
-def time_series(df: pd.DataFrame, freq: str = "D", value: str = "revenue") -> pd.DataFrame:
+def time_series(df: pd.DataFrame, freq: str = "D", value: str = "revenue", trim: bool = False) -> pd.DataFrame:
+    """Resampled totals. trim=True drops a trailing period the data does not fully cover, so charts do not show a fake crash."""
     live = df[~df["cancelled"]] if "cancelled" in df else df
     if "date" not in live or value not in live or live.empty:
         return pd.DataFrame(columns=["period", value])
     s = live.set_index("date")[value].resample(freq).sum()
-    return s.rename(value).reset_index().rename(columns={"date": "period"})
+    out = s.rename(value).reset_index().rename(columns={"date": "period"})
+    if trim and len(out) >= 4 and freq != "D":
+        last = out["period"].iloc[-1]
+        end = last if freq.startswith("W") else last + pd.offsets.MonthBegin(1) - pd.Timedelta(days=1)
+        if live["date"].max().normalize() < end.normalize():
+            out = out.iloc[:-1]
+    return out
 
 
 def pick_freq(df: pd.DataFrame) -> str:
