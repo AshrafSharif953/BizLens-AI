@@ -34,7 +34,7 @@ def S(key, default=None):
 
 
 def init_state():
-    for k, v in {"lang": os.environ.get("RASDIX_LANG", "ar") if os.environ.get("RASDIX_LANG", "ar") in ("ar", "en") else "ar", "dark": False, "currency": "EGP", "page": "home", "chat": [], "llm_on": False, "raw": None, "mapping": None,
+    for k, v in {"lang": os.environ.get("RASDIX_LANG", "ar") if os.environ.get("RASDIX_LANG", "ar") in i18n.STRINGS else "ar", "dark": False, "currency": "EGP", "page": "home", "chat": [], "llm_on": False, "raw": None, "mapping": None,
                  "frame_orig": None, "clean_frame": None, "clean_log": [], "file_names": []}.items():
         st.session_state.setdefault(k, v)
 
@@ -468,7 +468,7 @@ def page_overview():
         st.subheader(t("today_title"))
         st.caption(t("today_sub"))
         for r in insights.recommendations(df, 12)[:3]:
-            st.markdown(f'<div class="bl-rec"><span class="bl-pill bl-{r["level"]}">{r["level"].upper()}</span> &nbsp; {i18n.render_recommendation(lang(), r, S("currency", ""))}</div>',
+            st.markdown(f'<div class="bl-rec"><span class="bl-pill bl-{r["level"]}">{t("h_" + r["level"]) if ("h_" + r["level"]) in i18n.EN else r["level"].upper()}</span> &nbsp; {i18n.render_recommendation(lang(), r, S("currency", ""))}</div>',
                         unsafe_allow_html=True)
     main_keys = [x for x in ("revenue", "profit", "orders", "growth") if x in all_k]
     cols = st.columns(len(main_keys))
@@ -981,8 +981,9 @@ def main():
     with st.sidebar:
         st.markdown(f"## 🔍 Rasdix | رصدكس")
         st.caption(i18n.tr(lang(), "tagline"))
-        choice = st.radio("lang", ["ar", "en"], format_func=lambda x: "العربية" if x == "ar" else "English", horizontal=True, label_visibility="collapsed",
-                          index=0 if lang() == "ar" else 1, key="lang_radio")
+        codes = list(i18n.LANG_NAMES)
+        choice = st.selectbox("lang", codes, format_func=lambda x: i18n.LANG_NAMES[x], label_visibility="collapsed",
+                              index=codes.index(lang()) if lang() in codes else 0, key="lang_radio")
         st.session_state["lang"] = choice
         nav_to = st.session_state.pop("_nav_to", None)
         if nav_to in PAGES:

@@ -367,7 +367,12 @@ AR = {
     "lapsed_msg_title": "رسالة جاهزة (انسخها وابعتها واتساب)", "lapsed_msg": "أهلًا! وحشتنا. جهزنالك عرض بسيط على طلبك الجاي. شكرًا إنك عميلنا.",
 }
 
-STRINGS = {"en": EN, "ar": AR}
+from .locales.es import ES  # noqa: E402
+from .locales.fr import FR  # noqa: E402
+from .locales.tr import TR  # noqa: E402
+
+STRINGS = {"en": EN, "ar": AR, "fr": FR, "es": ES, "tr": TR}
+LANG_NAMES = {"ar": "العربية", "en": "English", "fr": "Français", "es": "Español", "tr": "Türkçe"}
 
 
 def tr(lang: str, key: str, **kw) -> str:

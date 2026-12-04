@@ -19,6 +19,7 @@ def css(dark: bool, rtl: bool) -> str:
     border = "#223556" if dark else "#E2E8F2"
     side = "#08111F" if dark else NAVY
     direction = "rtl" if rtl else "ltr"
+    main_dir = '[data-testid="stMain"] [data-testid="stMarkdownContainer"], [data-testid="stMain"] [data-testid="stHeading"], [data-testid="stMain"] [data-testid="stCaptionContainer"], [data-testid="stMain"] [data-testid="stAlert"] { direction: rtl; text-align: right; }' if rtl else ""
     rtl_side = ('@media (min-width: 761px) { [data-testid="stAppViewContainer"] { flex-direction: row-reverse; } '
                 '[data-testid="stSidebar"] { direction: rtl; text-align: right; } }') if rtl else ""
     align = "right" if rtl else "left"
@@ -27,9 +28,11 @@ def css(dark: bool, rtl: bool) -> str:
 @font-face {{ font-family: 'Cairo'; src: url('app/static/Cairo.ttf') format('truetype'); font-weight: 200 900; }}
 html, body, [class*="css"], .stApp {{ font-family: 'Cairo', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif !important; }}
 .stApp {{ background: {bg}; color: {text}; }}
-[data-testid="stAppViewContainer"] .main .block-container {{ direction: {direction}; text-align: {align}; padding-top: 1.4rem; max-width: 1280px; }}
+[data-testid="stMainBlockContainer"], [data-testid="stAppViewContainer"] .main .block-container {{ direction: {direction}; text-align: {align}; padding-top: 1.4rem; max-width: 1280px; }}
 [data-testid="stSidebar"] {{ background: {side}; }}
 [data-testid="stSidebar"] * {{ color: #E8EEF8 !important; }}
+[data-testid="stSidebar"] [data-baseweb="select"] * {{ color: #fff !important; -webkit-text-fill-color: #fff !important; }}
+[data-testid="stSidebar"] [data-baseweb="select"] > div {{ background: rgba(255,255,255,.10) !important; border-color: rgba(255,255,255,.25) !important; }}
 [data-testid="stSidebar"] .stRadio label {{ padding: 6px 10px; border-radius: 10px; }}
 [data-testid="stSidebar"] .stRadio label:hover {{ background: rgba(255,255,255,.08); }}
 h1, h2, h3, h4, p, label, span, div {{ color: inherit; }}
@@ -51,6 +54,7 @@ h1 {{ font-weight: 800; letter-spacing: -0.01em; }}
 .stButton > button, .stDownloadButton > button {{ border-radius: 12px; font-weight: 700; min-height: 42px; }}
 .stButton > button[kind="primary"] {{ background: {BLUE}; border: 0; }}
 {rtl_side}
+{main_dir}
 @media (max-width: 760px) {{ .bl-hero {{ padding: 22px 18px; }} .bl-hero h1 {{ font-size: 1.6rem; }} .bl-kpi .val {{ font-size: 1.3rem; }} }}
 </style>
 """

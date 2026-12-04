@@ -302,3 +302,13 @@ def test_debt_aging():
     assert d.iloc[0]["bucket"] == "d61_plus" and d.iloc[1]["bucket"] == "d1_30"
     assert debt.summary(d)["total"] == 150
     assert "100" in debt.reminder("A", 100, 5, "en")
+
+
+def test_locales_consistent():
+    import re
+    from rasdix import i18n
+    for code in ("fr", "es", "tr"):
+        d = i18n.STRINGS[code]
+        for k, v in d.items():
+            assert k in i18n.EN, (code, k)
+            assert set(re.findall(r"\{(\w+)", v)) == set(re.findall(r"\{(\w+)", i18n.EN[k])), (code, k)
