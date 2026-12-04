@@ -242,3 +242,20 @@ def test_health_and_notes(frame):
     assert 0 <= h["score"] <= 100 and h["parts"]
     assert "trend" in insights.chart_notes(demo_df)
     assert not health.product_actions(demo_df).empty
+
+
+def test_shop_tools(frame):
+    from bizlens import shop
+    assert "12" in shop.daily_summary(frame, "en") or len(shop.daily_summary(frame, "ar")) > 20
+    assert not shop.stock_tools(frame).empty
+    assert shop.goal_progress(frame, 1000)["target"] == 1000
+    assert "expected" in shop.cash_outlook(frame, 100)
+    assert len(shop.best_days(frame)) == 7
+
+
+def test_sim_and_due(frame):
+    from bizlens import shop
+    p = frame["product"].iloc[0]
+    r = shop.price_sim(frame, p, 10)
+    assert r["new_rev"] >= 0
+    shop.expected_today(frame)

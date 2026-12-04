@@ -1,4 +1,4 @@
-"""BizLens AI - See Your Business Clearly.
+"""Mizan (ميزان) - See Your Business Clearly.
 
 Run with:  streamlit run app.py
 """
@@ -14,7 +14,7 @@ import streamlit as st
 from bizlens import __version__
 from bizlens import anomaly as anom
 from bizlens import assistant as asst
-from bizlens import charts, cleaning, customers as cust, forecast as fc, i18n, insights, llm, loader, metrics as mt
+from bizlens import charts, cleaning, customers as cust, forecast as fc, i18n, insights, llm, loader, metrics as mt, shop
 from bizlens import health
 from bizlens import products as prod
 from bizlens import reports, schema, theme
@@ -22,10 +22,10 @@ from bizlens.filters import Filters, apply_filters, previous_period
 
 ROOT = Path(__file__).parent
 DEMOS = {"demo_store": "sample_store.csv", "demo_messy": "sample_messy.csv", "demo_arabic": "sample_store_ar.xlsx"}
-PAGES = ["home", "upload", "preview", "cleaning", "overview", "sales", "products", "customers", "insights", "assistant", "reports", "settings"]
+PAGES = ["home", "upload", "preview", "cleaning", "overview", "sales", "products", "customers", "insights", "assistant", "shop", "reports", "settings"]
 NEEDS_DATA = set(PAGES) - {"home", "upload", "settings"}
 
-st.set_page_config(page_title="BizLens AI", page_icon="🔍", layout="wide", initial_sidebar_state="auto")
+st.set_page_config(page_title="Mizan | ميزان", page_icon="🔍", layout="wide", initial_sidebar_state="auto")
 
 
 # ------------------------------------------------------------------ state and helpers
@@ -34,7 +34,7 @@ def S(key, default=None):
 
 
 def init_state():
-    for k, v in {"lang": os.environ.get("BIZLENS_LANG", "ar") if os.environ.get("BIZLENS_LANG", "ar") in ("ar", "en") else "ar", "dark": False, "currency": "", "page": "home", "chat": [], "llm_on": False, "raw": None, "mapping": None,
+    for k, v in {"lang": os.environ.get("BIZLENS_LANG", "ar") if os.environ.get("BIZLENS_LANG", "ar") in ("ar", "en") else "ar", "dark": False, "currency": "EGP", "page": "home", "chat": [], "llm_on": False, "raw": None, "mapping": None,
                  "frame_orig": None, "clean_frame": None, "clean_log": [], "file_names": []}.items():
         st.session_state.setdefault(k, v)
 
@@ -166,7 +166,7 @@ def filter_bar(df: pd.DataFrame, key: str = "flt", compare: bool = True):
 
 # ------------------------------------------------------------------ pages
 def page_home():
-    st.markdown(f'<div class="bl-hero"><h1>BizLens AI</h1><p style="font-size:1.25rem;font-weight:700;margin-bottom:6px">{t("tagline")}</p>'
+    st.markdown(f'<div class="bl-hero"><h1>Mizan | ميزان</h1><p style="font-size:1.25rem;font-weight:700;margin-bottom:6px">{t("tagline")}</p>'
                 f'<p>{t("hero_sub")}</p></div>', unsafe_allow_html=True)
     c1, c2, _ = st.columns([1, 1, 2])
     c1.button(t("go_upload"), on_click=go, args=("upload",), type="primary", use_container_width=True)
@@ -761,6 +761,58 @@ def page_assistant():
             _answer_block(m["ans"], m["text"], f"chat{i}")
 
 
+def _iso(x):
+    return "\u2066" + str(x) + "\u2069"
+
+
+def page_shop():
+    st.title(t("shop_title"))
+    st.caption(t("shop_intro"))
+    if not need_data():
+        return
+    df = frame()
+    cur = S("currency", "")
+    st.subheader(t("wa_title"))
+    st.caption(t("wa_sub"))
+    st.code(shop.daily_summary(df, lang(), cur), language=None)
+    st.subheader(t("goal_title"))
+    live = df[~df["cancelled"]] if "cancelled" in df else df
+    mrev = float(live[live["date"].dt.to_period("M") == live["date"].max().to_period("M")]["revenue"].sum())
+    target = st.number_input(t("goal_input"), min_value=0.0, value=float(round(mrev * 1.1, -3)) or 1000.0, step=1000.0)
+    g = shop.goal_progress(df, target)
+    st.progress(min(g["pct"] / 100, 1.0))
+    st.write(t("goal_text", got=_iso(M(g["got"])), pct=_iso(f'{g["pct"]:.0f}'), pace=_iso(M(g["pace"])), left=_iso(g["days_left"]), need=_iso(M(g["need_per_day"]))))
+    st.subheader(t("cash_title"))
+    fixed = st.number_input(t("cash_fixed"), min_value=0.0, value=0.0, step=1000.0)
+    if fixed == 0:
+        st.warning(t("cash_zero"))
+    c = shop.cash_outlook(df, fixed)
+    st.write(t("cash_text", exp=_iso(M(c["expected"])), lo=_iso(M(c["low"])), hi=_iso(M(c["high"]))))
+    st.caption(t("cash_note"))
+    st.subheader(t("stock_title"))
+    sk = shop.stock_tools(df)
+    sk["flag"] = sk["flag"].map(lambda x: t("flag_" + x))
+    tbl(sk[["product", "sold_recent", "days_since_sale", "flag", "reorder_7d"]].head(15), money=())
+    st.caption(t("stock_note"))
+    st.subheader(t("sim_title"))
+    prods = sorted(live["product"].dropna().unique())
+    sp = st.selectbox(t("sim_product"), prods)
+    ch = st.slider(t("sim_change"), -30, 30, 5)
+    sm = shop.price_sim(df, sp, ch)
+    st.write(t("sim_text", vol=_iso(f'{sm["vol_pct"]:+.0f}'), rev=_iso(M(sm["new_rev"] - sm["rev"])), prof=_iso(M(sm["new_profit"] - sm["profit"])) if sm["profit"] == sm["profit"] else "-"))
+    st.caption(t("sim_note"))
+    st.subheader(t("due_title"))
+    ex = shop.expected_today(df)
+    if ex.empty:
+        st.caption(t("due_none"))
+    else:
+        st.caption(t("due_sub"))
+        tbl(ex)
+    st.subheader(t("days_title"))
+    bd = shop.best_days(df, lang())
+    st.bar_chart(bd.set_index("day"))
+
+
 def page_reports():
     st.title(t("reports_title"))
     st.caption(t("report_intro"))
@@ -825,16 +877,16 @@ def page_settings():
 
 PAGE_FUNCS = {"home": page_home, "upload": page_upload, "preview": page_preview, "cleaning": page_cleaning, "overview": page_overview,
               "sales": page_sales, "products": page_products, "customers": page_customers, "insights": page_insights,
-              "assistant": page_assistant, "reports": page_reports, "settings": page_settings}
+              "assistant": page_assistant, "shop": page_shop, "reports": page_reports, "settings": page_settings}
 NAV_KEYS = {"home": "nav_home", "upload": "nav_upload", "preview": "nav_preview", "cleaning": "nav_cleaning", "overview": "nav_overview",
             "sales": "nav_sales", "products": "nav_products", "customers": "nav_customers", "insights": "nav_insights",
-            "assistant": "nav_assistant", "reports": "nav_reports", "settings": "nav_settings"}
+            "assistant": "nav_assistant", "shop": "nav_shop", "reports": "nav_reports", "settings": "nav_settings"}
 
 
 def main():
     init_state()
     with st.sidebar:
-        st.markdown(f"## 🔍 BizLens AI")
+        st.markdown(f"## 🔍 Mizan | ميزان")
         st.caption(i18n.tr(lang(), "tagline"))
         choice = st.radio("lang", ["ar", "en"], format_func=lambda x: "العربية" if x == "ar" else "English", horizontal=True, label_visibility="collapsed",
                           index=0 if lang() == "ar" else 1, key="lang_radio")

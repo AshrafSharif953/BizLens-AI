@@ -1,8 +1,8 @@
-# BizLens AI
+# Mizan | ميزان
 
 **Local-first business analytics for small stores. Your data never leaves your machine.**
 
-BizLens AI turns a messy sales export (CSV or Excel) into clear answers: what sells, what loses money, which customers matter, what looks wrong, and what next month may look like. No accounts, no cloud, no paid APIs. Everything runs on your own computer.
+Mizan | ميزان turns a messy sales export (CSV or Excel) into clear answers: what sells, what loses money, which customers matter, what looks wrong, and what next month may look like. No accounts, no cloud, no paid APIs. Everything runs on your own computer.
 
 Arabic and English UI, dark and light themes, and one-click PDF/Excel/CSV reports.
 

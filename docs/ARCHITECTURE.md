@@ -1,6 +1,6 @@
 # Architecture
 
-BizLens AI is deliberately simple: a pure-Python core library (`bizlens/`) plus a thin Streamlit UI (`app.py`).
+Mizan | ميزان is deliberately simple: a pure-Python core library (`bizlens/`) plus a thin Streamlit UI (`app.py`).
 
 ## Layers
 
