@@ -137,3 +137,26 @@ def expected_today(df: pd.DataFrame, limit: int = 10) -> pd.DataFrame:
         if gap > 0 and since >= gap and since <= gap * 2.5:
             rows.append({"customer": cid, "usual_gap_days": round(gap), "days_since": since, "orders": len(ds)})
     return pd.DataFrame(rows).sort_values("orders", ascending=False).head(limit) if rows else pd.DataFrame()
+
+
+def quality_report(df: pd.DataFrame) -> dict:
+    """Counts of common data problems. Does not change the data."""
+    out = {"dupes": int(df.duplicated().sum())}
+    neg = 0
+    for c in ("quantity", "unit_price", "revenue"):
+        if c in df:
+            neg += int((pd.to_numeric(df[c], errors="coerce") < 0).sum())
+    out["neg"] = neg
+    miss = pd.Series(False, index=df.index)
+    for c in ("product", "date", "revenue"):
+        if c in df:
+            miss |= df[c].isna()
+    out["missing"] = int(miss.sum())
+    out["outliers"] = 0
+    if "revenue" in df:
+        r = pd.to_numeric(df["revenue"], errors="coerce").dropna()
+        if len(r) > 20:
+            q1, q3 = r.quantile([.25, .75])
+            out["outliers"] = int((r > q3 + 6 * (q3 - q1)).sum())
+    out["total"] = sum(out.values())
+    return out

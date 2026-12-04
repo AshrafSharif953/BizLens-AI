@@ -259,3 +259,11 @@ def test_sim_and_due(frame):
     r = shop.price_sim(frame, p, 10)
     assert r["new_rev"] >= 0
     shop.expected_today(frame)
+
+
+def test_brief_and_quality(frame):
+    from rasdix import brief, shop
+    for lg in ("ar", "en"):
+        pdf = brief.build_brief(frame, lg, "EGP", "Test")
+        assert pdf[:4] == b"%PDF"
+    assert "total" in shop.quality_report(frame)

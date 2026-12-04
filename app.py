@@ -14,7 +14,7 @@ import streamlit as st
 from rasdix import __version__
 from rasdix import anomaly as anom
 from rasdix import assistant as asst
-from rasdix import charts, cleaning, customers as cust, forecast as fc, i18n, insights, llm, loader, metrics as mt, shop
+from rasdix import charts, cleaning, customers as cust, forecast as fc, i18n, brief, insights, llm, loader, metrics as mt, shop
 from rasdix import health
 from rasdix import products as prod
 from rasdix import reports, schema, theme
@@ -53,6 +53,10 @@ def M(v) -> str:
 
 def rtl() -> bool:
     return lang() == "ar"
+
+
+def _iso(x):
+    return "\u2066" + str(x) + "\u2069"
 
 
 def go(page: str):
@@ -114,9 +118,45 @@ def tbl(df: pd.DataFrame, money: tuple = (), pct: tuple = (), height: int | None
     st.dataframe(d, use_container_width=True, hide_index=True, **kw)
 
 
-def chart(fig, key: str):
-    if fig is not None:
+def chart(fig, key: str, select: bool = False):
+    """Draw a chart. With select=True a click on a bar returns that point (or None)."""
+    if fig is None:
+        return None
+    if not select:
         st.plotly_chart(fig, use_container_width=True, key=key, config={"displaylogo": False})
+        return None
+    ev = st.plotly_chart(fig, use_container_width=True, key=key, config={"displaylogo": False}, on_select="rerun", selection_mode="points")
+    try:
+        pts = ev.selection.points
+    except Exception:
+        pts = []
+    return pts[0] if pts else None
+
+
+def product_panel(df, names, clicked=None):
+    """Details for one product: picked by clicking a bar or from the list."""
+    live = df[~df["cancelled"]] if "cancelled" in df else df
+    st.subheader(t("drill_title"))
+    names = list(names)
+    start = clicked if clicked in names else names[0]
+    name = st.selectbox(t("drill_pick"), names, index=names.index(start), key=f"drill_{clicked}")
+    p = live[live["product"] == name]
+    c1, c2, c3, c4 = st.columns(4)
+    with c1:
+        kpi_card(t("c_revenue"), M(p["revenue"].sum()))
+    if "profit" in p and p["profit"].notna().any():
+        c2_val = float(p["profit"].sum())
+    else:
+        c2_val = float("nan")
+    with c2:
+        kpi_card(t("c_profit"), M(c2_val))
+    with c3:
+        kpi_card(t("c_orders"), f"{p['order_id'].nunique() if 'order_id' in p else len(p):,}")
+    with c4:
+        kpi_card(t("c_quantity"), f"{p['quantity'].sum():,.0f}" if "quantity" in p else "-")
+    ts = p.set_index("date")["revenue"].resample("MS").sum()
+    if len(ts) > 1:
+        st.line_chart(ts)
 
 
 def dark() -> bool:
@@ -290,6 +330,16 @@ def page_preview():
     st.dataframe(info, use_container_width=True, hide_index=True)
     st.subheader(t("preview_title"))
     st.dataframe(raw.head(200), use_container_width=True, hide_index=True)
+    q = shop.quality_report(frame())
+    st.subheader(t("dq_title"))
+    if q["total"] == 0:
+        st.success(t("dq_clean"))
+    else:
+        st.caption(t("dq_sub"))
+        for key in ("dupes", "neg", "missing", "outliers"):
+            if q[key]:
+                st.warning(t("dq_" + key if key != "dupes" else "dq_dupes", n=q[key]))
+        st.caption(t("dq_fix"))
 
 
 def page_cleaning():
@@ -537,7 +587,8 @@ def page_products():
     has_profit = "profit" in pt
     c1, c2 = st.columns(2)
     with c1:
-        chart(charts.bars(pt, "product", "revenue", t("top_by_revenue"), d, r, top=10), "p_rev")
+        clicked = chart(charts.bars(pt, "product", "revenue", t("top_by_revenue"), d, r, top=10), "p_rev", select=True)
+        clicked_name = (clicked.get("y") if clicked and isinstance(clicked.get("y"), str) else clicked.get("x") if clicked else None)
     with c2:
         if has_profit:
             chart(charts.profit_bars(pt.sort_values("profit", ascending=False), "product", "profit", t("top_by_profit"), d, r, top=10), "p_prof")
@@ -587,6 +638,7 @@ def page_products():
     st.subheader(t("price_vs_cost"))
     if "avg_price" in pt and "avg_unit_cost" in pt:
         tbl(pt[["product", "avg_price", "avg_unit_cost", "margin_pct"]].head(15), money=("avg_price", "avg_unit_cost"))
+    product_panel(df, pt["product"].tolist(), clicked_name)
 
 
 def page_customers():
@@ -696,6 +748,8 @@ def page_insights():
     h = st.slider(t("fc_horizon"), 2, {"D": 90, "W": 26, "MS": 12}[res.freq], {"D": 30, "W": 8, "MS": 3}[res.freq], key="fc_h")
     res = fc.forecast_revenue(df, horizon=h, freq=res.freq) or res
     chart(charts.forecast_fig(res.history, res.forecast, t("forecast_title"), {"actual": t("fc_actual"), "forecast": t("fc_forecast"), "range": t("fc_range")}, dark(), rtl()), "fc_fig")
+    nxt = res.forecast.iloc[0]
+    st.success(t("fc_plain", mid=_iso(M(nxt["forecast"])), lo=_iso(M(nxt["lower"])), hi=_iso(M(nxt["upper"]))))
     st.markdown(t("fc_total", n=len(res.forecast), unit=t(f"fc_freq_{res.freq}"), mid=M(res.forecast["forecast"].sum()), lo=M(res.forecast["lower"].sum()),
                   hi=M(res.forecast["upper"].sum())))
     if res.mape is not None:
@@ -759,10 +813,6 @@ def page_assistant():
             st.write(m["q"])
         with st.chat_message("assistant"):
             _answer_block(m["ans"], m["text"], f"chat{i}")
-
-
-def _iso(x):
-    return "\u2066" + str(x) + "\u2069"
 
 
 def page_shop():
@@ -836,6 +886,11 @@ def page_reports():
             st.session_state["rep_xlsx"] = reports.build_excel(df, rl, cur, mask)
     if b3.button(t("gen_csv"), use_container_width=True):
         st.session_state["rep_csv"] = reports.build_csv(df, mask)
+    if st.button(t("gen_brief"), use_container_width=True):
+        with st.spinner(t("creating")):
+            st.session_state["rep_brief"] = brief.build_brief(df, rl, cur, biz)
+    if S("rep_brief"):
+        st.download_button(t("dl_brief"), S("rep_brief"), "rasdix_brief.pdf", "application/pdf", use_container_width=True)
     d1, d2, d3 = st.columns(3)
     if S("rep_pdf"):
         d1.download_button(t("dl_pdf"), S("rep_pdf"), "rasdix_report.pdf", "application/pdf", use_container_width=True)
@@ -883,6 +938,18 @@ NAV_KEYS = {"home": "nav_home", "upload": "nav_upload", "preview": "nav_preview"
             "assistant": "nav_assistant", "shop": "nav_shop", "reports": "nav_reports", "settings": "nav_settings"}
 
 
+NAV_GROUPS = [("start", ["home", "upload", "preview", "cleaning"]), ("analyze", ["overview", "sales", "products", "customers", "insights"]),
+              ("act", ["shop", "assistant", "reports"]), ("more", ["settings"])]
+NAV_ICONS = {"home": "◆", "upload": "▲", "preview": "▤", "cleaning": "✓", "overview": "◉", "sales": "▦", "products": "■", "customers": "●",
+             "insights": "◈", "shop": "▣", "assistant": "◐", "reports": "▥", "settings": "⚙"}
+
+
+def _pick(g):
+    v = st.session_state.get(f"nav_{g}")
+    if v:
+        st.session_state["nav_radio"] = v
+
+
 def main():
     init_state()
     with st.sidebar:
@@ -897,7 +964,12 @@ def main():
         if S("nav_radio") not in PAGES:
             st.session_state["nav_radio"] = S("page", "home")
         cur_lang = lang()
-        st.radio("nav", PAGES, format_func=lambda p: i18n.tr(cur_lang, NAV_KEYS[p]), key="nav_radio", label_visibility="collapsed")
+        cur = S("nav_radio")
+        for g, items in NAV_GROUPS:
+            st.caption(i18n.tr(cur_lang, "grp_" + g))
+            st.session_state[f"nav_{g}"] = cur if cur in items else None
+            st.radio(g, items, index=None, format_func=lambda p: NAV_ICONS[p] + "  " + i18n.tr(cur_lang, NAV_KEYS[p]), key=f"nav_{g}",
+                     label_visibility="collapsed", on_change=_pick, args=(g,))
         st.session_state["page"] = S("nav_radio")
         if frame() is not None:
             st.caption(f"{', '.join(S('file_names', []))} · {len(frame()):,} {t('rows')}")

@@ -25,9 +25,9 @@ def health_score(df: pd.DataFrame) -> dict:
             parts.append({"key": key, "points": round(frac * mx, 1), "max": mx, "value": value})
 
     add("h_margin", _band(k["margin"], 0, 30), 30, k["margin"])
-    ts = mt.time_series(df, "MS", "revenue")
-    if len(ts) >= 4:
-        last, prev = float(ts["revenue"].iloc[-2]), float(ts["revenue"].iloc[-3])  # last two complete-ish months
+    ts = mt.time_series(df, "MS", "revenue", trim=True)
+    if len(ts) >= 3:
+        last, prev = float(ts["revenue"].iloc[-1]), float(ts["revenue"].iloc[-2])  # last two complete months
         add("h_growth", _band(mt.growth(last, prev), -15, 10), 25, mt.growth(last, prev))
     cr = k["cancel_rate"]
     add("h_cancel", _band(-cr if not np.isnan(cr) else cr, -15, -2), 15, cr)

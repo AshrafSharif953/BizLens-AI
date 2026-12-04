@@ -19,6 +19,8 @@ def css(dark: bool, rtl: bool) -> str:
     border = "#223556" if dark else "#E2E8F2"
     side = "#08111F" if dark else NAVY
     direction = "rtl" if rtl else "ltr"
+    rtl_side = ('@media (min-width: 761px) { [data-testid="stAppViewContainer"] { flex-direction: row-reverse; } '
+                '[data-testid="stSidebar"] { direction: rtl; text-align: right; } }') if rtl else ""
     align = "right" if rtl else "left"
     return f"""
 <style>
@@ -48,6 +50,7 @@ h1 {{ font-weight: 800; letter-spacing: -0.01em; }}
 .bl-muted {{ color: {muted}; }}
 .stButton > button, .stDownloadButton > button {{ border-radius: 12px; font-weight: 700; min-height: 42px; }}
 .stButton > button[kind="primary"] {{ background: {BLUE}; border: 0; }}
+{rtl_side}
 @media (max-width: 760px) {{ .bl-hero {{ padding: 22px 18px; }} .bl-hero h1 {{ font-size: 1.6rem; }} .bl-kpi .val {{ font-size: 1.3rem; }} }}
 </style>
 """
