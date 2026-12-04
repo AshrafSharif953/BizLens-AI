@@ -15,7 +15,7 @@ from rasdix import __version__
 from rasdix import anomaly as anom
 from rasdix import assistant as asst
 from rasdix import charts, cleaning, customers as cust, forecast as fc, i18n, brief, insights, llm, loader, metrics as mt, shop
-from rasdix import debt, health
+from rasdix import bridge, debt, health
 from rasdix import products as prod
 from rasdix import reports, schema, theme
 from rasdix.filters import Filters, apply_filters, previous_period
@@ -464,6 +464,7 @@ def page_overview():
              "growth": (t("k_growth"), i18n.fmt_pct(growth) if not np.isnan(growth) else t("growth_na"), None if np.isnan(growth) else growth)}
     notes = insights.chart_notes(df)
     with st.container(border=True):
+        hero_line(df)
         health_card(df)
         st.subheader(t("today_title"))
         st.caption(t("today_sub"))
@@ -730,6 +731,7 @@ def page_insights():
     df, f, _ = filter_bar(frame(), "if", compare=False)
     if df.empty:
         return
+    bridge_section(df)
     st.subheader(t("anomalies"))
     items = anom.detect_all(df)
     if not items:
@@ -819,6 +821,79 @@ def page_assistant():
             _answer_block(m["ans"], m["text"], f"chat{i}")
 
 
+def bridge_section(df):
+    st.subheader(t("br_title"))
+    b = bridge.bridge(df)
+    if not b:
+        st.caption(t("br_none"))
+        return
+    pct = b["total"] / b["prev_rev"] * 100 if b["prev_rev"] else 0
+    st.write(t("br_sub", prev=b["prev"], cur=b["cur"], total=_iso(M(b["total"])), pct=_iso(f"{pct:+.1f}%")))
+    rows = pd.DataFrame({"x": [t("br_volume"), t("br_price"), t("br_new"), t("br_lost")], t("br_effect"): [b["volume"], b["price"], b["new"], b["lost"]]}).set_index("x")
+    st.bar_chart(rows)
+    c1, c2 = st.columns(2)
+    with c1:
+        st.caption(t("br_up"))
+        for n, v in b["top_up"]:
+            st.write(f"\u2068{n}\u2069: {_iso(M(v))}")
+    with c2:
+        st.caption(t("br_down"))
+        for n, v in b["top_down"]:
+            st.write(f"\u2068{n}\u2069: {_iso(M(v))}")
+    if "cust_new" in b:
+        st.caption(t("br_cust", new=_iso(M(b["cust_new"])), lost=_iso(M(abs(b["cust_lost"])))))
+
+
+def scenario_section(df):
+    st.subheader(t("sc_title"))
+    st.caption(t("sc_sub"))
+    c = st.columns(4)
+    pr = c[0].slider(t("sc_price"), -20, 20, 0, key="sc_p")
+    vo = c[1].slider(t("sc_vol"), -30, 30, 0, key="sc_v")
+    co = c[2].slider(t("sc_cost"), -20, 20, 0, key="sc_c")
+    fx = c[3].slider(t("sc_fixed"), -30, 30, 0, key="sc_f")
+    r = bridge.scenario(df, pr, vo, co, fx, 0.0)
+    st.write(t("sc_text", a=_iso(M(r["profit"])), b=_iso(M(r["new_profit"])), d=_iso(M(r["new_profit"] - r["profit"]))))
+    st.caption(t("sc_note"))
+
+
+def tracker_section(cur):
+    st.subheader(t("tk_title"))
+    st.caption(t("tk_sub"))
+    base = st.session_state.get("tracker", pd.DataFrame({"decision": pd.Series(dtype="string"), "owner": pd.Series(dtype="string"), "deadline": pd.Series(dtype="datetime64[ns]"),
+                                                         "expected_gain": pd.Series(dtype="float"), "actual_gain": pd.Series(dtype="float"), "status": pd.Series(dtype="string")}))
+    ed = st.data_editor(base, num_rows="dynamic", use_container_width=True, key="tracker_ed", column_config={
+        "decision": st.column_config.TextColumn(t("tk_decision")), "owner": st.column_config.TextColumn(t("tk_owner")),
+        "deadline": st.column_config.DateColumn(t("tk_deadline")), "expected_gain": st.column_config.NumberColumn(t("tk_expected")),
+        "actual_gain": st.column_config.NumberColumn(t("tk_actual")),
+        "status": st.column_config.SelectboxColumn(t("tk_status"), options=[t("tk_open"), t("tk_done"), "open", "done"])})
+    st.session_state["tracker"] = ed
+    sm = bridge.tracker_summary(ed.replace({t("tk_done"): "done"}))
+    if sm["n"] == 0:
+        st.caption(t("tk_empty"))
+        return
+    st.write(t("tk_summary", n=_iso(sm["n"]), done=_iso(sm["done"]), late=_iso(sm["late"]), exp=_iso(M(sm["expected"])), act=_iso(M(sm["actual"]))))
+    st.download_button(t("tk_dl"), ed.to_csv(index=False).encode("utf-8-sig"), "decisions.csv", "text/csv")
+
+
+def hero_line(df):
+    b = bridge.bridge(df)
+    if not b or not b["prev_rev"]:
+        return
+    pct = b["total"] / b["prev_rev"] * 100
+    key = "hero_up" if pct > 1 else ("hero_down" if pct < -1 else "hero_flat")
+    parts = [t(key, pct=_iso(f"{abs(pct):.1f}%"), cur=b["cur"])]
+    side = b["top_down"] if pct < 0 else b["top_up"]
+    if side:
+        parts.append(t("hero_cause", name="\u2068" + side[0][0] + "\u2069", v=_iso(M(side[0][1]))))
+    t_ = prod.product_table(df)
+    if not t_.empty and "profit" in t_:
+        n = len(prod.losing_money(t_))
+        if n:
+            parts.append(t("hero_loss", n=_iso(n)))
+    st.markdown(f'<div class="bl-card" style="font-size:1.15rem;font-weight:700">{" ".join(parts)}</div>', unsafe_allow_html=True)
+
+
 def debt_section(cur):
     st.subheader(t("debt_title"))
     st.caption(t("debt_sub"))
@@ -886,6 +961,8 @@ def page_shop():
     else:
         st.caption(t("due_sub"))
         tbl(ex)
+    scenario_section(df)
+    tracker_section(cur)
     debt_section(cur)
     st.subheader(t("days_title"))
     bd = shop.best_days(df, lang())

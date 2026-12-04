@@ -312,3 +312,13 @@ def test_locales_consistent():
         for k, v in d.items():
             assert k in i18n.EN, (code, k)
             assert set(re.findall(r"\{(\w+)", v)) == set(re.findall(r"\{(\w+)", i18n.EN[k])), (code, k)
+
+
+def test_bridge_adds_up(frame):
+    from rasdix import bridge
+    b = bridge.bridge(frame)
+    assert b is not None
+    assert abs(b["volume"] + b["price"] + b["new"] + b["lost"] - b["total"]) < 1
+    r = bridge.scenario(frame, 10, 0, 0, 0, 0)
+    assert r["new_profit"] > r["profit"]
+    assert bridge.tracker_summary(None)["n"] == 0
