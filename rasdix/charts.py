@@ -134,3 +134,33 @@ def auto_chart(df: pd.DataFrame, x: str, y: str | None, title: str, dark=False, 
     d = df[x].value_counts().reset_index()
     d.columns = [x, "count"]
     return bars(d, x, "count", title, dark, rtl)
+
+
+def _plain(s: str) -> str:
+    return "".join(c for c in s if c not in "\u2066\u2067\u2068\u2069")
+
+
+def waterfall(labels, deltas, start, end, title: str, fmt, dark=False, rtl=False) -> go.Figure:
+    """Bridge chart: where the money started, what moved it, where it ended.
+
+    labels: 4 category names for the deltas. deltas: 4 signed numbers.
+    fmt: callable turning a number into a display string.
+    """
+    cats = list(labels)
+    x = [start] + list(deltas) + [end]
+    measures = ["absolute"] + ["relative"] * len(deltas) + ["total"]
+    names = [str(i) for i in range(len(cats))]
+    cats = [c + " · " + _plain(fmt(v)) for c, v in zip(cats, x)]
+    fig = go.Figure(go.Waterfall(
+        orientation="h", measure=measures, x=x, y=names,
+        text=None, cliponaxis=False,
+        connector=dict(line=dict(color="#9FB0CC", width=1)),
+        increasing=dict(marker=dict(color=GREEN)), decreasing=dict(marker=dict(color=RED)),
+        totals=dict(marker=dict(color=NAVY)),
+    ))
+    fig.update_yaxes(tickmode="array", tickvals=names, ticktext=cats, automargin=True,
+                     autorange="reversed")
+    if rtl:
+        fig.update_xaxes(autorange="reversed")
+    fig.update_layout(title=title, showlegend=False)
+    return _style(fig, dark, 360, rtl)

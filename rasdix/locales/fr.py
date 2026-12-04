@@ -404,3 +404,6 @@ FR.update({
 
 
 FR.update({"c_severity": "Gravité"})
+
+
+FR.update({"br_offset": "La plus grosse perte sur un produit ({big}) dépasse la variation nette ({net}) : d'autres produits en ont compensé une partie."})

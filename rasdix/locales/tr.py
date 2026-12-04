@@ -406,3 +406,6 @@ TR.update({
     "note_top": "Tek başına {name}, cironun %{pct:.0f}'i.",
     "note_cust": "En iyi {n} müşteriniz cironun %{pct:.0f}'ini getiriyor.",
 })
+
+
+TR.update({"br_offset": "Tek bir üründeki en büyük kayıp ({big}) net değişimden ({net}) büyük; diğer ürünler bunun bir kısmını kapattı."})

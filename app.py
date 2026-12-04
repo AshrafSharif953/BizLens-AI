@@ -844,8 +844,12 @@ def bridge_section(df):
         return
     pct = b["total"] / b["prev_rev"] * 100 if b["prev_rev"] else 0
     st.write(t("br_sub", prev=_iso(b["prev"]), cur=_iso(b["cur"]), total=_iso(M(b["total"])), pct=_iso(f"{pct:+.1f}%")))
-    rows = pd.DataFrame({"x": [t("br_volume"), t("br_price"), t("br_new"), t("br_lost")], t("br_effect"): [b["volume"], b["price"], b["new"], b["lost"]]}).set_index("x")
-    st.bar_chart(rows, horizontal=True)
+    fig = charts.waterfall([b["prev"], t("br_volume"), t("br_price"), t("br_new"), t("br_lost"), b["cur"]],
+                           [b["volume"], b["price"], b["new"], b["lost"]],
+                           b["prev_rev"], b["cur_rev"], t("br_title"), M, dark=dark(), rtl=rtl())
+    chart(fig, "br_waterfall")
+    if b["top_down"] and abs(b["top_down"][0][1]) > abs(b["total"]):
+        st.caption(t("br_offset", big=_iso(M(abs(b["top_down"][0][1]))), net=_iso(M(abs(b["total"])))))
     c1, c2 = st.columns(2)
     with c1:
         st.caption(t("br_up"))

@@ -409,3 +409,6 @@ ES.update({
     "ex3": "Compara las ventas de enero y febrero",
     "ex4": "¿Por qué bajaron las ventas?",
 })
+
+
+ES.update({"br_offset": "La mayor pérdida de un solo producto ({big}) supera el cambio neto ({net}): otros productos compensaron parte."})
