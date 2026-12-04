@@ -83,3 +83,16 @@ FR = {
 "bk_not_due": "Pas encore dû", "bk_d1_30": "1-30 jours de retard", "bk_d31_60": "31-60 jours de retard", "bk_d61_plus": "Plus de 60 jours de retard",
 "dq_title": "Contrôle qualité des données", "dq_clean": "Aucun problème de données.", "download": "Télécharger", "yes": "Oui", "no": "Non", "close": "Fermer", "version": "Version",
 }
+
+FR.update({
+"br_title": "Pourquoi le chiffre d'affaires a-t-il changé ?", "br_sub": "De {prev} à {cur} : {total} ({pct}).", "br_volume": "Plus ou moins d'unités vendues", "br_price": "Changements de prix",
+"br_new": "Nouveaux produits", "br_lost": "Produits qui ne se vendent plus", "br_up": "Plus fortes hausses", "br_down": "Plus fortes baisses",
+"br_cust": "Les nouveaux clients ont rapporté {new}. Les clients non revenus ont coûté {lost}.", "br_none": "Pas assez de mois de données pour cela.", "br_effect": "Effet",
+"sc_title": "Scénario : et si ?", "sc_sub": "Testez un changement et voyez l'effet sur le mois prochain. Basé sur les 30 derniers jours.", "sc_price": "Prix de vente %", "sc_vol": "Volume de ventes %",
+"sc_cost": "Coûts des produits %", "sc_fixed": "Charges fixes %", "sc_text": "Le profit mensuel passerait de {a} à {b} ({d}).", "sc_note": "Estimation simple. Le changement s'applique à tous les produits.",
+"tk_title": "Suivi des décisions", "tk_sub": "Notez chaque décision, son responsable, l'échéance et le gain attendu. Saisissez le résultat réel le mois suivant.", "tk_decision": "Décision",
+"tk_owner": "Responsable", "tk_deadline": "Échéance", "tk_expected": "Gain attendu", "tk_actual": "Gain réel", "tk_status": "Statut", "tk_open": "ouvert", "tk_done": "terminé",
+"tk_summary": "{n} décisions, {done} terminées, {late} en retard. Gain attendu {exp}, gain réel {act}.", "tk_dl": "Télécharger en CSV", "tk_empty": "Ajoutez une ligne pour commencer.",
+"hero_up": "Le chiffre d'affaires a augmenté de {pct} en {cur}.", "hero_down": "Le chiffre d'affaires a baissé de {pct} en {cur}.", "hero_flat": "Chiffre d'affaires stable en {cur}.",
+"hero_cause": "Raison principale : {name} ({v}).", "hero_loss": "{n} produit(s) perdent de l'argent.", "goal_done": "Ce mois-ci : {got} ({pct} % de l'objectif). Le mois est terminé.",
+})

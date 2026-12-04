@@ -302,6 +302,9 @@ def page_preview():
     df = S("frame_orig")
     raw = S("raw")
     score, parts = cleaning.health_score(frame())
+    kind, conf = schema.detect_kind(raw.columns)
+    if conf >= 0.5:
+        st.info(t("kind_line", kind=t("kind_" + kind)) + (" " + t("kind_note") if kind != "sales" else ""))
     c = st.columns(4)
     with c[0]:
         kpi_card(t("rows"), f"{len(frame()):,}")

@@ -322,3 +322,9 @@ def test_bridge_adds_up(frame):
     r = bridge.scenario(frame, 10, 0, 0, 0, 0)
     assert r["new_profit"] > r["profit"]
     assert bridge.tracker_summary(None)["n"] == 0
+
+
+def test_detect_kind():
+    from rasdix import schema
+    assert schema.detect_kind(["Employee", "Salary", "Department"])[0] == "payroll"
+    assert schema.detect_kind(["order_id", "product", "revenue", "quantity"])[0] == "sales"

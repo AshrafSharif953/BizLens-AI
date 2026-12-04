@@ -217,3 +217,23 @@ def capabilities(frame: pd.DataFrame) -> dict[str, bool]:
         "dates": has("date"),
         "orders": has("order_id"),
     }
+
+
+KIND_WORDS = {
+    "sales": ["order", "product", "revenue", "sales", "quantity", "price", "منتج", "مبيعات", "طلب", "كمية"],
+    "invoices": ["invoice", "due", "paid", "balance", "supplier", "vendor", "فاتورة", "مستحق", "مورد", "رصيد"],
+    "inventory": ["stock", "sku", "warehouse", "reorder", "on hand", "مخزون", "مستودع", "رصيد المخزون"],
+    "payroll": ["salary", "employee", "payroll", "department", "wage", "راتب", "موظف", "اجور", "قسم"],
+    "projects": ["project", "milestone", "budget", "deadline", "task", "مشروع", "ميزانية", "مهمة"],
+}
+
+
+def detect_kind(columns) -> tuple[str, float]:
+    """Guess what kind of sheet this is from its column names: (kind, confidence 0..1). Rule based."""
+    cols = " ".join(_norm(str(c)) for c in columns)
+    best, score = "sales", 0
+    for k, words in KIND_WORDS.items():
+        n = sum(1 for w in words if _norm(w) in cols)
+        if n > score:
+            best, score = k, n
+    return best, min(1.0, score / 4)

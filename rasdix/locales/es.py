@@ -82,3 +82,16 @@ ES = {
 "bk_not_due": "Aún no vence", "bk_d1_30": "1-30 días de retraso", "bk_d31_60": "31-60 días de retraso", "bk_d61_plus": "Más de 60 días de retraso",
 "dq_title": "Control de calidad de datos", "dq_clean": "No se encontraron problemas.", "download": "Descargar", "yes": "Sí", "no": "No", "close": "Cerrar", "version": "Versión",
 }
+
+ES.update({
+"br_title": "¿Por qué cambiaron los ingresos?", "br_sub": "De {prev} a {cur}: {total} ({pct}).", "br_volume": "Más o menos unidades vendidas", "br_price": "Cambios de precio",
+"br_new": "Productos nuevos", "br_lost": "Productos que ya no se venden", "br_up": "Mayores subidas", "br_down": "Mayores caídas",
+"br_cust": "Los clientes nuevos aportaron {new}. Los clientes que no volvieron costaron {lost}.", "br_none": "No hay suficientes meses de datos.", "br_effect": "Efecto",
+"sc_title": "Escenario: ¿y si...?", "sc_sub": "Pruebe un cambio y vea el efecto el próximo mes. Basado en los últimos 30 días.", "sc_price": "Precios de venta %", "sc_vol": "Volumen de ventas %",
+"sc_cost": "Costes de productos %", "sc_fixed": "Costes fijos %", "sc_text": "El beneficio mensual pasaría de {a} a {b} ({d}).", "sc_note": "Estimación simple. El cambio se aplica a todos los productos.",
+"tk_title": "Seguimiento de decisiones", "tk_sub": "Anote cada decisión, quién la lleva, la fecha límite y la ganancia esperada. Complete el resultado real el mes siguiente.", "tk_decision": "Decisión",
+"tk_owner": "Responsable", "tk_deadline": "Fecha límite", "tk_expected": "Ganancia esperada", "tk_actual": "Ganancia real", "tk_status": "Estado", "tk_open": "abierto", "tk_done": "hecho",
+"tk_summary": "{n} decisiones, {done} hechas, {late} atrasadas. Ganancia esperada {exp}, real {act}.", "tk_dl": "Descargar CSV", "tk_empty": "Añada una fila para empezar.",
+"hero_up": "Los ingresos subieron {pct} en {cur}.", "hero_down": "Los ingresos bajaron {pct} en {cur}.", "hero_flat": "Ingresos estables en {cur}.",
+"hero_cause": "Motivo principal: {name} ({v}).", "hero_loss": "{n} producto(s) pierden dinero.", "goal_done": "Este mes: {got} ({pct}% del objetivo). El mes terminó.",
+})

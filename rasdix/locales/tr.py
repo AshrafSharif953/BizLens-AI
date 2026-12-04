@@ -82,3 +82,16 @@ TR = {
 "bk_not_due": "Vadesi gelmedi", "bk_d1_30": "1-30 gün gecikmiş", "bk_d31_60": "31-60 gün gecikmiş", "bk_d61_plus": "60 günden fazla gecikmiş",
 "dq_title": "Veri kalite kontrolü", "dq_clean": "Veri sorunu bulunmadı.", "download": "İndir", "yes": "Evet", "no": "Hayır", "close": "Kapat", "version": "Sürüm",
 }
+
+TR.update({
+"br_title": "Gelir neden değişti?", "br_sub": "{prev} - {cur}: {total} ({pct}).", "br_volume": "Daha fazla veya az adet satışı", "br_price": "Fiyat değişiklikleri",
+"br_new": "Yeni ürünler", "br_lost": "Artık satılmayan ürünler", "br_up": "En büyük artışlar", "br_down": "En büyük düşüşler",
+"br_cust": "Yeni müşteriler {new} getirdi. Geri dönmeyen müşteriler {lost} kaybettirdi.", "br_none": "Bunun için yeterli ay verisi yok.", "br_effect": "Etki",
+"sc_title": "Senaryo: ya şöyle olsa?", "sc_sub": "Bir değişiklik deneyin ve gelecek aya etkisini görün. Son 30 güne dayanır.", "sc_price": "Satış fiyatları %", "sc_vol": "Satış hacmi %",
+"sc_cost": "Ürün maliyetleri %", "sc_fixed": "Sabit giderler %", "sc_text": "Aylık kâr {a} değerinden {b} değerine gider ({d}).", "sc_note": "Basit tahmin. Değişikliğin tüm ürünlere uygulandığını varsayar.",
+"tk_title": "Karar takibi", "tk_sub": "Her kararı, sorumlusunu, son tarihini ve beklenen kazancı yazın. Gerçek sonucu ertesi ay girin.", "tk_decision": "Karar",
+"tk_owner": "Sorumlu", "tk_deadline": "Son tarih", "tk_expected": "Beklenen kazanç", "tk_actual": "Gerçek kazanç", "tk_status": "Durum", "tk_open": "açık", "tk_done": "tamam",
+"tk_summary": "{n} karar, {done} tamamlandı, {late} gecikmiş. Beklenen kazanç {exp}, gerçek {act}.", "tk_dl": "CSV olarak indir", "tk_empty": "Başlamak için bir satır ekleyin.",
+"hero_up": "{cur} ayında gelir {pct} arttı.", "hero_down": "{cur} ayında gelir {pct} düştü.", "hero_flat": "{cur} ayında gelir sabit kaldı.",
+"hero_cause": "Ana neden: {name} ({v}).", "hero_loss": "{n} ürün zarar ettiriyor.", "goal_done": "Bu ay: {got} (hedefin %{pct}). Ay bitti.",
+})
