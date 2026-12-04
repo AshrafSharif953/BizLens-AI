@@ -1,0 +1,135 @@
+"""Plotly figures with the BizLens theme, plus the automatic chart picker."""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+
+from .theme import BLUE, GREEN, NAVY, ORANGE, PALETTE, RED
+
+FONT = "Cairo, Inter, system-ui, sans-serif"
+
+
+def _style(fig: go.Figure, dark: bool, height: int = 340, rtl: bool = False) -> go.Figure:
+    fg = "#E8EEF8" if dark else "#0B1F3A"
+    grid = "#223556" if dark else "#E8EEF6"
+    fig.update_layout(
+        template="plotly_dark" if dark else "plotly_white",
+        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(family=FONT, color=fg, size=13), height=height,
+        margin=dict(l=10, r=10, t=44, b=10), colorway=PALETTE,
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right" if not rtl else "left", x=1 if not rtl else 0),
+        title=dict(x=0.0 if not rtl else 1.0, xanchor="left" if not rtl else "right", font=dict(size=15)),
+    )
+    fig.update_xaxes(gridcolor=grid, zeroline=False)
+    fig.update_yaxes(gridcolor=grid, zeroline=False)
+    return fig
+
+
+def trend(ts: pd.DataFrame, value: str, title: str, dark=False, rtl=False, compare: pd.DataFrame | None = None, cmp_label: str = "") -> go.Figure:
+    fig = go.Figure()
+    if compare is not None and not compare.empty:
+        n = min(len(ts), len(compare))
+        fig.add_trace(go.Scatter(x=ts["period"].iloc[:n], y=compare[value].iloc[:n].values, name=cmp_label, mode="lines",
+                                 line=dict(color="#9FB0CC", width=2, dash="dot")))
+    fig.add_trace(go.Scatter(x=ts["period"], y=ts[value], name=title, mode="lines", line=dict(color=BLUE, width=3),
+                             fill="tozeroy", fillcolor="rgba(47,128,237,.10)"))
+    fig.update_layout(title=title, showlegend=compare is not None)
+    return _style(fig, dark, 340, rtl)
+
+
+def bars(df: pd.DataFrame, x: str, y: str, title: str, dark=False, rtl=False, horizontal=True, color: str | None = None, top: int = 10) -> go.Figure:
+    d = df.head(top)
+    if horizontal:
+        d = d.iloc[::-1]
+        fig = px.bar(d, x=y, y=x, orientation="h", title=title, color_discrete_sequence=[color or BLUE])
+    else:
+        fig = px.bar(d, x=x, y=y, title=title, color_discrete_sequence=[color or BLUE])
+    fig.update_traces(marker_line_width=0)
+    fig.update_layout(yaxis_title=None, xaxis_title=None)
+    if horizontal:
+        fig.update_yaxes(categoryorder="array", categoryarray=d[x].tolist(), autorange=True)
+    return _style(fig, dark, max(300, 28 * len(d) + 110) if horizontal else 340, rtl)
+
+
+def profit_bars(df: pd.DataFrame, x: str, y: str, title: str, dark=False, rtl=False, top: int = 12) -> go.Figure:
+    d = df.head(top).iloc[::-1]
+    colors = [GREEN if v >= 0 else RED for v in d[y]]
+    fig = go.Figure(go.Bar(x=d[y], y=d[x], orientation="h", marker_color=colors))
+    fig.update_layout(title=title, yaxis_title=None, xaxis_title=None)
+    return _style(fig, dark, max(300, 28 * len(d) + 110), rtl)
+
+
+def donut(df: pd.DataFrame, names: str, values: str, title: str, dark=False, rtl=False) -> go.Figure:
+    fig = px.pie(df, names=names, values=values, hole=0.58, title=title, color_discrete_sequence=PALETTE)
+    fig.update_traces(textposition="inside", textinfo="percent")
+    return _style(fig, dark, 320, rtl)
+
+
+def scatter_margin(t: pd.DataFrame, title: str, dark=False, rtl=False) -> go.Figure:
+    fig = px.scatter(t, x="revenue", y="margin_pct", size=t["revenue"].clip(lower=1), hover_name="product", title=title,
+                     color=np.where(t["margin_pct"] < 0, "loss", np.where(t["margin_pct"] < 10, "thin", "ok")),
+                     color_discrete_map={"loss": RED, "thin": ORANGE, "ok": GREEN})
+    fig.update_layout(showlegend=False, xaxis_title=None, yaxis_title=None)
+    fig.add_hline(y=0, line_dash="dot", line_color="#9FB0CC")
+    return _style(fig, dark, 360, rtl)
+
+
+def forecast_fig(hist: pd.DataFrame, fcast: pd.DataFrame, title: str, labels: dict, dark=False, rtl=False) -> go.Figure:
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(x=hist["period"], y=hist["actual"], name=labels["actual"], mode="lines", line=dict(color=NAVY if not dark else "#E8EEF8", width=2.5)))
+    if not fcast.empty:
+        fig.add_trace(go.Scatter(x=pd.concat([fcast["period"], fcast["period"][::-1]]), y=pd.concat([fcast["upper"], fcast["lower"][::-1]]),
+                                 fill="toself", fillcolor="rgba(47,128,237,.16)", line=dict(color="rgba(0,0,0,0)"), name=labels["range"], hoverinfo="skip"))
+        fig.add_trace(go.Scatter(x=fcast["period"], y=fcast["forecast"], name=labels["forecast"], mode="lines", line=dict(color=BLUE, width=3, dash="dash")))
+    fig.update_layout(title=title)
+    return _style(fig, dark, 380, rtl)
+
+
+def weekday_fig(wd: pd.DataFrame, names: list[str], title: str, dark=False, rtl=False) -> go.Figure:
+    d = wd.copy()
+    d["name"] = [names[i] for i in d["weekday"]]
+    return bars(d, "name", "revenue", title, dark, rtl, horizontal=False, top=7)
+
+
+def heatmap(df: pd.DataFrame, x: str, y: str, z: str, title: str, dark=False, rtl=False) -> go.Figure:
+    p = df.pivot_table(index=y, columns=x, values=z, aggfunc="sum", fill_value=0)
+    fig = px.imshow(p, aspect="auto", color_continuous_scale=[[0, "#EAF2FF"], [1, BLUE]], title=title)
+    return _style(fig, dark, 360, rtl)
+
+
+def monthly_compare(df: pd.DataFrame, a_label: str, b_label: str, a: float, b: float, title: str, dark=False, rtl=False) -> go.Figure:
+    fig = go.Figure(go.Bar(x=[a_label, b_label], y=[a, b], marker_color=[BLUE_GREY, BLUE]))
+    fig.update_layout(title=title)
+    return _style(fig, dark, 300, rtl)
+
+
+BLUE_GREY = "#9FB0CC"
+
+
+def auto_chart(df: pd.DataFrame, x: str, y: str | None, title: str, dark=False, rtl=False) -> go.Figure | None:
+    """Pick a sensible chart from column types. Dates -> line, few categories -> bar/donut, two numbers -> scatter."""
+    if x not in df:
+        return None
+    xs = df[x]
+    ys = df[y] if y and y in df else None
+    if pd.api.types.is_datetime64_any_dtype(xs):
+        if ys is None or not pd.api.types.is_numeric_dtype(ys):
+            return None
+        d = df.groupby(pd.Grouper(key=x, freq="MS" if (xs.max() - xs.min()).days > 120 else "D"))[y].sum().reset_index()
+        return trend(d.rename(columns={x: "period"}), y, title, dark, rtl)
+    if pd.api.types.is_numeric_dtype(xs):
+        if ys is not None and pd.api.types.is_numeric_dtype(ys):
+            fig = px.scatter(df.sample(min(len(df), 3000), random_state=1), x=x, y=y, title=title, opacity=.6)
+            return _style(fig, dark, 340, rtl)
+        fig = px.histogram(df, x=x, nbins=30, title=title)
+        return _style(fig, dark, 340, rtl)
+    if ys is not None and pd.api.types.is_numeric_dtype(ys):
+        d = df.groupby(x)[y].sum().sort_values(ascending=False).reset_index()
+        if len(d) <= 6:
+            return donut(d, x, y, title, dark, rtl)
+        return bars(d, x, y, title, dark, rtl)
+    d = df[x].value_counts().reset_index()
+    d.columns = [x, "count"]
+    return bars(d, x, "count", title, dark, rtl)

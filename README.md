@@ -1,0 +1,115 @@
+# BizLens AI
+
+**Local-first business analytics for small stores. Your data never leaves your machine.**
+
+BizLens AI turns a messy sales export (CSV or Excel) into clear answers: what sells, what loses money, which customers matter, what looks wrong, and what next month may look like. No accounts, no cloud, no paid APIs. Everything runs on your own computer.
+
+Arabic and English UI, dark and light themes, and one-click PDF/Excel/CSV reports.
+
+---
+
+## Features
+
+- **Upload & mapping** — CSV/Excel upload with automatic column detection and a manual mapping fallback for unusual headers.
+- **Cleaning studio** — duplicates, bad dates, negative/zero values, text-number coercion, formula-injection neutralization, full audit log, and an undoable pipeline.
+- **Overview dashboard** — revenue, orders, average basket, growth, top categories, and trend charts with date/store/category filters.
+- **Sales analytics** — by period, weekday, category, and store; contribution and Pareto views.
+- **Products** — margins, loss-makers, thin margins, price changes, fading sellers, and dead stock.
+- **Customers** — segments (RFM-style), top customers, churn risk, and repeat-rate stats.
+- **Insights** — automatic anomaly detection (outages, spikes, cancellations) with plain-language explanations and severity levels.
+- **AI assistant** — a rules-based assistant that answers questions like "why did sales drop in June?" from your actual data. It never guesses: if the data can't answer, it says so. An optional bring-your-own LLM mode exists but is off by default, needs explicit consent, and sends aggregates only.
+- **Forecasting** — simple, honest next-period forecasts with confidence bands and a clear warning when the data is too thin.
+- **Reports** — one-click PDF, Excel, and CSV exports, safe against spreadsheet formula injection.
+- **Customization** — Arabic/English, dark/light, per-page filters, Cairo and Inter fonts.
+
+## Privacy
+
+- 100% local: no telemetry, no tracking, no external calls in the core app.
+- Uploaded files stay in the session; nothing is sent anywhere.
+- Optional LLM mode is opt-in, off by default, and sends aggregated numbers only — never raw rows.
+
+## Install and run
+
+```bash
+git clone https://github.com/AshrafSharif953/BizLens-AI.git
+cd BizLens-AI
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+Open http://localhost:8501, upload `data/sample_store.csv` (included) or your own file, and explore.
+
+### Demo data
+
+`data/` includes a sample store export with planted problems so you can see every feature fire: a product sold at a loss, thin-margin items, a fading seller, a price jump, a five-day sales outage, a demand spike, and a cancellation wave. `data/sample_messy.csv` exercises the cleaning studio.
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+41 tests cover schema detection, cleaning, metrics, anomalies, forecasting, assistant guardrails, report generation, i18n completeness, and formula-injection safety.
+
+## Project structure
+
+```
+app.py                  Streamlit app (12 pages)
+bizlens/                Core library (pure Python, no UI)
+  schema.py             Column detection & mapping
+  loader.py             CSV/Excel loading
+  cleaning.py           Cleaning pipeline + audit log
+  metrics.py            KPIs and aggregations
+  products.py           Product analytics
+  customers.py          Customer segmentation
+  anomaly.py            Anomaly detection
+  forecast.py           Forecasting
+  assistant.py          Rules-based assistant
+  insights.py           Insight engine
+  reports.py            PDF/Excel/CSV export
+  i18n.py               Arabic/English strings
+  theme.py, charts.py   Styling and Plotly helpers
+  llm.py                Optional BYO-LLM adapter (off by default)
+scripts/                Sample-data generator and page smoke tests
+tests/                  Pytest suite
+data/                   Sample datasets
+```
+
+## Limits (honest ones)
+
+- Forecasts are statistical baselines, not magic; short histories get wide bands.
+- The assistant is rules-based: it is truthful and data-grounded, but it answers known question types, not free-form chat.
+- Very large files (hundreds of thousands of rows) work but may feel slow in some charts; DuckDB is used where it helps.
+
+## License
+
+MIT — free to use, modify, and share.
+
+---
+
+# بيز لينس AI
+
+**تحليلات أعمال محلية ١٠٠٪ للمحلات الصغيرة. بياناتك لا تغادر جهازك أبداً.**
+
+بيز لينس يحوّل ملف مبيعات (CSV أو Excel) إلى إجابات واضحة: ماذا يُباع، ماذا يخسر، من هم عملاؤك المهمون، ما الذي يبدو غريباً، وكيف قد يبدو الشهر القادم. بدون حسابات، بدون سحابة، بدون اشتراكات مدفوعة.
+
+## التشغيل
+
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+افتح http://localhost:8501 وارفع ملف `data/sample_store.csv` المرفق أو ملفك الخاص.
+
+## الخصوصية
+
+- كل شيء يعمل محلياً على جهازك: لا تتبع ولا إرسال لأي بيانات.
+- المساعد الذكي قائم على قواعد ويحلل بياناتك الفعلية، ولا يخمّن أبداً: إذا لم تكن البيانات كافية للإجابة يقول لك ذلك بوضوح.
+- وضع الـ LLM الاختياري مغلق افتراضياً، يحتاج موافقتك الصريحة، ويرسل أرقاماً مجمعة فقط.
+
+## المزايا
+
+رفع وتنظيف الملفات، لوحة مؤشرات، تحليل مبيعات ومنتجات وعملاء، كشف المشاكل تلقائياً (انقطاع مبيعات، قفزات، إلغاءات)، توقعات بسيطة وصادقة، تقارير PDF وExcel وCSV بضغطة واحدة، واجهة عربية وإنجليزية، ووضع ليلي ونهاري.

@@ -1,0 +1,235 @@
+import io
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from bizlens import anomaly, assistant, cleaning, customers, forecast, i18n, insights, loader, metrics, products, reports, schema
+
+
+# ---- schema
+def test_mapping_english(raw):
+    m = schema.detect_mapping(raw)
+    assert m["date"] == "date" and m["revenue"] == "revenue" and m["customer"] == "customer_id" and m["payment"] == "payment_method"
+
+
+def test_mapping_arabic():
+    df = pd.DataFrame({"التاريخ": ["2025-01-01"], "المنتج": ["a"], "الكمية": [2], "السعر": [10], "المدينة": ["x"], "الحالة": ["ملغي"]})
+    m = schema.detect_mapping(df)
+    assert m["date"] == "التاريخ" and m["product"] == "المنتج" and m["quantity"] == "الكمية" and m["price"] == "السعر" and m["city"] == "المدينة"
+    f = schema.standardize(df, m)
+    assert f["revenue"].iloc[0] == 20 and bool(f["cancelled"].iloc[0])
+
+
+def test_cost_is_total_not_unit(frame, raw):
+    # the demo file stores total line cost; profit must equal revenue - cost from the file
+    assert np.isclose(frame["profit"].sum(), (raw["revenue"] - raw["cost"]).sum())
+
+
+def test_cost_is_unit_when_named_unit():
+    df = pd.DataFrame({"date": ["2025-01-01"] * 3, "price": [10, 10, 10], "quantity": [1, 2, 3], "unit cost": [6, 6, 6]})
+    f = schema.standardize(df, schema.detect_mapping(df))
+    assert list(f["profit"]) == [4, 8, 12]
+
+
+def test_number_parsing():
+    s = pd.Series(["1,234.50", "1.234,50", "٣٫٥", "EGP 12", "bad", "12,5"])
+    out = schema.to_number(s).tolist()
+    assert out[0] == 1234.5 and out[1] == 1234.5 and out[2] == 3.5 and out[3] == 12
+    assert np.isnan(out[4]) and out[5] == 12.5
+
+
+def test_date_parsing_variants():
+    assert schema.parse_dates(pd.Series(["2025-03-04", "2025-03-05"])).iloc[0] == pd.Timestamp("2025-03-04")
+    assert schema.parse_dates(pd.Series(["25/12/2025", "26/12/2025"])).iloc[0] == pd.Timestamp("2025-12-25")
+    assert schema.parse_dates(pd.Series([45000, 45001])).iloc[0].year == 2023
+
+
+# ---- loader and security
+def test_loader_rejects_bad_types():
+    for name in ("a.exe", "a.pdf", "a.xls", "a.json"):
+        with pytest.raises(loader.LoadError):
+            loader.load_bytes(name, b"x")
+
+
+def test_loader_size_and_fake_excel():
+    with pytest.raises(loader.LoadError) as e:
+        loader.load_bytes("a.csv", b"a" * (loader.MAX_BYTES + 1))
+    assert e.value.key == "file_too_big"
+    with pytest.raises(loader.LoadError) as e:
+        loader.load_bytes("a.xlsx", b"not a zip file")
+    assert e.value.key == "bad_excel"
+    with pytest.raises(loader.LoadError):
+        loader.load_bytes("a.csv", b"")
+
+
+def test_csv_encodings_and_delimiters():
+    text = "التاريخ;المنتج;المبيعات\n2025-01-01;قهوة;10\n"
+    for enc in ("utf-8", "utf-8-sig", "cp1256"):
+        lf = loader.load_bytes("a.csv", text.encode(enc))
+        assert list(lf.df.columns) == ["التاريخ", "المنتج", "المبيعات"]
+
+
+def test_formulas_are_never_evaluated_and_exports_are_neutralized():
+    from openpyxl import Workbook
+    wb = Workbook()
+    ws = wb.active
+    ws.append(["date", "product", "revenue"])
+    ws.append(["2025-01-01", "=1+1", 10])
+    ws.append(["2025-01-02", "x", 20])
+    ws["B2"].data_type = "s"          # a text cell that merely looks like a formula
+    ws.append(["2025-01-03", '=HYPERLINK("http://evil","x")', 30])   # a real formula: must never run
+    bio = io.BytesIO()
+    wb.save(bio)
+    lf = loader.load_bytes("a.xlsx", bio.getvalue())
+    assert "http://evil" not in lf.df.to_csv()
+    out = loader.neutralize_formulas(lf.df)
+    assert str(out["product"].iloc[0]).startswith("'=")
+
+
+def test_csv_injection_neutralized():
+    df = pd.DataFrame({"a": ["=1+1", "+x", "-y", "@z", "ok"]})
+    assert list(loader.neutralize_formulas(df)["a"]) == ["'=1+1", "'+x", "'-y", "'@z", "ok"]
+
+
+# ---- cleaning
+def test_messy_issues_detected(messy):
+    keys = {i.key for i in cleaning.detect_issues(messy)}
+    assert {"duplicate_rows", "bad_dates", "negative_values", "inconsistent_names", "missing_values"} <= keys
+
+
+def test_cleaning_never_mutates_original(messy):
+    before = messy.copy()
+    out, log = cleaning.apply_cleaning(messy, {"drop_duplicates": True, "unify_names": ["city", "category"], "fix_negative": "abs", "drop_missing_dates": True})
+    pd.testing.assert_frame_equal(before, messy)
+    assert len(out) < len(messy) and log
+    assert (out["price"].dropna() >= 0).all()
+    assert out["category"].str.lower().nunique() == out["category"].nunique()
+
+
+def test_health_score_orders(frame, messy):
+    assert cleaning.health_score(frame)[0] > cleaning.health_score(messy)[0]
+
+
+# ---- metrics
+def test_kpis_exclude_cancelled(frame, raw):
+    k = metrics.kpis(frame)
+    live = raw[raw["status"] != "Cancelled"]
+    assert np.isclose(k["revenue"], live["revenue"].sum())
+    assert k["orders"] == live["order_id"].nunique()
+    assert 0 < k["cancel_rate"] < 15
+
+
+def test_growth_edge_cases():
+    assert np.isnan(metrics.growth(1, 0)) and np.isnan(metrics.growth(float("nan"), 1))
+    assert metrics.growth(150, 100) == 50
+
+
+def test_missing_cost_means_nan_profit():
+    df = pd.DataFrame({"date": pd.date_range("2025-01-01", periods=5), "revenue": [1, 2, 3, 4, 5]})
+    f = schema.standardize(df, schema.detect_mapping(df))
+    assert np.isnan(metrics.kpis(f)["profit"])
+
+
+# ---- products, customers, anomalies, forecast
+def test_products_find_planted_problems(frame):
+    r = products.products_to_review(frame)
+    assert "Smart Watch" in set(r.loc[r["reason"] == "losing_money", "product"])
+    assert {"Webcam HD", "Wall Clock"} <= set(r.loc[r["reason"] == "low_margin", "product"])
+    assert "Running Shoes" in set(r.loc[r["reason"] == "declining", "product"])
+
+
+def test_customers_and_rfm(frame):
+    ct = customers.customer_table(frame)
+    rs = customers.repeat_summary(ct)
+    assert rs["customers"] == frame.loc[~frame["cancelled"], "customer"].nunique()
+    rf = customers.rfm(frame)
+    assert set(rf["segment"]) <= {"champions", "loyal", "new", "at_risk", "lost", "potential"}
+    assert rf[["R", "F", "M"]].min().min() >= 1 and rf[["R", "F", "M"]].max().max() <= 5
+
+
+def test_anomalies_find_planted_events(frame):
+    items = anomaly.detect_all(frame)
+    spikes = [a for a in items if a.kind == "sales_spike" and a.when == pd.Timestamp("2025-11-28")]
+    assert spikes and spikes[0].severity == "high"
+    assert any(a.kind == "sales_drop" and pd.Timestamp("2025-06-05") <= a.when <= pd.Timestamp("2025-06-14") for a in items)
+    assert any(a.kind == "price_shift" and a.subject == "Wireless Earbuds" for a in items)
+
+
+def test_forecast_shape_and_bounds(frame):
+    r = forecast.forecast_revenue(frame)
+    assert r is not None and len(r.forecast) == 8
+    assert (r.forecast["lower"] <= r.forecast["forecast"]).all() and (r.forecast["forecast"] <= r.forecast["upper"]).all()
+    assert r.mape is not None and r.mape < 40
+
+
+def test_forecast_short_history_is_honest():
+    df = pd.DataFrame({"date": pd.date_range("2025-01-01", periods=10), "revenue": np.arange(10) + 5.0})
+    f = schema.standardize(df, schema.detect_mapping(df))
+    r = forecast.forecast_revenue(f)
+    assert r.forecast.empty and r.warning == "not_enough_history"
+
+
+# ---- assistant
+@pytest.mark.parametrize("q,key", [
+    ("ما إجمالي أرباحي؟", "scalar"), ("what is my total revenue", "scalar"), ("ما أفضل 5 منتجات من حيث الربح؟", "rank"),
+    ("قارن مبيعات يناير وفبراير", "compare_months"), ("لماذا انخفضت المبيعات؟", "why_drop"), ("ما المنتجات التي تحتاج إلى مراجعة؟", "review"),
+    ("اعمل لي ملخصاً لأداء المتجر", "summary"), ("توقع المبيعات القادمة", "forecast"), ("top 3 cities", "rank"), ("معدل الإلغاء", "scalar"),
+])
+def test_assistant_intents(frame, q, key):
+    assert assistant.ask(q, frame).key == key
+
+
+def test_assistant_numbers_come_from_data(frame):
+    a = assistant.ask("ما إجمالي أرباحي؟", frame)
+    assert np.isclose(a.params["value"], metrics.kpis(frame)["profit"])
+    top = assistant.ask("top 5 products by profit", frame)
+    assert len(top.table) == 5 and top.table["profit"].is_monotonic_decreasing
+
+
+def test_assistant_refuses_to_guess(frame):
+    assert not assistant.ask("what is the weather in Cairo", frame).ok
+    no_cost = frame.drop(columns=["cost", "profit"])
+    a = assistant.ask("what is my total profit", no_cost)
+    assert a.key == "unavailable"
+
+
+def test_assistant_never_executes_text(frame):
+    a = assistant.ask("__import__('os').system('echo hacked')", frame)
+    assert not a.ok
+
+
+# ---- i18n and reports
+def test_all_strings_exist_in_both_languages():
+    assert set(i18n.EN) == set(i18n.AR)
+
+
+def test_every_t_key_used_in_app_exists():
+    import re
+    src = open("app.py", encoding="utf-8").read()
+    keys = set(re.findall(r'\bt\("([a-z0-9_]+)"', src)) | set(re.findall(r'tr\(lang\(\), "([a-z0-9_]+)"', src))
+    keys = {k for k in keys if not k.endswith("_")}
+    assert not (keys - set(i18n.EN)), keys - set(i18n.EN)
+
+
+def test_recommendations_cite_numbers(frame):
+    recs = insights.recommendations(frame)
+    assert recs and any(r["key"] == "rec_losing" for r in recs)
+    for lang in ("en", "ar"):
+        for r in recs:
+            assert "{" not in i18n.render_recommendation(lang, r)
+
+
+@pytest.mark.parametrize("lang", ["en", "ar"])
+def test_reports_build(frame, lang):
+    pdf = reports.build_pdf(frame, lang, "EGP", "Demo & Co <test>", mask=True)
+    assert pdf[:4] == b"%PDF" and len(pdf) > 5000
+    xlsx = reports.build_excel(frame, lang, "EGP", mask=True)
+    assert xlsx[:2] == b"PK"
+    assert reports.build_csv(frame, mask=True).startswith(b"\xef\xbb\xbf")
+
+
+def test_report_masks_customer_names(frame):
+    d = reports.mask_customers(frame)
+    assert d["customer"].str.startswith("C-").all()
+    assert b"C1616" not in reports.build_csv(frame, mask=True)

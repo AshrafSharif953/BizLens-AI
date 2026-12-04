@@ -1,0 +1,53 @@
+"""Visual identity: navy + blue, green for success, orange for warnings. Cairo for Arabic, Inter for English."""
+from __future__ import annotations
+
+NAVY = "#0B1F3A"
+NAVY_2 = "#12294B"
+BLUE = "#2F80ED"
+BLUE_SOFT = "#DCE9FD"
+GREEN = "#27AE60"
+ORANGE = "#F2994A"
+RED = "#E5484D"
+PALETTE = [BLUE, NAVY, GREEN, ORANGE, "#9B51E0", "#56CCF2", "#EB5757", "#6FCF97"]
+
+
+def css(dark: bool, rtl: bool) -> str:
+    bg = "#0A1424" if dark else "#F5F8FC"
+    card = "#12233D" if dark else "#FFFFFF"
+    text = "#E8EEF8" if dark else "#0B1F3A"
+    muted = "#9FB0CC" if dark else "#5B6B85"
+    border = "#223556" if dark else "#E2E8F2"
+    side = "#08111F" if dark else NAVY
+    direction = "rtl" if rtl else "ltr"
+    align = "right" if rtl else "left"
+    return f"""
+<style>
+@font-face {{ font-family: 'Cairo'; src: url('app/static/Cairo.ttf') format('truetype'); font-weight: 200 900; }}
+html, body, [class*="css"], .stApp {{ font-family: 'Cairo', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif !important; }}
+.stApp {{ background: {bg}; color: {text}; }}
+[data-testid="stAppViewContainer"] .main .block-container {{ direction: {direction}; text-align: {align}; padding-top: 1.4rem; max-width: 1280px; }}
+[data-testid="stSidebar"] {{ background: {side}; }}
+[data-testid="stSidebar"] * {{ color: #E8EEF8 !important; }}
+[data-testid="stSidebar"] .stRadio label {{ padding: 6px 10px; border-radius: 10px; }}
+[data-testid="stSidebar"] .stRadio label:hover {{ background: rgba(255,255,255,.08); }}
+h1, h2, h3, h4, p, label, span, div {{ color: inherit; }}
+h1 {{ font-weight: 800; letter-spacing: -0.01em; }}
+.bl-card {{ background: {card}; border: 1px solid {border}; border-radius: 16px; padding: 16px 18px; box-shadow: 0 1px 2px rgba(11,31,58,.05); margin-bottom: 12px; }}
+.bl-kpi {{ background: {card}; border: 1px solid {border}; border-radius: 16px; padding: 14px 16px; min-height: 104px; }}
+.bl-kpi .lbl {{ color: {muted}; font-size: .82rem; font-weight: 600; }}
+.bl-kpi .val {{ font-size: 1.65rem; font-weight: 800; line-height: 1.25; margin-top: 2px; }}
+.bl-kpi .dlt {{ font-size: .82rem; font-weight: 700; margin-top: 2px; }}
+.bl-up {{ color: {GREEN}; }} .bl-down {{ color: {RED}; }} .bl-flat {{ color: {muted}; }}
+.bl-hero {{ background: linear-gradient(135deg, {NAVY} 0%, {NAVY_2} 55%, #1B4F9C 100%); color: #fff; border-radius: 22px; padding: 34px 32px; margin-bottom: 18px; }}
+.bl-hero h1 {{ color: #fff; margin: 0 0 6px 0; font-size: 2.2rem; }}
+.bl-hero p {{ color: #CFE0FA; font-size: 1.05rem; margin: 0; }}
+.bl-pill {{ display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .75rem; font-weight: 700; }}
+.bl-risk {{ background: #FDE8E8; color: #B42318; }} .bl-warn {{ background: #FFF1E0; color: #B54708; }}
+.bl-good {{ background: #E3F6EA; color: #1B7F46; }} .bl-info {{ background: {BLUE_SOFT}; color: #1849A9; }}
+.bl-rec {{ background: {card}; border: 1px solid {border}; border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; }}
+.bl-muted {{ color: {muted}; }}
+.stButton > button, .stDownloadButton > button {{ border-radius: 12px; font-weight: 700; min-height: 42px; }}
+.stButton > button[kind="primary"] {{ background: {BLUE}; border: 0; }}
+@media (max-width: 760px) {{ .bl-hero {{ padding: 22px 18px; }} .bl-hero h1 {{ font-size: 1.6rem; }} .bl-kpi .val {{ font-size: 1.3rem; }} }}
+</style>
+"""

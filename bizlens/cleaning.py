@@ -1,0 +1,182 @@
+"""Data cleaning: detect problems, propose fixes, apply only what the user approves.
+
+The original frame is never modified. Every function returns a new frame plus a log.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import numpy as np
+import pandas as pd
+
+
+@dataclass
+class Issue:
+    key: str            # translation key
+    count: int
+    column: str | None = None
+    detail: str = ""
+    fixable: bool = True
+    examples: list = field(default_factory=list)
+
+
+def _canon_text(s: pd.Series) -> pd.Series:
+    return s.astype("string").str.strip().str.lower().str.replace(r"\s+", " ", regex=True)
+
+
+def detect_issues(frame: pd.DataFrame) -> list[Issue]:
+    issues: list[Issue] = []
+    n = len(frame)
+    if n == 0:
+        return issues
+    # missing values per column
+    for c in frame.columns:
+        if c in ("month", "cancelled"):
+            continue
+        miss = int(frame[c].isna().sum())
+        if miss and c != "date":
+            issues.append(Issue("missing_values", miss, c))
+    # duplicates (full-row duplicates on business columns)
+    cols = [c for c in frame.columns if c not in ("month",)]
+    dups = int(frame.duplicated(subset=cols).sum())
+    if dups:
+        issues.append(Issue("duplicate_rows", dups))
+    # dates
+    if "date" in frame:
+        bad = int(frame["date"].isna().sum())
+        if bad:
+            issues.append(Issue("bad_dates", bad, "date"))
+        valid = frame["date"].dropna()
+        if len(valid):
+            future = int((valid > pd.Timestamp.today() + pd.Timedelta(days=1)).sum())
+            if future:
+                issues.append(Issue("future_dates", future, "date", fixable=False))
+            old = int((valid < pd.Timestamp("2000-01-01")).sum())
+            if old:
+                issues.append(Issue("old_dates", old, "date", fixable=False))
+    # unrealistic numbers
+    for c in ("price", "revenue", "quantity"):
+        if c in frame:
+            neg = int((frame[c] < 0).sum())
+            zero = int((frame[c] == 0).sum())
+            if neg:
+                issues.append(Issue("negative_values", neg, c))
+            if zero and c != "quantity":
+                issues.append(Issue("zero_values", zero, c, fixable=False))
+    if "cost" in frame and "revenue" in frame:
+        weird = int(((frame["cost"] > frame["revenue"] * 3) & (frame["revenue"] > 0)).sum())
+        if weird:
+            issues.append(Issue("cost_above_price", weird, "cost", fixable=False))
+    # outliers on revenue (very conservative: 10x the 99th percentile)
+    if "revenue" in frame and frame["revenue"].notna().sum() > 20:
+        q99 = frame["revenue"].quantile(0.99)
+        out = int((frame["revenue"] > q99 * 10).sum()) if q99 > 0 else 0
+        if out:
+            issues.append(Issue("extreme_values", out, "revenue", fixable=False))
+    # inconsistent category / product / city spellings
+    for c in ("category", "product", "city", "payment", "status"):
+        if c in frame:
+            groups = _variant_groups(frame[c])
+            if groups:
+                ex = [" / ".join(g[:3]) for g in groups[:3]]
+                issues.append(Issue("inconsistent_names", len(groups), c, examples=ex))
+    # mixed types: numeric columns with stray text were parsed to NaN; report big shortfalls in missing
+    return issues
+
+
+def _variant_groups(s: pd.Series) -> list[list[str]]:
+    vals = s.dropna().astype(str)
+    if vals.empty:
+        return []
+    counts = vals.value_counts()
+    key = _canon_text(pd.Series(counts.index))
+    groups: dict[str, list[str]] = {}
+    for orig, k in zip(counts.index, key):
+        groups.setdefault(k, []).append(orig)
+    return [g for g in groups.values() if len(g) > 1]
+
+
+def apply_cleaning(frame: pd.DataFrame, actions: dict) -> tuple[pd.DataFrame, list[str]]:
+    """actions keys: drop_duplicates, drop_missing_dates, fill_missing_text (str), drop_missing_revenue,
+    fix_negative ('abs'|'drop'|None), unify_names (list of columns), trim_text, fill_cost_with_median."""
+    df = frame.copy()
+    log: list[str] = []
+    if actions.get("trim_text"):
+        for c in df.columns:
+            if str(df[c].dtype).startswith("string") or df[c].dtype == object:
+                df[c] = df[c].astype("string").str.strip()
+        log.append("trim_text")
+    if actions.get("unify_names"):
+        for c in actions["unify_names"]:
+            if c not in df:
+                continue
+            counts = df[c].value_counts()
+            mapping = {}
+            for g in _variant_groups(df[c]):
+                canon = max(g, key=lambda v: counts.get(v, 0))
+                for v in g:
+                    mapping[v] = canon
+            if mapping:
+                df[c] = df[c].map(lambda v: mapping.get(v, v)).astype("string")
+                log.append(f"unify_names:{c}:{len(mapping)}")
+    if actions.get("drop_duplicates"):
+        cols = [c for c in df.columns if c != "month"]
+        before = len(df)
+        df = df.drop_duplicates(subset=cols)
+        log.append(f"drop_duplicates:{before - len(df)}")
+    if actions.get("drop_missing_dates") and "date" in df:
+        before = len(df)
+        df = df[df["date"].notna()]
+        log.append(f"drop_missing_dates:{before - len(df)}")
+    if actions.get("drop_missing_revenue") and "revenue" in df:
+        before = len(df)
+        df = df[df["revenue"].notna()]
+        log.append(f"drop_missing_revenue:{before - len(df)}")
+    mode = actions.get("fix_negative")
+    if mode in ("abs", "drop"):
+        for c in ("price", "revenue", "quantity"):
+            if c in df:
+                neg = df[c] < 0
+                if neg.any():
+                    if mode == "abs":
+                        df.loc[neg, c] = df.loc[neg, c].abs()
+                    else:
+                        df = df[~neg]
+                    log.append(f"fix_negative:{c}:{int(neg.sum())}")
+    if actions.get("fill_missing_text"):
+        for c in ("category", "city", "payment", "customer", "product"):
+            if c in df and df[c].isna().any():
+                df[c] = df[c].fillna(actions["fill_missing_text"])
+                log.append(f"fill_missing_text:{c}")
+    if "date" in df:
+        df["month"] = df["date"].dt.to_period("M").dt.to_timestamp()
+    return df.reset_index(drop=True), log
+
+
+def health_score(frame: pd.DataFrame) -> tuple[int, dict[str, float]]:
+    """0-100 data health score with the components that drive it."""
+    n = len(frame)
+    if n == 0:
+        return 0, {}
+    core = [c for c in ("date", "revenue", "product", "customer", "city", "cost") if c in frame]
+    completeness = 1 - (frame[core].isna().sum().sum() / (n * max(len(core), 1))) if core else 0.0
+    cols = [c for c in frame.columns if c != "month"]
+    uniqueness = 1 - frame.duplicated(subset=cols).mean()
+    valid = 1.0
+    bad = 0
+    for c in ("price", "revenue", "quantity"):
+        if c in frame:
+            bad += int((frame[c] < 0).sum())
+    if "date" in frame:
+        bad += int((frame["date"].dropna() > pd.Timestamp.today() + pd.Timedelta(days=1)).sum())
+    valid = 1 - min(bad / n, 1)
+    names = 1.0
+    chk = [c for c in ("category", "product", "city") if c in frame]
+    if chk:
+        incons = sum(len(_variant_groups(frame[c])) / max(frame[c].nunique(), 1) for c in chk) / len(chk)
+        names = 1 - min(incons * 2, 1)
+    richness = min(len([c for c in ("date", "revenue", "product", "customer", "city", "cost", "category", "payment", "status", "order_id") if c in frame]) / 8, 1)
+    parts = {"completeness": completeness, "uniqueness": uniqueness, "validity": valid, "consistency": names, "richness": richness}
+    w = {"completeness": 0.30, "uniqueness": 0.15, "validity": 0.25, "consistency": 0.15, "richness": 0.15}
+    score = int(round(100 * sum(parts[k] * w[k] for k in parts)))
+    return max(0, min(100, score)), {k: round(v * 100, 1) for k, v in parts.items()}

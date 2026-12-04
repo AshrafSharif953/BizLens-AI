@@ -1,0 +1,18 @@
+[server]
+enableStaticServing = true
+maxUploadSize = 25
+enableXsrfProtection = true
+headless = true
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+primaryColor = "#2F80ED"
+backgroundColor = "#F5F8FC"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#0B1F3A"
+font = "sans serif"

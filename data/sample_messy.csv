@@ -1,0 +1,626 @@
+order_id,date,product,category,quantity,unit_price,revenue,cost,customer_id,city,payment_method,status
+53884,2025-11-25,Scented Candle,Home,1,424.22,424.22,348.04,C1102,Port Said,Cash on delivery,Completed
+52409,2025-07-30,Wall Clock,Home,1,585.27,585.27,540.34,C1060,Suez,Credit card,Completed
+52430,2025-08-01,Denim Jacket,Fashion,2,1172.73,2345.46,1063.08,C1134,Tanta,Vodafone Cash,Completed
+51045,2025-04-19,Wool Scarf,Fashion,1,644.01,644.01,328.52,C1061,Alexandria,Credit card,Completed
+52604,2025-08-14,Bed Sheet Set,Home,1,1402.59,1402.59,680.66,C1128,Cairo,Vodafone Cash,Completed
+52856,2025-09-05,Wool Scarf,Fashion,1,637.23,637.23,328.52,C1158,Mansoura,Cash on delivery,Completed
+52775,2025-08-29,Wool Scarf,Fashion,1,645.5,645.5,328.52,C1173,Tanta,Cash on delivery,Completed
+51931,2025-06-24,LED Desk Lamp,Home,1,506.52,506.52,406.03,C1736,Port Said,Cash on delivery,Completed
+50211,2025-01-28,Smart Watch,Electronics,2,501.01,1002.03,1084.7,C1545,  cairo ,Cash on delivery,Completed
+51020,2025-04-17,Scented Candle,Home,1,434.13,434.13,348.04,C1022,Alexandria,Credit card,Completed
+51762,2025-06-08,Phone Charger 30W,Electronics,3,1037.67,3113.02,1820.01,C1172,,Vodafone Cash,Completed
+53030,2025-09-20,Hand Soap Pack,Beauty,3,992.59,2977.77,1678.11,C1317,Suez,Credit card,Cancelled
+51810,2025-06-15,Wool Scarf,Fashion,1,636.78,636.78,328.52,C1317,Cairo,Credit card,Completed
+51704,2025-06-03,Scented Candle,Home,1,417.7,417.7,348.04,C1170,Cairo,Cash on delivery,Completed
+53476,2025-10-29,Perfume 50ml,Beauty,2,412.41,824.81,591.48,C1192,Suez,Cash on delivery,Completed
+54417,2025-12-29,Smart Watch,Electronics,1,489.57,489.57,542.35,C1228,Aswan,Cash on delivery,Completed
+51304,2025-05-06,Smart Watch,Electronics,2,495.58,991.16,1084.7,C1292,Suez,Cash on delivery,Completed
+53140,2025-09-30,Running Shoes,Fashion,1,362.97,362.97,255.04,C1109,Giza,Cash on delivery,Completed
+52898,2025-09-08,Bed Sheet Set,Home,2,1375.28,2750.55,1361.32,C1311,Aswan,Cash on delivery,Completed
+53339,2025-10-16,Wool Scarf,Fashion,1,639.16,639.16,328.52,C1582,Alexandria,Vodafone Cash,Completed
+53654,2025-11-10,Wireless Earbuds,Electronics,1,1160.48,1160.48,550.81,C1235,Aswan,Cash on delivery,Completed
+54446,2025-12-30,Face Cream,Beauty,1,730.91,730.91,502.17,C1057,Mansoura,Cash on delivery,Completed
+52326,2025-07-24,Wool Scarf,Fashion,2,639.96,1279.92,657.04,C1600,Giza,Cash on delivery,Completed
+54330,2025-12-23,Wool Scarf,Fashion,1,640.56,640.56,328.52,C1572,Tanta,Cash on delivery,Completed
+51767,2025-06-08,Phone Charger 30W,Electronics,3,1049.55,3148.66,1820.01,C1721,Mansoura,Credit card,Completed
+53434,2025-10-25,Webcam HD,Electronics,3,461.63,1384.89,1394.85,C1406,Cairo,Cash on delivery,Completed
+54145,2025-12-11,Wool Scarf,Fashion,1,631.67,631.67,328.52,C1430,Aswan,Cash on delivery,Cancelled
+51115,2025-04-24,Wool Scarf,Fashion,2,643.56,1287.13,657.04,C1132,Mansoura,Cash on delivery,Completed
+52982,2025-09-15,Wool Scarf,Fashion,3,660.48,1981.45,985.56,C1380,Cairo,Cash on delivery,Completed
+50963,2025-04-12,Bed Sheet Set,Home,3,1377.26,4131.79,2041.98,C1345,Giza,Cash on delivery,Completed
+54049,2025-12-04,Wireless Earbuds,Electronics,2,1205.0,2409.99,1101.62,C1693,Alexandria,Cash on delivery,Completed
+51085,2025-04-22,Wall Clock,Home,1,571.01,571.01,540.34,C1247,Suez,Credit card,Completed
+53579,2025-11-05,Phone Charger 30W,Electronics,3,1071.44,3214.33,1820.01,C1782,Tanta,Cash on delivery,Completed
+52027,2025-07-01,Wireless Earbuds,Electronics,3,846.26,2538.78,1652.43,C1844,Cairo,Credit card,Completed
+54394,2025-12-27,Backpack,Fashion,1,338.32,338.32,189.76,C1582,Suez,Credit card,Completed
+53333,2025-10-15,Wireless Earbuds,Electronics,1,1169.43,1169.43,550.81,C1838,Giza,Cash on delivery,Completed
+53499,2025-10-31,Phone Charger 30W,Electronics,1,1078.93,1078.93,606.67,C1506,Mansoura,Credit card,Completed
+53366,2025-10-18,Water Bottle,Sports,1,559.11,559.11,342.88,C1582,,Vodafone Cash,Completed
+51752,2025-06-07,Wool Scarf,Fashion,1,625.08,625.08,328.52,C1113,Mansoura,Cash on delivery,Completed
+50222,2025-01-29,Wireless Earbuds,Electronics,1,838.34,838.34,550.81,C1182,Cairo,Credit card,Completed
+52276,2025-07-19,Water Bottle,Sports,1,574.38,574.38,342.88,C1394,Cairo,Credit card,Completed
+52019,2025-06-30,Wall Clock,Home,2,586.92,1173.84,1080.68,C1613,Cairo,Vodafone Cash,Completed
+52682,2025-08-21,Denim Jacket,Fashion,3,1120.5,3361.49,1594.62,C1629,Alexandria,Cash on delivery,Cancelled
+51209,2025-04-30,Wool Scarf,Fashion,2,640.83,1281.67,657.04,C1708,Giza,Cash on delivery,Completed
+51812,2025-06-15,Webcam HD,Electronics,3,497.73,1493.18,1394.85,C1059,Mansoura,Fawry,Completed
+50190,2025-01-26,Face Cream,Beauty,1,720.88,720.88,502.17,C1298,,Fawry,Completed
+50462,2025-02-26,Resistance Bands,Sports,1,163.27,163.27,132.27,C1185,Alexandria,Fawry,Completed
+54326,2025-12-22,Sunglasses,Fashion,1,189.63,189.63,125.75,C1373,Giza,Cash on delivery,Completed
+52045,2025-07-03,Wool Scarf,Fashion,3,651.37,1954.1,985.56,C1327,,Cash on delivery,Completed
+52782,2025-08-29,Wool Scarf,Fashion,1,637.96,637.96,328.52,C1230,Tanta,Cash on delivery,Completed
+52432,2025-08-01,Power Bank 10000,Electronics,2,224.96,449.92,204.32,C1363,Giza,Vodafone Cash,Completed
+54202,2025-12-15,Leather Wallet,Fashion,1,466.59,466.59,349.91,C1396,Suez,Cash on delivery,Completed
+52149,2025-07-09,Smart Watch,Electronics,3,496.73,1490.2,1627.05,C1227,Cairo,Vodafone Cash,Completed
+50651,2025-03-16,Storage Box,Home,3,992.36,2977.09,1758.72,C1846,  cairo ,Credit card,Completed
+50711,2025-03-21,Bed Sheet Set,Home,2,1423.02,2846.05,1361.32,C1749,Cairo,Credit card,Completed
+50057,2025-01-10,Perfume 50ml,Beauty,1,423.12,423.12,295.74,C1393,Alexandria,Cash on delivery,Completed
+51104,2025-04-23,Wool Scarf,Fashion,1,634.63,634.63,328.52,C1239,Cairo,Cash on delivery,Completed
+50499,2025-03-02,Resistance Bands,Sports,1,173.58,173.58,132.27,C1744,Cairo,Credit card,Completed
+53665,2025-11-10,Wireless Earbuds,Electronics,1,1180.08,1180.08,550.81,C1298,Alexandria,Credit card,Completed
+51051,2025-04-19,Bed Sheet Set,Home,1,1352.14,1352.14,680.66,C1695,Alexandria,Cash on delivery,Completed
+50091,2025-01-13,Hair Oil,Beauty,1,1093.17,1093.17,589.29,C1637,Cairo,Cash on delivery,Completed
+53460,2025-10-27,Storage Box,Home,3,1009.29,3027.88,1758.72,C1176,Luxor,Credit card,Completed
+53585,2025-11-06,Scented Candle,Home,3,442.25,1326.75,1044.12,C1664,Mansoura,Cash on delivery,Completed
+52460,2025-08-03,Face Cream,Beauty,1,690.64,690.64,502.17,C1858,Giza,Cash on delivery,Completed
+54026,2025-12-02,Running Shoes,Fashion,1,383.5,383.5,255.04,C1050,Port Said,Fawry,Completed
+51574,2025-05-25,Denim Jacket,Fashion,3,1150.01,3450.02,1594.62,C1723,  cairo ,Cash on delivery,Completed
+51078,2025-04-21,Power Bank 10000,Electronics,1,219.34,219.34,102.16,C1666,Mansoura,Cash on delivery,Completed
+51368,2025-05-11,Storage Box,Home,3,1023.7,3071.1,1758.72,C1569,  cairo ,Credit card,Completed
+52702,2025-08-23,Wool Scarf,Fashion,1,652.58,652.58,328.52,C1833,Cairo,Cash on delivery,Completed
+53487,2025-10-30,Wool Scarf,Fashion,1,651.37,651.37,328.52,C1784,Alexandria,Cash on delivery,Completed
+52060,not a date,Bed Sheet Set,Home,1,1391.21,1391.21,680.66,C1009,  cairo ,Cash on delivery,Completed
+53950,2025-11-28,Webcam HD,Electronics,2,478.51,957.01,929.9,C1813,Port Said,Credit card,Completed
+52312,2025-07-23,Wool Scarf,Fashion,1,637.18,637.18,328.52,C1456,Cairo,Cash on delivery,Cancelled
+50801,2025-03-28,Bed Sheet Set,Home,1,1407.1,1407.1,680.66,C1292,Cairo,Cash on delivery,Completed
+50452,2025-02-25,Running Shoes,Fashion,2,372.86,745.73,510.08,C1597,Tanta,Credit card,Completed
+51622,2025-05-29,Webcam HD,Electronics,1,478.19,478.19,464.95,C1053,  cairo ,Cash on delivery,Completed
+51495,2025-05-19,Hair Oil,Beauty,1,1128.44,1128.44,589.29,C1151,Cairo,Fawry,Completed
+50929,2025-04-09,Webcam HD,Electronics,2,493.69,987.39,929.9,C1179,Mansoura,Cash on delivery,Completed
+53911,2025-11-27,Bed Sheet Set,Home,1,1357.85,1357.85,680.66,C1227,Cairo,Credit card,Completed
+54294,2025-12-20,Bed Sheet Set,Home,3,1378.79,4136.36,2041.98,C1666,Luxor,Cash on delivery,Completed
+53818,2025-11-21,Phone Charger 30W,Electronics,3,1110.42,3331.27,1820.01,C1247,Giza,Credit card,Completed
+50280,2025-02-06,Scented Candle,Home,1,425.14,425.14,348.04,C1708,Alexandria,Cash on delivery,Completed
+50535,2025-03-06,Hair Oil,Beauty,1,1131.51,1131.51,589.29,C1218,Cairo,Cash on delivery,Completed
+53256,2025-10-09,Scented Candle,Home,1,441.59,441.59,348.04,C1657,Cairo,Cash on delivery,Completed
+52789,2025-08-30,Storage Box,Home,1,986.97,986.97,586.24,C1781,Mansoura,Vodafone Cash,Cancelled
+53213,2025-10-05,Bed Sheet Set,Home,3,1400.06,4200.18,2041.98,C1541,Cairo,Credit card,Completed
+50925,2025-04-09,Wool Scarf,Fashion,1,615.72,615.72,328.52,C1332,Suez,Credit card,Completed
+52046,2025-07-03,Wool Scarf,Fashion,1,631.81,631.81,328.52,C1112,Alexandria,Credit card,Completed
+52055,2025-07-03,Wool Scarf,Fashion,1,664.22,664.22,328.52,C1687,Giza,Vodafone Cash,Cancelled
+52674,2025-08-20,Hair Oil,Beauty,1,1110.02,1110.02,589.29,C1298,Alexandria,Cash on delivery,Completed
+52381,2025-07-27,Wall Clock,Home,2,578.22,1156.45,1080.68,C1056,Port Said,Fawry,Completed
+52662,2025-08-19,Phone Charger 30W,Electronics,3,1056.19,3168.57,1820.01,C1326,Cairo,Vodafone Cash,Completed
+50188,2025-01-26,Webcam HD,Electronics,2,488.39,976.79,929.9,C1336,Cairo,Vodafone Cash,Completed
+52669,2025-08-20,Water Bottle,Sports,1,540.8,540.8,342.88,C1133,Cairo,Credit card,Cancelled
+52260,2025-07-19,Wall Clock,Home,3,568.55,1705.64,1621.02,C1591,Port Said,Vodafone Cash,Completed
+52837,2025-09-03,Phone Charger 30W,Electronics,1,1096.84,1096.84,606.67,C1193,Mansoura,Cash on delivery,Completed
+53600,2025-11-07,Webcam HD,Electronics,1,478.63,478.63,464.95,C1366,Giza,Cash on delivery,Completed
+54247,2025-12-18,Webcam HD,Electronics,1,483.59,483.59,464.95,C1360,Aswan,Cash on delivery,Completed
+52226,2025-07-16,Cotton T-Shirt,Fashion,2,248.85,497.7,283.66,C1838,Cairo,Cash on delivery,Completed
+50404,2025-02-21,Bed Sheet Set,Home,2,1441.52,2883.04,1361.32,C1310,Luxor,Vodafone Cash,Completed
+51028,2025-04-18,Sunglasses,Fashion,2,195.97,391.94,251.5,C1017,Aswan,Credit card,Completed
+51253,2025-05-03,Wall Clock,Home,3,605.1,1815.3,1621.02,C1597,Alexandria,Cash on delivery,Completed
+52799,2025-08-30,Sunscreen SPF50,Beauty,3,211.25,633.75,515.82,C1394,Suez,Cash on delivery,Completed
+51732,2025-06-05,Webcam HD,Electronics,1,486.89,486.89,464.95,C1342,,Vodafone Cash,Completed
+51279,2025-05-05,Storage Box,Home,1,991.42,991.42,586.24,C1155,Cairo,Credit card,Completed
+50227,2025-01-31,Coffee Mug Set,Home,1,446.19,446.19,332.65,C1475,Cairo,Cash on delivery,Completed
+52745,2025-08-26,Scented Candle,Home,1,-427.35,427.35,348.04,C1013,Giza,Credit card,Completed
+52880,2025-09-07,Sunscreen SPF50,electronics,2,207.78,415.56,343.88,C1456,,Cash on delivery,Completed
+50671,2025-03-18,Hair Oil,Beauty,1,1155.06,1155.06,589.29,C1631,  cairo ,Cash on delivery,Completed
+51381,2025-05-11,Water Bottle,Sports,1,583.94,583.94,342.88,C1892,Tanta,Vodafone Cash,Completed
+51522,2025-05-21,Water Bottle,Sports,2,577.86,1155.72,685.76,C1258,Giza,Credit card,Completed
+53034,2025-09-20,Webcam HD,Electronics,1,484.1,484.1,464.95,C1472,Suez,Cash on delivery,Completed
+53374,2025-10-19,Resistance Bands,Sports,1,170.48,170.48,132.27,C1701,Mansoura,Credit card,Completed
+50936,2025-04-10,Power Bank 10000,Electronics,1,217.0,217.0,102.16,C1582,Giza,Cash on delivery,Completed
+51858,2025-06-19,Power Bank 10000,Electronics,2,233.03,466.05,204.32,C1188,Tanta,Credit card,Completed
+51112,not a date,Phone Charger 30W,Electronics,1,1095.09,1095.09,606.67,C1406,Mansoura,Vodafone Cash,Completed
+52196,2025-07-13,Wall Clock,Home,1,575.9,575.9,540.34,C1201,Alexandria,Cash on delivery,Completed
+50831,2025-04-01,Running Shoes,Fashion,3,-377.23,1131.69,765.12,C1114,Alexandria,Cash on delivery,Completed
+51778,2025-06-09,Sunscreen SPF50,Beauty,1,208.72,208.72,171.94,C1764,Alexandria,Credit card,Completed
+52230,2025-07-16,Hair Oil,Beauty,1,1131.73,1131.73,589.29,C1582,Alexandria,Cash on delivery,Completed
+50121,2025-01-18,Power Bank 10000,Electronics,1,218.09,218.09,102.16,C1062,Cairo,Credit card,Completed
+50555,2025-03-07,Bed Sheet Set,Home,1,1367.8,1367.8,680.66,C1470,Cairo,Cash on delivery,Completed
+50279,2025-02-06,Smart Watch,Electronics,3,-518.81,1556.42,1627.05,C1234,Mansoura,Credit card,Completed
+52005,2025-06-30,Sunscreen SPF50,Beauty,2,206.17,412.34,343.88,C1497,Giza,Cash on delivery,Completed
+52951,2025-09-13,Wool Scarf,Fashion,3,646.17,1938.51,985.56,C1790,Port Said,Credit card,Completed
+50108,2025-01-16,Yoga Mat,Sports,1,930.2,930.2,505.41,C1432,Alexandria,Vodafone Cash,Completed
+53154,2025-10-01,Water Bottle,Sports,1,571.03,571.03,342.88,C1837,Alexandria,Fawry,Completed
+52812,2025-09-02,Hair Oil,Beauty,3,1116.94,3350.82,1767.87,C1511,Giza,Cash on delivery,Completed
+51391,2025-05-12,Smart Watch,Electronics,1,520.25,520.25,542.35,C1249,Cairo,Cash on delivery,Completed
+50659,2025-03-17,Smart Watch,electronics,1,508.98,508.98,542.35,C1290,Mansoura,Cash on delivery,Completed
+53768,2025-11-17,Smart Watch,Electronics,3,519.25,1557.75,1627.05,C1132,Cairo,Cash on delivery,Completed
+54447,2025-12-30,Wool Scarf,Fashion,1,651.58,651.58,328.52,C1047,Alexandria,Credit card,Completed
+52123,2025-07-07,Wool Scarf,Fashion,1,654.6,654.6,328.52,C1567,Mansoura,Cash on delivery,Completed
+50449,2025-02-24,Wool Scarf,Fashion,3,634.3,1902.9,985.56,C1775,Giza,Cash on delivery,Completed
+53024,2025-09-19,Bed Sheet Set,Home,2,1427.85,2855.71,1361.32,C1354,Luxor,Vodafone Cash,Completed
+50116,2025-01-18,Smart Watch,Electronics,3,503.43,1510.28,1627.05,C1868,Tanta,Fawry,Completed
+50130,2025-01-19,Wall Clock,Home,1,581.8,581.8,540.34,C1799,Suez,Cash on delivery,Completed
+52190,2025-07-12,Scented Candle,Home,3,456.18,1368.53,1044.12,C1756,,Fawry,Cancelled
+51741,2025-06-06,Scented Candle,Home,1,420.96,420.96,348.04,C1591,Luxor,Cash on delivery,Completed
+50358,2025-02-16,Webcam HD,Electronics,1,490.67,490.67,464.95,C1158,Giza,Fawry,Completed
+53713,2025-11-14,Wireless Earbuds,electronics,1,1145.78,1145.78,550.81,C1038,Tanta,Cash on delivery,Completed
+52303,2025-07-22,Bed Sheet Set,Home,3,1403.91,4211.73,2041.98,C1580,Giza,Vodafone Cash,Completed
+50510,not a date,Wall Clock,Home,1,568.41,568.41,540.34,C1640,,Vodafone Cash,Completed
+51601,2025-05-27,Power Bank 10000,Electronics,3,230.12,690.35,306.48,C1838,Cairo,Credit card,Completed
+53125,2025-09-28,Webcam HD,Electronics,3,470.86,1412.58,1394.85,C1185,Alexandria,Credit card,Completed
+52168,2025-07-11,Wool Scarf,Fashion,1,652.03,652.03,328.52,C1482,Mansoura,Cash on delivery,Completed
+52517,2025-08-07,Bed Sheet Set,Home,1,1376.03,1376.03,680.66,C1068,Cairo,Cash on delivery,Completed
+53469,2025-10-28,Webcam HD,Electronics,1,489.92,489.92,464.95,C1279,Alexandria,Fawry,Completed
+53082,2025-09-24,LED Desk Lamp,Home,1,499.37,499.37,406.03,C1383,Port Said,Fawry,Completed
+53416,2025-10-23,Sunscreen SPF50,Beauty,2,209.96,419.93,343.88,C1097,Suez,Credit card,Completed
+52940,2025-09-12,Phone Charger 30W,Electronics,1,1102.34,1102.34,606.67,C1872,Alexandria,Credit card,Completed
+52870,2025-09-06,Wireless Earbuds,Electronics,3,1173.98,3521.94,1652.43,C1814,Alexandria,Cash on delivery,Completed
+54056,2025-12-05,Wool Scarf,Fashion,2,656.67,1313.34,657.04,C1258,Cairo,Credit card,Completed
+53064,2025-09-22,Hand Soap Pack,Beauty,2,974.44,1948.88,1118.74,C1768,Giza,Cash on delivery,Completed
+51435,2025-05-15,Scented Candle,Home,1,428.51,428.51,348.04,C1329,Cairo,Credit card,Completed
+53690,2025-11-12,Webcam HD,Electronics,3,472.87,1418.6,1394.85,C1726,Giza,Credit card,Completed
+52503,2025-08-06,Water Bottle,Sports,3,575.28,1725.83,1028.64,C1324,Alexandria,Cash on delivery,Completed
+51485,2025-05-18,Wool Scarf,Fashion,2,646.29,1292.59,657.04,C1578,  cairo ,Cash on delivery,Completed
+52090,2025-07-05,Hair Oil,Beauty,2,1114.26,2228.52,1178.58,C1715,Giza,Credit card,Completed
+54321,2025-12-22,Scented Candle,Home,1,439.74,439.74,348.04,C1859,Suez,Cash on delivery,Completed
+52766,2025-08-28,Hair Oil,Beauty,1,1143.11,1143.11,589.29,C1655,Giza,Cash on delivery,Completed
+51604,2025-05-27,Bed Sheet Set,Home,2,1395.59,2791.19,1361.32,C1268,Giza,Vodafone Cash,Completed
+50176,2025-01-24,Running Shoes,Fashion,1,369.99,369.99,255.04,C1128,Alexandria,Vodafone Cash,Completed
+52263,2025-07-19,Face Cream,electronics,1,683.52,683.52,502.17,C1598,Suez,Cash on delivery,Completed
+54046,2025-12-04,Resistance Bands,Sports,1,168.9,168.9,132.27,C1075,  cairo ,Vodafone Cash,Completed
+53757,2025-11-17,Hair Oil,Beauty,1,1104.47,1104.47,589.29,C1728,Cairo,Cash on delivery,Completed
+51030,2025-04-18,Scented Candle,Home,1,440.16,440.16,348.04,C1363,  cairo ,Vodafone Cash,Completed
+53776,2025-11-18,Wool Scarf,Fashion,1,648.8,648.8,328.52,C1380,Alexandria,Cash on delivery,Completed
+50099,2025-01-15,Webcam HD,Electronics,1,499.96,499.96,464.95,C1267,Cairo,Cash on delivery,Completed
+54204,2025-12-15,Smart Watch,Electronics,1,510.03,510.03,542.35,C1197,Cairo,Credit card,Completed
+50315,2025-02-10,Wireless Earbuds,electronics,3,831.6,2494.8,1652.43,C1174,Alexandria,Credit card,Completed
+54438,2025-12-30,Bluetooth Speaker,Electronics,1,197.07,197.07,124.55,C1131,Suez,Credit card,Completed
+52953,2025-09-13,Bed Sheet Set,Home,1,1412.23,1412.23,680.66,C1292,Alexandria,Cash on delivery,Completed
+51772,2025-06-08,Bed Sheet Set,Home,2,1381.28,2762.56,1361.32,C1023,Tanta,Cash on delivery,Completed
+53938,2025-11-28,Scented Candle,Home,1,427.25,427.25,348.04,C1059,Port Said,Credit card,Completed
+53454,2025-10-26,Phone Charger 30W,Electronics,1,1112.59,1112.59,606.67,C1092,Giza,Credit card,Completed
+53581,2025-11-06,Bed Sheet Set,Home,1,1364.26,1364.26,680.66,C1617,Giza,Credit card,Completed
+52141,2025-07-08,Water Bottle,Sports,2,575.91,1151.82,685.76,C1208,,Vodafone Cash,Completed
+52164,2025-07-10,Storage Box,Home,3,1011.45,3034.36,1758.72,C1760,Luxor,Credit card,Completed
+53274,2025-10-11,Wireless Earbuds,Electronics,1,1192.89,1192.89,550.81,C1207,  cairo ,Vodafone Cash,Cancelled
+52931,2025-09-11,Bed Sheet Set,Home,1,1381.42,1381.42,680.66,C1253,Alexandria,Vodafone Cash,Completed
+50533,2025-03-06,Water Bottle,Sports,3,567.62,1702.87,1028.64,C1422,Cairo,Cash on delivery,Completed
+51387,2025-05-12,Wall Clock,Home,1,568.47,568.47,540.34,C1118,Luxor,Cash on delivery,Completed
+51817,2025-06-16,Sunscreen SPF50,Beauty,1,206.68,206.68,171.94,C1582,Alexandria,Cash on delivery,Completed
+51505,2025-05-20,Wool Scarf,Fashion,1,656.48,656.48,328.52,C1811,Cairo,Credit card,Completed
+50865,2025-04-04,Wireless Earbuds,Electronics,1,870.6,870.6,550.81,C1274,,Cash on delivery,Completed
+52923,2025-09-10,Scented Candle,Home,1,436.45,436.45,348.04,C1275,Cairo,Cash on delivery,Completed
+50406,2025-02-21,Sunscreen SPF50,Beauty,1,204.83,204.83,171.94,C1787,Tanta,Cash on delivery,Completed
+52520,2025-08-07,Bed Sheet Set,Home,1,1398.61,1398.61,680.66,C1820,Cairo,Cash on delivery,Completed
+52936,2025-09-12,Phone Charger 30W,Electronics,1,1065.8,1065.8,606.67,C1339,Tanta,Cash on delivery,Completed
+51146,2025-04-26,Wool Scarf,Fashion,3,632.04,1896.11,985.56,C1876,Tanta,Credit card,Completed
+52797,2025-08-30,Webcam HD,Electronics,1,495.26,495.26,464.95,C1749,Alexandria,Cash on delivery,Cancelled
+51829,not a date,Bed Sheet Set,Home,1,1385.57,1385.57,680.66,C1393,Alexandria,Cash on delivery,Completed
+53544,2025-11-03,Webcam HD,Electronics,1,489.04,489.04,464.95,C1176,Suez,Cash on delivery,Completed
+50020,2025-01-05,Perfume 50ml,Beauty,3,425.29,1275.87,887.22,C1093,,Cash on delivery,Completed
+51404,2025-05-14,Wool Scarf,Fashion,1,-651.86,651.86,328.52,C1432,Cairo,Vodafone Cash,Completed
+52159,2025-07-10,Phone Charger 30W,Electronics,3,1089.15,3267.44,1820.01,C1323,Alexandria,Credit card,Completed
+50313,2025-02-10,Denim Jacket,Fashion,1,1180.6,1180.6,531.54,C1251,Alexandria,Credit card,Completed
+53470,2025-10-28,Water Bottle,Sports,1,571.74,571.74,342.88,C1877,Luxor,Credit card,Completed
+51312,2025-05-07,Wool Scarf,Fashion,2,648.72,1297.43,657.04,C1830,Port Said,Fawry,Completed
+52917,2025-09-09,Wireless Earbuds,Electronics,1,1138.16,1138.16,550.81,C1718,Cairo,Vodafone Cash,Completed
+53642,2025-11-09,Perfume 50ml,Beauty,3,422.51,1267.54,887.22,C1176,Cairo,Credit card,Completed
+51855,2025-06-19,Sunscreen SPF50,Beauty,1,214.6,214.6,171.94,C1461,Giza,Cash on delivery,Completed
+51704,2025-06-03,Running Shoes,Fashion,1,371.1,371.1,255.04,C1170,Cairo,Cash on delivery,Completed
+50397,2025-02-20,Storage Box,Home,1,992.76,992.76,586.24,C1808,Giza,Cash on delivery,Completed
+51072,2025-04-20,Hair Oil,Beauty,1,1104.33,1104.33,589.29,C1578,Cairo,Cash on delivery,Completed
+54120,2025-12-09,Perfume 50ml,Beauty,2,421.6,843.21,591.48,C1657,Cairo,Credit card,Completed
+50962,2025-04-12,Hair Oil,Beauty,2,1152.59,2305.18,1178.58,C1218,Luxor,Credit card,Completed
+53865,2025-11-24,Smart Watch,Electronics,1,493.47,493.47,542.35,C1369,Tanta,Cash on delivery,Completed
+52208,2025-07-14,Sunglasses,Fashion,1,191.34,191.34,125.75,C1335,Luxor,Vodafone Cash,Completed
+54450,2025-12-31,Wireless Earbuds,Electronics,1,1170.26,1170.26,550.81,C1623,Giza,Credit card,Completed
+50754,2025-03-25,Lip Balm Set,Beauty,3,626.89,1880.67,1471.35,C1690,Cairo,Fawry,Completed
+52848,2025-09-05,Bed Sheet Set,Home,1,1410.06,1410.06,680.66,C1661,Alexandria,Vodafone Cash,Completed
+50772,2025-03-27,Scented Candle,Home,2,431.28,862.55,696.08,C1241,  cairo ,Vodafone Cash,Completed
+53657,2025-11-10,Webcam HD,Electronics,1,489.5,489.5,464.95,C1621,Mansoura,Cash on delivery,Completed
+53718,2025-11-14,Webcam HD,Electronics,2,494.41,988.81,929.9,C1582,Cairo,Fawry,Completed
+53116,2025-09-27,Smart Watch,Electronics,1,505.39,505.39,542.35,C1505,Cairo,Cash on delivery,Completed
+52536,2025-08-08,Scented Candle,Home,1,435.29,435.29,348.04,C1734,Suez,Cash on delivery,Cancelled
+50201,2025-01-27,Webcam HD,Electronics,3,469.95,1409.84,1394.85,C1234,Port Said,Vodafone Cash,Completed
+52297,2025-07-21,Water Bottle,Sports,3,587.33,1761.98,1028.64,C1204,Aswan,Cash on delivery,Completed
+51288,2025-05-06,Perfume 50ml,Beauty,2,426.41,852.83,591.48,C1201,Tanta,Credit card,Completed
+52605,2025-08-14,Wool Scarf,Fashion,3,636.05,1908.16,985.56,C1304,Aswan,Cash on delivery,Completed
+53421,2025-10-23,Bed Sheet Set,Home,1,1465.49,1465.49,680.66,C1636,Alexandria,Cash on delivery,Completed
+52961,2025-09-14,Bed Sheet Set,Home,2,1456.12,2912.23,1361.32,C1292,Mansoura,Credit card,Completed
+51022,2025-04-17,Water Bottle,Sports,1,596.77,596.77,342.88,C1352,Luxor,Credit card,Completed
+50014,2025-01-03,Wool Scarf,Fashion,2,630.71,1261.42,657.04,C1414,Alexandria,Vodafone Cash,Completed
+50146,2025-01-21,Sunglasses,Fashion,1,199.59,199.59,125.75,C1095,Cairo,Credit card,Completed
+52212,2025-07-14,Storage Box,Home,3,1020.04,3060.11,1758.72,C1071,Alexandria,Vodafone Cash,Cancelled
+50267,2025-02-04,Storage Box,electronics,1,1018.67,1018.67,586.24,C1789,  cairo ,Credit card,Completed
+53372,2025-10-18,Water Bottle,Sports,2,571.82,1143.65,685.76,C1722,Tanta,Cash on delivery,Completed
+51508,2025-05-20,Webcam HD,electronics,1,490.69,490.69,464.95,C1744,,Cash on delivery,Completed
+52403,2025-07-29,Wool Scarf,Fashion,1,637.74,637.74,328.52,C1038,Cairo,Cash on delivery,Completed
+50451,2025-02-25,Backpack,electronics,2,346.45,692.91,379.52,C1342,Cairo,Cash on delivery,Completed
+51673,2025-06-01,Smart Watch,Electronics,2,488.1,976.19,1084.7,C1566,Giza,Vodafone Cash,Completed
+50762,2025-03-25,Sunscreen SPF50,Beauty,3,209.68,629.05,515.82,C1837,Giza,Credit card,Completed
+51334,2025-05-08,Wool Scarf,Fashion,1,637.0,637.0,328.52,C1342,,Cash on delivery,Completed
+50342,2025-02-14,Water Bottle,Sports,2,570.44,1140.87,685.76,C1198,Giza,Cash on delivery,Completed
+51638,2025-05-30,Scented Candle,Home,3,425.66,1276.97,1044.12,C1614,Cairo,Credit card,Completed
+50918,2025-04-08,Wool Scarf,Fashion,1,635.77,635.77,328.52,C1324,  cairo ,Fawry,Completed
+50407,2025-02-21,Bed Sheet Set,Home,2,-1387.71,2775.43,1361.32,C1779,  cairo ,Credit card,Completed
+51296,2025-05-06,Power Bank 10000,Electronics,1,230.54,230.54,102.16,C1825,Cairo,Credit card,Completed
+50086,2025-01-12,Webcam HD,Electronics,1,469.07,469.07,464.95,C1375,Tanta,Cash on delivery,Completed
+53398,2025-10-21,Wool Scarf,Fashion,1,634.26,634.26,328.52,C1142,Cairo,Cash on delivery,Completed
+51682,2025-06-01,Scented Candle,Home,1,421.6,421.6,348.04,C1077,Cairo,Fawry,Completed
+51437,2025-05-15,Webcam HD,Electronics,3,479.06,1437.18,1394.85,C1326,,Vodafone Cash,Completed
+50034,2025-01-06,Sunscreen SPF50,Beauty,3,207.02,621.07,515.82,C1372,Aswan,Fawry,Completed
+52672,2025-08-20,Wall Clock,Home,2,564.36,1128.72,1080.68,C1010,Suez,Cash on delivery,Completed
+50256,2025-02-02,Water Bottle,Sports,3,555.18,1665.55,1028.64,C1259,  cairo ,Credit card,Completed
+53176,2025-10-03,Hair Oil,Beauty,1,1078.09,1078.09,589.29,C1355,Cairo,Fawry,Completed
+53958,2025-11-28,Bed Sheet Set,Home,1,1360.32,1360.32,680.66,C1821,Giza,Credit card,Completed
+50806,2025-03-29,Hair Oil,Beauty,3,1121.72,3365.15,1767.87,C1009,Cairo,Vodafone Cash,Completed
+51036,2025-04-18,Webcam HD,Electronics,1,482.18,482.18,464.95,C1494,Cairo,Vodafone Cash,Cancelled
+51797,2025-06-12,Scented Candle,Home,1,438.01,438.01,348.04,C1513,Giza,Cash on delivery,Completed
+52747,2025-08-27,Power Bank 10000,Electronics,3,217.23,651.68,306.48,C1504,Giza,Cash on delivery,Completed
+51668,2025-05-31,Perfume 50ml,Beauty,2,416.4,832.8,591.48,C1362,  cairo ,Cash on delivery,Completed
+53416,2025-10-23,Wool Scarf,Fashion,1,640.98,640.98,328.52,C1097,Suez,Credit card,Completed
+50205,2025-01-28,Webcam HD,Electronics,2,472.24,944.47,929.9,C1074,Tanta,Cash on delivery,Completed
+54359,2025-12-25,Wool Scarf,Fashion,1,638.44,638.44,328.52,C1470,Cairo,Cash on delivery,Completed
+50004,2025-01-01,Hair Oil,electronics,1,1113.86,1113.86,589.29,C1270,Cairo,Credit card,Completed
+53970,not a date,Hair Oil,Beauty,1,1113.0,1113.0,589.29,C1619,Suez,Credit card,Completed
+53199,2025-10-04,Phone Charger 30W,Electronics,3,1064.58,3193.73,1820.01,C1361,Alexandria,Cash on delivery,Cancelled
+50570,2025-03-09,Scented Candle,Home,3,445.9,1337.69,1044.12,C1396,Cairo,Cash on delivery,Completed
+53693,2025-11-12,Running Shoes,Fashion,1,363.85,363.85,255.04,C1486,Cairo,Vodafone Cash,Completed
+50566,2025-03-08,Sunglasses,Fashion,1,203.4,203.4,125.75,C1623,Alexandria,Credit card,Completed
+50278,2025-02-06,Hair Oil,Beauty,3,1098.02,3294.07,1767.87,C1580,,Vodafone Cash,Completed
+53335,2025-10-15,Resistance Bands,Sports,1,167.0,167.0,132.27,C1427,Alexandria,Cash on delivery,Completed
+51944,2025-06-25,Webcam HD,Electronics,1,488.44,488.44,464.95,C1660,Giza,Cash on delivery,Completed
+51841,2025-06-18,Wool Scarf,Fashion,1,658.73,658.73,328.52,C1268,Giza,Cash on delivery,Completed
+54135,2025-12-10,Hair Oil,Beauty,1,1133.31,1133.31,589.29,C1862,Cairo,Cash on delivery,Completed
+53363,2025-10-18,USB Cable Pack,Electronics,1,603.92,603.92,284.73,C1313,Cairo,Cash on delivery,Completed
+50792,2025-03-28,Wireless Earbuds,Electronics,1,828.67,828.67,550.81,C1495,  cairo ,Vodafone Cash,Completed
+53687,2025-11-11,Hair Oil,Beauty,2,1112.18,2224.36,1178.58,C1467,Cairo,Fawry,Completed
+51522,2025-05-21,Running Shoes,Fashion,2,375.16,750.33,510.08,C1258,Giza,Credit card,Completed
+52976,2025-09-15,Hair Oil,Beauty,2,1161.74,2323.48,1178.58,C1220,Alexandria,Cash on delivery,Completed
+51800,2025-06-13,Cotton T-Shirt,Fashion,1,244.77,244.77,141.83,C1251,Giza,Vodafone Cash,Cancelled
+51408,2025-05-14,Smart Watch,electronics,3,512.62,1537.85,1627.05,C1562,Mansoura,Cash on delivery,Completed
+51150,2025-04-26,Scented Candle,Home,1,426.51,426.51,348.04,C1786,Cairo,Cash on delivery,Completed
+53031,2025-09-20,Wireless Earbuds,Electronics,2,1166.69,2333.37,1101.62,C1254,Giza,Cash on delivery,Completed
+50472,2025-02-27,Wall Clock,Home,1,567.84,567.84,540.34,C1519,Suez,Cash on delivery,Completed
+51941,2025-06-25,Bed Sheet Set,Home,1,1346.69,1346.69,680.66,C1095,Cairo,Fawry,Completed
+50916,2025-04-08,Wool Scarf,Fashion,1,653.01,653.01,328.52,C1512,Luxor,Vodafone Cash,Completed
+51610,2025-05-28,Sunscreen SPF50,Beauty,2,212.88,425.76,343.88,C1289,Mansoura,Cash on delivery,Completed
+51659,2025-05-31,Bed Sheet Set,Home,1,-1362.83,1362.83,680.66,C1444,Tanta,Credit card,Completed
+51369,2025-05-11,Wool Scarf,Fashion,2,639.39,1278.78,657.04,C1865,Giza,Fawry,Completed
+53229,2025-10-07,Hair Oil,Beauty,3,1100.33,3301.0,1767.87,C1226,Mansoura,Cash on delivery,Completed
+51090,not a date,Scented Candle,Home,1,442.55,442.55,348.04,C1864,Alexandria,Credit card,Cancelled
+54418,2025-12-29,Denim Jacket,Fashion,1,1147.72,1147.72,531.54,C1817,Cairo,Cash on delivery,Completed
+52173,2025-07-11,Hair Oil,Beauty,3,1159.29,3477.88,1767.87,C1232,Giza,Cash on delivery,Completed
+50870,2025-04-05,Webcam HD,electronics,1,496.9,496.9,464.95,C1836,Aswan,Cash on delivery,Completed
+53116,2025-09-27,Sunglasses,electronics,1,198.99,198.99,125.75,C1505,Cairo,Cash on delivery,Completed
+51336,2025-05-08,Hand Soap Pack,Beauty,1,957.75,957.75,559.37,C1172,  cairo ,Cash on delivery,Completed
+52579,2025-08-12,Bed Sheet Set,Home,3,1331.25,3993.76,2041.98,C1298,,Fawry,Completed
+53089,2025-09-24,Phone Charger 30W,Electronics,1,1109.69,1109.69,606.67,C1159,Tanta,Cash on delivery,Completed
+50967,2025-04-13,Power Bank 10000,Electronics,1,225.81,225.81,102.16,C1032,Cairo,Credit card,Completed
+54242,2025-12-17,Wool Scarf,Fashion,1,669.13,669.13,328.52,C1550,,Credit card,Completed
+51912,2025-06-23,Perfume 50ml,electronics,1,425.1,425.1,295.74,C1490,Luxor,Vodafone Cash,Completed
+54248,2025-12-18,Webcam HD,Electronics,2,493.73,987.46,929.9,C1569,Luxor,Cash on delivery,Completed
+50477,2025-02-28,Water Bottle,Sports,3,575.74,1727.21,1028.64,C1407,Cairo,Cash on delivery,Completed
+51076,2025-04-21,LED Desk Lamp,Home,1,519.2,519.2,406.03,C1235,Giza,Cash on delivery,Completed
+54186,2025-12-13,Water Bottle,Sports,1,554.19,554.19,342.88,C1405,Alexandria,Credit card,Completed
+50165,2025-01-23,Bed Sheet Set,Home,1,1425.6,1425.6,680.66,C1075,Alexandria,Vodafone Cash,Completed
+54172,2025-12-13,Hair Oil,Beauty,3,1112.15,3336.44,1767.87,C1503,Giza,Credit card,Completed
+52050,2025-07-03,Wool Scarf,Fashion,3,669.38,2008.13,985.56,C1738,Suez,Cash on delivery,Completed
+54001,2025-11-30,Smart Watch,Electronics,1,518.41,518.41,542.35,C1792,Port Said,Vodafone Cash,Completed
+54428,2025-12-29,Wool Scarf,Fashion,1,651.14,651.14,328.52,C1010,Suez,Credit card,Completed
+51659,2025-05-31,Webcam HD,Electronics,1,491.28,491.28,464.95,C1444,Tanta,Credit card,Completed
+50175,2025-01-24,Wool Scarf,Fashion,1,636.34,636.34,328.52,C1470,Aswan,Cash on delivery,Completed
+51781,2025-06-09,Power Bank 10000,Electronics,1,215.42,215.42,102.16,C1687,Cairo,Vodafone Cash,Completed
+53288,2025-10-12,Wool Scarf,Fashion,1,651.91,651.91,328.52,C1199,Cairo,Credit card,Completed
+51537,2025-05-23,Scented Candle,Home,1,422.7,422.7,348.04,C1669,Alexandria,Cash on delivery,Completed
+51337,2025-05-09,Wall Clock,Home,1,594.17,594.17,540.34,C1103,Cairo,Cash on delivery,Completed
+51231,2025-05-02,Bed Sheet Set,Home,1,1394.74,1394.74,680.66,C1287,Alexandria,Credit card,Completed
+51456,2025-05-16,Running Shoes,Fashion,1,381.05,381.05,255.04,C1617,Port Said,Cash on delivery,Completed
+52447,2025-08-02,Wireless Earbuds,electronics,1,1173.6,1173.6,550.81,C1085,Alexandria,Vodafone Cash,Completed
+53577,2025-11-05,Lip Balm Set,Beauty,1,636.29,636.29,490.45,C1196,Alexandria,Cash on delivery,Completed
+52528,2025-08-08,Webcam HD,Electronics,1,480.43,480.43,464.95,C1236,Alexandria,Fawry,Completed
+51881,2025-06-21,Scented Candle,Home,1,437.81,437.81,348.04,C1332,Luxor,Cash on delivery,Completed
+52722,2025-08-25,Phone Charger 30W,Electronics,1,1123.21,1123.21,606.67,C1579,Cairo,Cash on delivery,Completed
+53813,2025-11-20,Bed Sheet Set,Home,2,1372.35,2744.7,1361.32,C1749,Cairo,Credit card,Completed
+50543,2025-03-06,Wireless Earbuds,Electronics,1,849.39,849.39,550.81,C1617,Alexandria,Cash on delivery,Completed
+51517,2025-05-21,Scented Candle,Home,3,437.49,1312.47,1044.12,C1560,  cairo ,Cash on delivery,Completed
+50364,2025-02-16,Webcam HD,Electronics,3,495.5,1486.5,1394.85,C1110,Cairo,Cash on delivery,Completed
+52206,2025-07-14,Resistance Bands,Sports,1,169.33,169.33,132.27,C1201,Alexandria,Vodafone Cash,Cancelled
+51368,2025-05-11,Wireless Earbuds,Electronics,2,831.66,1663.33,1101.62,C1569,Suez,Credit card,Completed
+50842,2025-04-02,Wool Scarf,Fashion,1,669.76,669.76,328.52,C1515,Alexandria,Credit card,Completed
+52914,2025-09-09,Webcam HD,Electronics,2,478.3,956.6,929.9,C1278,Alexandria,Credit card,Completed
+50084,2025-01-12,Scented Candle,Home,1,440.44,440.44,348.04,C1888,Giza,Credit card,Completed
+53648,2025-11-09,Wool Scarf,Fashion,1,654.8,654.8,328.52,C1045,Giza,Vodafone Cash,Completed
+54374,2025-12-26,Power Bank 10000,Electronics,2,218.99,437.97,204.32,C1348,Giza,Cash on delivery,Completed
+53847,2025-11-22,Wool Scarf,Fashion,3,636.7,1910.11,985.56,C1410,Giza,Credit card,Completed
+53356,2025-10-17,Wall Clock,Home,3,553.45,1660.35,1621.02,C1430,Cairo,Cash on delivery,Completed
+52443,2025-08-01,Water Bottle,Sports,3,559.05,1677.14,1028.64,C1401,Aswan,Cash on delivery,Cancelled
+52813,2025-09-02,Bed Sheet Set,Home,1,1360.64,1360.64,680.66,C1373,Tanta,Cash on delivery,Completed
+54052,2025-12-05,Scented Candle,Home,3,438.9,1316.69,1044.12,C1593,Mansoura,Cash on delivery,Completed
+53334,2025-10-15,Wall Clock,Home,2,551.32,1102.65,1080.68,C1251,Cairo,Credit card,Completed
+51321,2025-05-08,Power Bank 10000,Electronics,2,221.76,443.51,204.32,C1227,Port Said,Cash on delivery,Completed
+52471,2025-08-03,Scented Candle,Home,2,442.21,884.42,696.08,C1822,Alexandria,Cash on delivery,Completed
+53717,2025-11-14,Leather Wallet,Fashion,1,456.48,456.48,349.91,C1430,Tanta,Credit card,Completed
+53683,2025-11-11,Wool Scarf,Fashion,1,653.58,653.58,328.52,C1157,,Cash on delivery,Completed
+51702,2025-06-03,Water Bottle,electronics,1,545.84,545.84,342.88,C1815,Tanta,Credit card,Completed
+54433,2025-12-29,Scented Candle,Home,1,427.48,427.48,348.04,C1080,Alexandria,Cash on delivery,Completed
+52406,2025-07-30,Wool Scarf,Fashion,1,648.68,648.68,328.52,C1746,Mansoura,Vodafone Cash,Completed
+53958,2025-11-28,Smart Watch,Electronics,1,500.34,500.34,542.35,C1821,Giza,Credit card,Completed
+52558,2025-08-10,Wool Scarf,Fashion,1,632.72,632.72,328.52,C1785,Cairo,Cash on delivery,Completed
+54096,2025-12-07,Webcam HD,Electronics,1,503.34,503.34,464.95,C1806,Giza,Credit card,Completed
+50242,2025-02-01,Scented Candle,Home,2,434.3,868.6,696.08,C1404,Port Said,Cash on delivery,Completed
+53602,2025-11-07,Bed Sheet Set,Home,2,1422.34,2844.69,1361.32,C1295,Giza,Fawry,Completed
+54310,2025-12-21,Water Bottle,Sports,1,553.07,553.07,342.88,C1883,  cairo ,Cash on delivery,Completed
+51596,2025-05-26,Hair Oil,Beauty,1,-1107.35,1107.35,589.29,C1708,  cairo ,Fawry,Completed
+51922,2025-06-23,Wool Scarf,Fashion,1,626.96,626.96,328.52,C1582,Cairo,Cash on delivery,Completed
+51926,2025-06-24,Wool Scarf,Fashion,2,650.32,1300.65,657.04,C1708,Cairo,Vodafone Cash,Completed
+50801,2025-03-28,Running Shoes,Fashion,1,377.65,377.65,255.04,C1292,Cairo,Cash on delivery,Completed
+51676,2025-06-01,Wool Scarf,Fashion,2,636.07,1272.14,657.04,C1173,Giza,Cash on delivery,Completed
+50492,2025-03-01,Webcam HD,Electronics,2,491.76,983.51,929.9,C1783,Alexandria,Credit card,Completed
+53217,2025-10-06,Bed Sheet Set,Home,1,1376.99,1376.99,680.66,C1038,Giza,Fawry,Completed
+51097,2025-04-23,Running Shoes,Fashion,1,363.66,363.66,255.04,C1113,Suez,Cash on delivery,Completed
+50248,2025-02-01,Resistance Bands,Sports,1,168.31,168.31,132.27,C1080,Luxor,Fawry,Completed
+52231,2025-07-16,Resistance Bands,Sports,1,169.72,169.72,132.27,C1695,Cairo,Cash on delivery,Completed
+51075,2025-04-21,Sunscreen SPF50,Beauty,1,206.37,206.37,171.94,C1137,Giza,Cash on delivery,Completed
+52920,2025-09-10,Power Bank 10000,Electronics,2,225.35,450.7,204.32,C1125,Aswan,Vodafone Cash,Completed
+51178,2025-04-28,Scented Candle,Home,1,432.33,432.33,348.04,C1787,,Credit card,Completed
+52727,2025-08-25,Hair Oil,Beauty,1,1123.23,1123.23,589.29,C1462,Cairo,Cash on delivery,Completed
+52974,2025-09-15,Bed Sheet Set,Home,1,1365.44,1365.44,680.66,C1254,  cairo ,Credit card,Completed
+51107,2025-04-23,Face Cream,Beauty,3,722.96,2168.88,1506.51,C1855,Cairo,Cash on delivery,Completed
+50888,2025-04-06,Smart Watch,Electronics,3,514.86,1544.57,1627.05,C1523,Alexandria,Cash on delivery,Completed
+53686,2025-11-11,Wool Scarf,Fashion,1,646.33,646.33,328.52,C1399,Suez,Cash on delivery,Completed
+53218,2025-10-06,Hair Oil,Beauty,1,1115.98,1115.98,589.29,C1165,Giza,Credit card,Completed
+53821,2025-11-21,Wireless Earbuds,Electronics,2,1186.66,2373.33,1101.62,C1175,Mansoura,Cash on delivery,Completed
+50923,2025-04-08,Webcam HD,Electronics,1,465.38,465.38,464.95,C1236,Aswan,Credit card,Completed
+53143,2025-09-30,Scented Candle,Home,3,434.64,1303.91,1044.12,C1743,Cairo,Cash on delivery,Completed
+51500,2025-05-19,Storage Box,Home,2,1025.85,2051.69,1172.48,C1118,Cairo,Vodafone Cash,Completed
+53973,2025-11-28,Sunscreen SPF50,Beauty,2,207.59,415.19,343.88,C1826,Cairo,Cash on delivery,Completed
+50103,2025-01-15,Denim Jacket,Fashion,1,1148.3,1148.3,531.54,C1708,Giza,Fawry,Cancelled
+52369,2025-07-27,Webcam HD,Electronics,1,481.36,481.36,464.95,C1456,Giza,Cash on delivery,Completed
+51208,2025-04-30,Face Cream,Beauty,1,707.02,707.02,502.17,C1655,Tanta,Cash on delivery,Completed
+52330,2025-07-24,Wool Scarf,Fashion,1,638.56,638.56,328.52,C1364,Cairo,Credit card,Completed
+51470,2025-05-17,Water Bottle,Sports,3,549.73,1649.18,1028.64,C1813,Giza,Vodafone Cash,Completed
+50423,2025-02-22,Storage Box,Home,1,973.62,973.62,586.24,C1184,Luxor,Credit card,Completed
+50982,2025-04-14,Power Bank 10000,Electronics,1,226.56,226.56,102.16,C1645,Cairo,Fawry,Completed
+53276,2025-10-11,Scented Candle,Home,3,428.56,1285.68,1044.12,C1185,Cairo,Cash on delivery,Completed
+51276,2025-05-04,Wireless Earbuds,Electronics,3,828.74,2486.21,1652.43,C1658,Cairo,Cash on delivery,Completed
+51212,2025-04-30,Power Bank 10000,Electronics,1,218.78,218.78,102.16,C1076,Suez,Vodafone Cash,Completed
+51206,2025-04-30,Hand Soap Pack,Beauty,1,997.16,997.16,559.37,C1639,Giza,Vodafone Cash,Completed
+53670,2025-11-10,Water Bottle,Sports,1,558.41,558.41,342.88,C1007,Mansoura,Vodafone Cash,Completed
+52263,2025-07-19,Bed Sheet Set,Home,1,1424.44,1424.44,680.66,C1598,Suez,Cash on delivery,Completed
+51660,2025-05-31,Resistance Bands,Sports,1,176.8,176.8,132.27,C1006,Port Said,Credit card,Completed
+52455,2025-08-02,Water Bottle,Sports,2,572.86,1145.71,685.76,C1444,Cairo,Credit card,Completed
+52500,2025-08-05,Wall Clock,Home,1,539.04,539.04,540.34,C1806,Cairo,Cash on delivery,Completed
+52712,2025-08-24,Wireless Earbuds,Electronics,1,1198.37,1198.37,550.81,C1584,Cairo,Cash on delivery,Cancelled
+53818,2025-11-21,Bed Sheet Set,Home,1,1388.82,1388.82,680.66,C1247,Giza,Credit card,Completed
+52624,2025-08-16,Power Bank 10000,Electronics,3,221.98,665.94,306.48,C1590,Alexandria,Cash on delivery,Completed
+53126,2025-09-28,Bed Sheet Set,Home,1,1393.58,1393.58,680.66,C1483,Giza,Credit card,Completed
+50265,2025-02-04,Webcam HD,Electronics,1,483.94,483.94,464.95,C1852,Alexandria,Cash on delivery,Completed
+50592,2025-03-11,Sunscreen SPF50,Beauty,1,208.12,208.12,171.94,C1749,Cairo,Credit card,Completed
+50650,2025-03-16,Wall Clock,Home,1,560.72,560.72,540.34,C1373,Cairo,Cash on delivery,Completed
+51108,2025-04-24,Sunglasses,Fashion,1,194.35,194.35,125.75,C1636,Cairo,Fawry,Completed
+53452,2025-10-26,Wool Scarf,Fashion,1,665.7,665.7,328.52,C1333,Port Said,Credit card,Completed
+52855,2025-09-05,Hair Oil,Beauty,1,1100.47,1100.47,589.29,C1583,Suez,Credit card,Cancelled
+52222,2025-07-16,Storage Box,Home,2,974.23,1948.46,1172.48,C1450,Tanta,Cash on delivery,Completed
+53769,2025-11-17,Smart Watch,electronics,1,490.78,490.78,542.35,C1534,Port Said,Fawry,Completed
+52228,2025-07-16,Wool Scarf,Fashion,2,628.77,1257.54,657.04,C1110,Suez,Credit card,Completed
+53637,2025-11-09,Bed Sheet Set,Home,1,1428.35,1428.35,680.66,C1640,Cairo,Credit card,Completed
+53102,2025-09-26,Yoga Mat,Sports,2,-941.79,1883.59,1010.82,C1534,Cairo,Cash on delivery,Completed
+54378,2025-12-26,Wireless Earbuds,Electronics,2,1174.1,2348.2,1101.62,C1864,Luxor,Credit card,Completed
+51121,2025-04-25,Power Bank 10000,Electronics,1,213.89,213.89,102.16,C1582,  cairo ,Cash on delivery,Completed
+52458,2025-08-02,Phone Charger 30W,Electronics,3,1082.09,3246.26,1820.01,C1258,Cairo,Cash on delivery,Completed
+53097,2025-09-25,Webcam HD,Electronics,2,476.42,952.83,929.9,C1610,Tanta,Cash on delivery,Completed
+54063,2025-12-05,Wool Scarf,Fashion,2,633.74,1267.49,657.04,C1746,Cairo,Vodafone Cash,Completed
+51399,2025-05-13,Resistance Bands,Sports,1,175.4,175.4,132.27,C1056,Suez,Fawry,Completed
+51136,2025-04-25,Scented Candle,Home,1,435.62,435.62,348.04,C1014,Mansoura,Cash on delivery,Completed
+52684,2025-08-21,Bed Sheet Set,Home,3,1395.78,4187.34,2041.98,C1840,Giza,Vodafone Cash,Completed
+51253,2025-05-03,Water Bottle,Sports,1,556.57,556.57,342.88,C1597,Alexandria,Cash on delivery,Completed
+54454,2025-12-31,Leather Wallet,Fashion,1,464.42,464.42,349.91,C1255,Giza,Cash on delivery,Completed
+53633,2025-11-09,Wool Scarf,Fashion,1,639.03,639.03,328.52,C1253,Luxor,Cash on delivery,Completed
+53754,2025-11-16,Scented Candle,Home,2,451.59,903.17,696.08,C1471,Giza,Credit card,Completed
+53627,2025-11-08,Bed Sheet Set,Home,2,1394.72,2789.43,1361.32,C1076,Giza,Vodafone Cash,Completed
+52210,2025-07-14,Hair Oil,Beauty,1,1138.78,1138.78,589.29,C1038,Tanta,Credit card,Completed
+52198,2025-07-13,Wool Scarf,Fashion,1,650.15,650.15,328.52,C1760,Tanta,Credit card,Completed
+52424,2025-07-31,Wireless Earbuds,Electronics,2,824.25,1648.49,1101.62,C1713,Luxor,Cash on delivery,Completed
+52167,2025-07-10,Scented Candle,Home,1,435.74,435.74,348.04,C1112,,Cash on delivery,Completed
+51234,2025-05-02,Bed Sheet Set,Home,2,1384.77,2769.55,1361.32,C1582,Luxor,Cash on delivery,Cancelled
+50294,2025-02-07,Wall Clock,Home,1,561.93,561.93,540.34,C1298,Giza,Cash on delivery,Completed
+53068,2025-09-23,Scented Candle,electronics,1,408.88,408.88,348.04,C1865,Cairo,Credit card,Completed
+51251,2025-05-03,Wool Scarf,Fashion,2,639.05,1278.09,657.04,C1308,Mansoura,Credit card,Completed
+50092,2025-01-14,Water Bottle,electronics,1,569.29,569.29,342.88,C1218,  cairo ,Cash on delivery,Completed
+51426,2025-05-15,Smart Watch,Electronics,1,489.45,489.45,542.35,C1479,Luxor,Cash on delivery,Completed
+52737,2025-08-26,Power Bank 10000,Electronics,2,225.46,450.93,204.32,C1198,Alexandria,Fawry,Completed
+51020,2025-04-17,Perfume 50ml,Beauty,2,401.72,803.45,591.48,C1022,Alexandria,Credit card,Completed
+53586,2025-11-06,Wool Scarf,Fashion,3,627.99,1883.97,985.56,C1679,Cairo,Cash on delivery,Completed
+50131,2025-01-19,Bed Sheet Set,Home,1,1305.19,1305.19,680.66,C1169,Tanta,Cash on delivery,Cancelled
+51979,2025-06-28,Water Bottle,Sports,1,571.05,571.05,342.88,C1453,  cairo ,Vodafone Cash,Completed
+54448,2025-12-31,Hair Oil,Beauty,3,1127.45,3382.35,1767.87,C1071,Alexandria,Cash on delivery,Completed
+52751,2025-08-27,Hair Oil,Beauty,2,1181.45,2362.9,1178.58,C1636,Mansoura,Credit card,Completed
+50163,2025-01-23,Hair Oil,Beauty,3,1136.5,3409.5,1767.87,C1695,Cairo,Cash on delivery,Completed
+50701,2025-03-21,Bed Sheet Set,Home,1,1405.19,1405.19,680.66,C1693,Alexandria,Cash on delivery,Completed
+53833,2025-11-22,Webcam HD,Electronics,1,483.45,483.45,464.95,C1647,Cairo,Credit card,Completed
+50597,2025-03-12,Webcam HD,Electronics,3,485.54,1456.61,1394.85,C1253,Cairo,Cash on delivery,Completed
+54057,2025-12-05,Webcam HD,Electronics,1,482.34,482.34,464.95,C1218,Alexandria,Credit card,Completed
+50084,2025-01-12,Webcam HD,Electronics,1,475.04,475.04,464.95,C1888,Giza,Credit card,Completed
+53030,2025-09-20,Storage Box,Home,1,1029.25,1029.25,586.24,C1317,Suez,Credit card,Cancelled
+53846,2025-11-22,Wool Scarf,Fashion,3,648.33,1945.0,985.56,C1354,Alexandria,Cash on delivery,Cancelled
+50788,2025-03-28,Wool Scarf,Fashion,3,650.63,1951.9,985.56,C1162,Alexandria,Vodafone Cash,Completed
+50302,2025-02-09,Phone Charger 30W,Electronics,1,1115.47,1115.47,606.67,C1775,Cairo,Cash on delivery,Completed
+50073,2025-01-11,Smart Watch,Electronics,1,497.7,497.7,542.35,C1319,Giza,Cash on delivery,Completed
+53283,2025-10-11,Webcam HD,Electronics,1,494.24,494.24,464.95,C1232,Cairo,Credit card,Completed
+50422,2025-02-22,Webcam HD,Electronics,1,484.54,484.54,464.95,C1009,Luxor,Cash on delivery,Completed
+54354,2025-12-25,Webcam HD,Electronics,1,466.89,466.89,464.95,C1881,,Cash on delivery,Completed
+52661,2025-08-19,Storage Box,Home,3,995.35,2986.04,1758.72,C1582,Giza,Credit card,Completed
+53928,2025-11-28,Wall Clock,Home,1,550.08,550.08,540.34,C1337,Cairo,Cash on delivery,Completed
+53922,2025-11-28,Scented Candle,Home,3,433.5,1300.49,1044.12,C1253,Suez,Cash on delivery,Completed
+50479,2025-02-28,Sunglasses,Fashion,1,188.84,188.84,125.75,C1554,Alexandria,Cash on delivery,Completed
+53467,2025-10-28,Hair Oil,Beauty,1,1102.98,1102.98,589.29,C1337,  cairo ,Cash on delivery,Completed
+53128,2025-09-28,Wall Clock,Home,1,588.45,588.45,540.34,C1646,  cairo ,Vodafone Cash,Completed
+52985,2025-09-16,Leather Wallet,Fashion,3,480.65,1441.96,1049.73,C1456,Port Said,Credit card,Completed
+50803,2025-03-29,Scented Candle,Home,2,424.29,848.57,696.08,C1731,Cairo,Credit card,Completed
+53610,2025-11-07,Webcam HD,Electronics,3,454.27,1362.8,1394.85,C1192,Cairo,Cash on delivery,Completed
+51595,2025-05-26,Webcam HD,Electronics,1,465.08,465.08,464.95,C1033,Port Said,Credit card,Completed
+53370,2025-10-18,Scented Candle,Home,3,435.49,1306.46,1044.12,C1760,Tanta,Credit card,Completed
+52094,2025-07-06,Power Bank 10000,Electronics,2,224.47,448.94,204.32,C1763,Suez,Credit card,Completed
+52793,2025-08-30,Scented Candle,Home,1,429.8,429.8,348.04,C1151,Luxor,Cash on delivery,Completed
+52913,2025-09-09,Water Bottle,Sports,1,555.06,555.06,342.88,C1708,Cairo,Cash on delivery,Completed
+50229,2025-01-31,Scented Candle,Home,3,426.82,1280.47,1044.12,C1708,Luxor,Cash on delivery,Completed
+53844,2025-11-22,Power Bank 10000,Electronics,1,226.66,226.66,102.16,C1279,Cairo,Cash on delivery,Completed
+52762,2025-08-28,Wireless Earbuds,Electronics,1,1157.55,1157.55,550.81,C1839,Tanta,Cash on delivery,Completed
+54250,2025-12-18,Wool Scarf,Fashion,2,628.68,1257.36,657.04,C1311,Mansoura,Cash on delivery,Completed
+52770,2025-08-29,Phone Charger 30W,Electronics,1,1064.24,1064.24,606.67,C1582,Aswan,Cash on delivery,Completed
+51042,2025-04-19,Leather Wallet,Fashion,1,471.56,471.56,349.91,C1047,Cairo,Credit card,Completed
+51755,2025-06-07,Scented Candle,Home,1,428.55,428.55,348.04,C1713,Cairo,Cash on delivery,Completed
+53008,2025-09-18,Scented Candle,Home,1,441.6,441.6,348.04,C1201,Alexandria,Credit card,Completed
+53109,2025-09-27,Webcam HD,Electronics,2,493.14,986.27,929.9,C1016,Cairo,Credit card,Completed
+50859,2025-04-04,Wall Clock,Home,1,572.87,572.87,540.34,C1227,Alexandria,Vodafone Cash,Completed
+52020,2025-06-30,Cotton T-Shirt,Fashion,1,246.99,246.99,141.83,C1519,Alexandria,Vodafone Cash,Completed
+53545,2025-11-03,Leather Wallet,Fashion,3,464.55,1393.66,1049.73,C1504,Mansoura,Cash on delivery,Completed
+50948,2025-04-11,Bed Sheet Set,Home,1,1426.8,1426.8,680.66,C1768,Cairo,Fawry,Completed
+50429,2025-02-22,Bed Sheet Set,Home,2,1381.14,2762.28,1361.32,C1381,Cairo,Fawry,Completed
+51722,2025-06-04,Bed Sheet Set,Home,3,1359.79,4079.36,2041.98,C1016,Alexandria,Cash on delivery,Completed
+50317,2025-02-11,Wool Scarf,Fashion,1,637.81,637.81,328.52,C1739,Cairo,Cash on delivery,Completed
+53782,2025-11-18,Smart Watch,Electronics,1,525.44,525.44,542.35,C1095,Cairo,Cash on delivery,Completed
+52771,2025-08-29,Smart Watch,electronics,3,485.52,1456.56,1627.05,C1418,Cairo,Cash on delivery,Completed
+50195,2025-01-26,Water Bottle,Sports,1,568.06,568.06,342.88,C1878,Giza,Credit card,Completed
+51008,2025-04-16,Scented Candle,Home,1,431.53,431.53,348.04,C1573,Aswan,Credit card,Completed
+50512,2025-03-03,Wool Scarf,Fashion,2,636.66,1273.33,657.04,C1479,Tanta,Credit card,Completed
+50843,2025-04-03,Power Bank 10000,Electronics,3,226.62,679.87,306.48,C1254,Cairo,Cash on delivery,Completed
+52129,2025-07-08,Wool Scarf,Fashion,2,635.49,1270.99,657.04,C1756,Alexandria,Vodafone Cash,Completed
+53149,2025-10-01,USB Cable Pack,Electronics,1,581.54,581.54,284.73,C1807,Cairo,Credit card,Completed
+50196,2025-01-26,Running Shoes,Fashion,1,379.33,379.33,255.04,C1896,Alexandria,Credit card,Cancelled
+51491,2025-05-18,Water Bottle,Sports,2,565.42,1130.84,685.76,C1305,Alexandria,Credit card,Completed
+52721,2025-08-25,Scented Candle,Home,1,424.22,424.22,348.04,C1581,Suez,Fawry,Completed
+52748,2025-08-27,Phone Charger 30W,Electronics,1,1087.75,1087.75,606.67,C1195,Alexandria,Cash on delivery,Completed
+50691,2025-03-20,Wireless Earbuds,Electronics,2,847.91,1695.82,1101.62,C1218,Port Said,Vodafone Cash,Completed
+53158,2025-10-02,Leather Wallet,Fashion,2,460.89,921.77,699.82,C1432,,Cash on delivery,Completed
+52228,2025-07-16,Scented Candle,Home,2,439.84,879.67,696.08,C1110,Suez,Credit card,Completed
+52191,2025-07-12,Wireless Earbuds,Electronics,3,805.64,2416.93,1652.43,C1870,  cairo ,Credit card,Completed
+51169,2025-04-28,Power Bank 10000,Electronics,3,218.19,654.57,306.48,C1258,Alexandria,Cash on delivery,Completed
+52146,2025-07-09,Webcam HD,Electronics,1,484.76,484.76,464.95,C1750,  cairo ,Cash on delivery,Completed
+52859,2025-09-05,Hair Oil,Beauty,2,1108.98,2217.96,1178.58,C1711,Cairo,Cash on delivery,Completed
+50059,2025-01-10,Sunscreen SPF50,Beauty,1,209.65,209.65,171.94,C1336,Cairo,Cash on delivery,Completed
+50025,2025-01-06,Water Bottle,Sports,2,569.83,1139.65,685.76,C1210,Giza,Credit card,Completed
+50712,2025-03-22,Water Bottle,Sports,1,545.07,545.07,342.88,C1787,  cairo ,Cash on delivery,Completed
+52356,2025-07-26,Hair Oil,Beauty,2,1125.54,2251.07,1178.58,C1666,Cairo,Cash on delivery,Completed
+53315,2025-10-13,Scented Candle,Home,3,425.98,1277.93,1044.12,C1470,Mansoura,Cash on delivery,Completed
+54365,2025-12-25,Backpack,Fashion,1,328.83,328.83,189.76,C1738,Cairo,Credit card,Completed
+50300,2025-02-08,Running Shoes,Fashion,2,372.43,744.86,510.08,C1213,Luxor,Cash on delivery,Completed
+50053,2025-01-09,Wireless Earbuds,Electronics,1,847.93,847.93,550.81,C1788,Port Said,Vodafone Cash,Completed
+53795,2025-11-19,Bed Sheet Set,Home,1,1366.48,1366.48,680.66,C1352,Alexandria,Cash on delivery,Completed
+54318,2025-12-22,Sunglasses,electronics,1,193.05,193.05,125.75,C1224,Giza,Cash on delivery,Completed
+51781,2025-06-09,Sunscreen SPF50,Beauty,1,205.47,205.47,171.94,C1687,Cairo,Vodafone Cash,Completed
+53983,2025-11-29,Sunscreen SPF50,Beauty,1,211.38,211.38,171.94,C1471,Luxor,Vodafone Cash,Completed
+53576,2025-11-05,Sunglasses,Fashion,1,192.96,192.96,125.75,C1290,Cairo,Cash on delivery,Completed
+51228,2025-05-02,Power Bank 10000,Electronics,1,217.39,217.39,102.16,C1273,Alexandria,Cash on delivery,Completed
+51452,2025-05-16,Water Bottle,Sports,2,576.01,1152.01,685.76,C1608,Cairo,Cash on delivery,Completed
+50231,2025-01-31,Wool Scarf,Fashion,1,655.94,655.94,328.52,C1687,Suez,Cash on delivery,Completed
+50702,2025-03-21,Water Bottle,Sports,1,547.4,547.4,342.88,C1304,Suez,Credit card,Completed
+54347,2025-12-24,Wall Clock,Home,2,576.85,1153.7,1080.68,C1590,Cairo,Fawry,Completed
+51698,2025-06-03,Webcam HD,Electronics,1,494.44,494.44,464.95,C1196,Suez,Credit card,Completed
+51328,2025-05-08,Storage Box,Home,1,995.32,995.32,586.24,C1353,Cairo,Cash on delivery,Completed
+51464,2025-05-17,Webcam HD,Electronics,1,485.23,485.23,464.95,C1806,Suez,Vodafone Cash,Completed
+52251,2025-07-18,Water Bottle,Sports,2,552.13,1104.25,685.76,C1543,Cairo,Credit card,Completed
+52877,2025-09-06,Hair Oil,Beauty,1,1144.87,1144.87,589.29,C1281,Cairo,Vodafone Cash,Completed
+52720,2025-08-24,Smart Watch,Electronics,3,505.62,1516.85,1627.05,C1481,Giza,Credit card,Completed
+52994,2025-09-16,Wireless Earbuds,Electronics,1,1185.93,1185.93,550.81,C1622,Mansoura,Cash on delivery,Completed
+51615,2025-05-28,Smart Watch,Electronics,1,516.46,516.46,542.35,C1157,Mansoura,Credit card,Completed
+52660,2025-08-19,Smart Watch,Electronics,3,506.99,1520.97,1627.05,C1087,Giza,Cash on delivery,Completed
+52590,2025-08-13,Bed Sheet Set,Home,1,1400.71,1400.71,680.66,C1401,Cairo,Cash on delivery,Completed
+53385,2025-10-19,Wall Clock,Home,1,567.49,567.49,540.34,C1258,Aswan,Credit card,Completed
+52670,2025-08-20,Webcam HD,Electronics,1,464.51,464.51,464.95,C1115,Cairo,Fawry,Completed
+50896,2025-04-07,Power Bank 10000,Electronics,1,227.67,227.67,102.16,C1355,Cairo,Vodafone Cash,Completed
+51891,2025-06-21,Wall Clock,Home,1,585.3,585.3,540.34,C1068,Alexandria,Vodafone Cash,Completed
+50282,2025-02-07,Storage Box,Home,1,1012.14,1012.14,586.24,C1312,Cairo,Cash on delivery,Completed
+53350,2025-10-17,Leather Wallet,Fashion,1,473.51,473.51,349.91,C1572,,Credit card,Completed
+53390,2025-10-20,Sunscreen SPF50,Beauty,2,209.85,419.7,343.88,C1064,Alexandria,Cash on delivery,Completed
+51921,2025-06-23,Smart Watch,Electronics,1,514.1,514.1,542.35,C1489,  cairo ,Cash on delivery,Completed
+51489,not a date,Scented Candle,Home,1,428.05,428.05,348.04,C1389,Alexandria,Cash on delivery,Completed
+52943,2025-09-12,Wall Clock,Home,2,583.51,1167.02,1080.68,C1537,Luxor,Vodafone Cash,Completed
+52287,2025-07-20,Power Bank 10000,Electronics,3,217.39,652.16,306.48,C1073,Alexandria,Cash on delivery,Completed
+51685,2025-06-02,Storage Box,Home,1,982.45,982.45,586.24,C1105,Cairo,Cash on delivery,Completed
+53870,2025-11-24,Hair Oil,Beauty,1,1112.34,1112.34,589.29,C1236,Giza,Cash on delivery,Completed
+51201,2025-04-30,Webcam HD,Electronics,3,471.23,1413.7,1394.85,C1332,  cairo ,Cash on delivery,Completed
+51749,not a date,LED Desk Lamp,Home,1,510.7,510.7,406.03,C1898,Tanta,Credit card,Completed
+52308,2025-07-22,Scented Candle,Home,2,430.95,861.91,696.08,C1510,Giza,Credit card,Cancelled
+50135,2025-01-19,Scented Candle,Home,1,444.17,444.17,348.04,C1757,Cairo,Credit card,Completed
+53074,2025-09-23,Hair Oil,Beauty,3,1167.98,3503.95,1767.87,C1368,Cairo,Credit card,Completed
+53741,2025-11-15,Webcam HD,Electronics,2,496.69,993.37,929.9,C1758,Mansoura,Credit card,Completed
+51079,2025-04-21,Bed Sheet Set,Home,1,1386.03,1386.03,680.66,C1263,Giza,Credit card,Completed
+54444,2025-12-30,Perfume 50ml,Beauty,3,426.69,1280.06,887.22,C1216,Alexandria,Credit card,Completed
+54224,2025-12-16,Hair Oil,Beauty,3,1121.73,3365.19,1767.87,C1799,Giza,Credit card,Completed
+51554,2025-05-24,Perfume 50ml,Beauty,1,433.87,433.87,295.74,C1101,Tanta,Credit card,Completed
+52339,2025-07-25,Webcam HD,Electronics,3,475.09,1425.26,1394.85,C1552,  cairo ,Cash on delivery,Completed
+53790,2025-11-19,Webcam HD,electronics,1,466.93,466.93,464.95,C1525,Cairo,Cash on delivery,Cancelled
+53875,2025-11-25,Cotton T-Shirt,Fashion,2,243.16,486.33,283.66,C1118,,Cash on delivery,Completed
+51834,2025-06-17,Webcam HD,Electronics,1,477.86,477.86,464.95,C1515,Alexandria,Cash on delivery,Cancelled
+50324,2025-02-12,Water Bottle,Sports,1,574.47,574.47,342.88,C1489,Alexandria,Cash on delivery,Cancelled
+51973,2025-06-28,Storage Box,Home,1,1032.93,1032.93,586.24,C1572,Cairo,Cash on delivery,Completed
+51335,2025-05-08,Bed Sheet Set,electronics,1,1447.89,1447.89,680.66,C1522,Giza,Cash on delivery,Completed
+51628,2025-05-29,Webcam HD,Electronics,2,483.66,967.32,929.9,C1338,Cairo,Cash on delivery,Completed
+51444,2025-05-16,Bed Sheet Set,Home,2,1416.41,2832.82,1361.32,C1751,Giza,Credit card,Completed
+50237,2025-01-31,Water Bottle,Sports,1,555.23,555.23,342.88,C1552,Luxor,Cash on delivery,Completed
+53156,2025-10-01,Phone Charger 30W,Electronics,1,1080.37,1080.37,606.67,C1822,,Credit card,Completed
+51737,2025-06-06,Bed Sheet Set,Home,2,1410.23,2820.46,1361.32,C1868,Suez,Credit card,Completed
+51452,2025-05-16,Resistance Bands,electronics,1,169.53,169.53,132.27,C1608,Cairo,Cash on delivery,Completed
+52602,2025-08-14,Wool Scarf,Fashion,2,630.0,1259.99,657.04,C1193,Alexandria,Credit card,Completed
+53930,2025-11-28,Hair Oil,Beauty,1,1138.01,1138.01,589.29,C1789,Cairo,Credit card,Completed
+53392,not a date,Face Cream,Beauty,2,734.85,1469.7,1004.34,C1636,Cairo,Credit card,Completed
+50451,2025-02-25,Storage Box,Home,1,977.93,977.93,586.24,C1342,Cairo,Cash on delivery,Completed
+51472,2025-05-17,Perfume 50ml,electronics,1,411.39,411.39,295.74,C1097,Alexandria,Credit card,Completed
+50259,2025-02-03,Resistance Bands,Sports,3,174.72,524.17,396.81,C1786,Cairo,Cash on delivery,Completed
+51170,2025-04-28,Phone Charger 30W,Electronics,3,1081.7,3245.09,1820.01,C1095,Giza,Cash on delivery,Cancelled
+52918,2025-09-10,Wool Scarf,Fashion,1,647.41,647.41,328.52,C1631,Cairo,Credit card,Completed
+50350,not a date,Webcam HD,Electronics,3,477.8,1433.39,1394.85,C1149,Tanta,Vodafone Cash,Cancelled
+50782,2025-03-27,Webcam HD,Electronics,2,470.16,940.33,929.9,C1630,  cairo ,Fawry,Completed
+54012,2025-12-01,Webcam HD,Electronics,3,504.82,1514.45,1394.85,C1606,Cairo,Credit card,Completed
+53383,2025-10-19,Perfume 50ml,Beauty,1,412.2,412.2,295.74,C1472,Alexandria,Credit card,Completed
+53166,2025-10-02,Bed Sheet Set,Home,1,1407.09,1407.09,680.66,C1760,Alexandria,Cash on delivery,Completed
+52702,2025-08-23,Power Bank 10000,Electronics,2,227.12,454.23,204.32,C1833,Cairo,Cash on delivery,Completed
+51233,2025-05-02,Scented Candle,Home,3,441.53,1324.59,1044.12,C1171,Cairo,Vodafone Cash,Completed
+50693,2025-03-20,Water Bottle,Sports,2,576.56,1153.12,685.76,C1109,  cairo ,Cash on delivery,Cancelled
+52820,2025-09-02,Resistance Bands,Sports,1,176.18,176.18,132.27,C1115,Cairo,Vodafone Cash,Completed
+53342,2025-10-16,Water Bottle,Sports,1,567.49,567.49,342.88,C1572,Giza,Cash on delivery,Completed
+52066,2025-07-04,Wool Scarf,Fashion,3,630.77,1892.32,985.56,C1007,Port Said,Cash on delivery,Completed
+54223,2025-12-16,Sunscreen SPF50,Beauty,1,206.96,206.96,171.94,C1142,  cairo ,Cash on delivery,Completed
+54264,2025-12-19,Face Cream,Beauty,2,721.08,1442.17,1004.34,C1787,Giza,Cash on delivery,Completed
+50060,2025-01-10,Webcam HD,Electronics,3,483.02,1449.05,1394.85,C1622,Suez,Cash on delivery,Completed
+53402,2025-10-21,Hair Oil,Beauty,1,1125.91,1125.91,589.29,C1658,Mansoura,Cash on delivery,Completed
+50734,2025-03-23,Storage Box,Home,3,991.72,2975.15,1758.72,C1297,Giza,Credit card,Completed
+53354,2025-10-17,Leather Wallet,Fashion,1,468.19,468.19,349.91,C1367,Mansoura,Cash on delivery,Completed
+50143,2025-01-20,Hair Oil,Beauty,3,1093.81,3281.42,1767.87,C1648,Cairo,Credit card,Completed
+52451,2025-08-02,Cotton T-Shirt,Fashion,2,254.15,508.29,283.66,C1250,Cairo,Cash on delivery,Completed
+53825,2025-11-21,Webcam HD,Electronics,2,491.6,983.2,929.9,C1836,Luxor,Cash on delivery,Completed
+53712,2025-11-14,Webcam HD,Electronics,1,495.18,495.18,464.95,C1210,Cairo,Credit card,Completed
+53789,2025-11-19,Perfume 50ml,Beauty,1,414.54,414.54,295.74,C1822,Cairo,Credit card,Completed
+51770,2025-06-08,Smart Watch,Electronics,3,511.77,1535.31,1627.05,C1616,Alexandria,Cash on delivery,Completed
+51105,2025-04-23,Webcam HD,Electronics,1,476.22,476.22,464.95,C1075,Alexandria,Credit card,Completed
+51291,2025-05-06,Wireless Earbuds,Electronics,2,830.18,1660.36,1101.62,C1653,Suez,Cash on delivery,Completed
+51039,2025-04-18,Bed Sheet Set,Home,1,1367.74,1367.74,680.66,C1689,Aswan,Cash on delivery,Completed
+53092,2025-09-25,Leather Wallet,Fashion,3,471.5,1414.51,1049.73,C1757,  cairo ,Credit card,Completed
+51139,2025-04-26,Phone Charger 30W,Electronics,2,1063.82,2127.64,1213.34,C1298,Cairo,Credit card,Completed
+53629,2025-11-08,Wool Scarf,Fashion,2,640.83,1281.67,657.04,C1582,Cairo,Credit card,Cancelled
+52866,2025-09-06,Smart Watch,Electronics,1,512.65,512.65,542.35,C1374,Alexandria,Fawry,Completed
+50309,2025-02-09,Webcam HD,Electronics,3,486.67,1460.02,1394.85,C1177,Alexandria,Cash on delivery,Completed
+50180,2025-01-25,Perfume 50ml,Beauty,3,390.86,1172.59,887.22,C1293,Cairo,Fawry,Completed
+53922,2025-11-28,Scented Candle,Home,3,433.5,1300.49,1044.12,C1253,Suez,Cash on delivery,Completed
+52303,2025-07-22,Bed Sheet Set,Home,3,1403.91,4211.73,2041.98,C1580,Giza,Vodafone Cash,Completed
+54447,2025-12-30,Wool Scarf,Fashion,1,651.58,651.58,328.52,C1047,,Credit card,Completed
+51231,2025-05-02,Bed Sheet Set,Home,1,1394.74,1394.74,680.66,C1287,Alexandria,Credit card,Completed
+53581,2025-11-06,Bed Sheet Set,Home,1,1364.26,1364.26,680.66,C1617,  cairo ,Credit card,Completed
+53024,2025-09-19,Bed Sheet Set,Home,2,1427.85,2855.71,1361.32,C1354,Luxor,Vodafone Cash,Completed
+50324,2025-02-12,Water Bottle,Sports,1,574.47,574.47,342.88,C1489,Alexandria,Cash on delivery,Cancelled
+54056,2025-12-05,Wool Scarf,Fashion,2,656.67,1313.34,657.04,C1258,  cairo ,Credit card,Completed
+52005,2025-06-30,Sunscreen SPF50,Beauty,2,206.17,412.34,343.88,C1497,Giza,Cash on delivery,Completed
+52722,2025-08-25,Phone Charger 30W,Electronics,1,1123.21,1123.21,606.67,C1579,Cairo,Cash on delivery,Completed
+51328,2025-05-08,Storage Box,Home,1,995.32,995.32,586.24,C1353,Cairo,Cash on delivery,Completed
+51368,2025-05-11,Storage Box,Home,3,1023.7,3071.1,1758.72,C1569,Suez,Credit card,Completed
+52720,2025-08-24,Smart Watch,Electronics,3,505.62,1516.85,1627.05,C1481,Giza,Credit card,Completed
+51574,2025-05-25,Denim Jacket,Fashion,3,1150.01,3450.02,1594.62,C1723,Luxor,Cash on delivery,Completed
+53452,2025-10-26,Wool Scarf,Fashion,1,665.7,665.7,328.52,C1333,Port Said,Credit card,Completed
+50364,2025-02-16,Webcam HD,Electronics,3,495.5,1486.5,1394.85,C1110,Cairo,Cash on delivery,Completed
+52605,2025-08-14,Wool Scarf,Fashion,3,636.05,1908.16,985.56,C1304,Aswan,Cash on delivery,Completed
+51537,2025-05-23,Scented Candle,Home,1,422.7,422.7,348.04,C1669,Alexandria,Cash on delivery,Completed
+50057,2025-01-10,Perfume 50ml,Beauty,1,423.12,423.12,295.74,C1393,Alexandria,Cash on delivery,Completed
+53335,2025-10-15,Resistance Bands,Sports,1,167.0,167.0,132.27,C1427,Alexandria,Cash on delivery,Completed
+51698,2025-06-03,Webcam HD,electronics,1,494.44,494.44,464.95,C1196,Suez,Credit card,Completed
+51554,2025-05-24,Perfume 50ml,Beauty,1,433.87,433.87,295.74,C1101,Tanta,Credit card,Completed
+50923,2025-04-08,Webcam HD,Electronics,1,465.38,465.38,464.95,C1236,,Credit card,Completed
+51452,2025-05-16,Water Bottle,Sports,2,576.01,1152.01,685.76,C1608,Cairo,Cash on delivery,Completed
+51770,2025-06-08,Smart Watch,Electronics,3,511.77,1535.31,1627.05,C1616,,Cash on delivery,Completed

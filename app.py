@@ -1,0 +1,795 @@
+"""BizLens AI - See Your Business Clearly.
+
+Run with:  streamlit run app.py
+"""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import streamlit as st
+
+from bizlens import __version__
+from bizlens import anomaly as anom
+from bizlens import assistant as asst
+from bizlens import charts, cleaning, customers as cust, forecast as fc, i18n, insights, llm, loader, metrics as mt
+from bizlens import products as prod
+from bizlens import reports, schema, theme
+from bizlens.filters import Filters, apply_filters, previous_period
+
+ROOT = Path(__file__).parent
+DEMOS = {"demo_store": "sample_store.csv", "demo_messy": "sample_messy.csv", "demo_arabic": "sample_store_ar.xlsx"}
+PAGES = ["home", "upload", "preview", "cleaning", "overview", "sales", "products", "customers", "insights", "assistant", "reports", "settings"]
+NEEDS_DATA = set(PAGES) - {"home", "upload", "settings"}
+
+st.set_page_config(page_title="BizLens AI", page_icon="🔍", layout="wide", initial_sidebar_state="auto")
+
+
+# ------------------------------------------------------------------ state and helpers
+def S(key, default=None):
+    return st.session_state.get(key, default)
+
+
+def init_state():
+    for k, v in {"lang": os.environ.get("BIZLENS_LANG", "ar") if os.environ.get("BIZLENS_LANG", "ar") in ("ar", "en") else "ar", "dark": False, "currency": "", "page": "home", "chat": [], "llm_on": False, "raw": None, "mapping": None,
+                 "frame_orig": None, "clean_frame": None, "clean_log": [], "file_names": []}.items():
+        st.session_state.setdefault(k, v)
+
+
+def lang() -> str:
+    return S("lang", os.environ.get("BIZLENS_LANG", "ar"))
+
+
+def t(key: str, **kw) -> str:
+    return i18n.tr(lang(), key, **kw)
+
+
+def M(v) -> str:
+    return i18n.fmt_money(v, S("currency", ""), lang())
+
+
+def rtl() -> bool:
+    return lang() == "ar"
+
+
+def go(page: str):
+    """Queue a page change. It is applied at the top of the next run, before the nav widget exists."""
+    st.session_state["_nav_to"] = page
+
+
+def frame() -> pd.DataFrame | None:
+    cf = S("clean_frame")
+    return cf if cf is not None else S("frame_orig")
+
+
+def need_data() -> bool:
+    if frame() is None:
+        st.info(t("needs_data"))
+        st.button(t("go_to_upload"), on_click=go, args=("upload",), type="primary")
+        return False
+    return True
+
+
+@st.cache_data(show_spinner=False, max_entries=6)
+def cached_load(name: str, data: bytes, sheet: str | None):
+    return loader.load_bytes(name, data, sheet)
+
+
+def set_dataset(raw: pd.DataFrame, names: list[str], mapping: dict | None = None):
+    mapping = mapping or schema.detect_mapping(raw)
+    st.session_state.update(raw=raw, mapping=mapping, file_names=names, clean_frame=None, clean_log=[], chat=[])
+    problems = schema.validate(mapping)
+    st.session_state["frame_orig"] = schema.standardize(raw, mapping) if not problems else None
+    st.session_state["problems"] = problems
+
+
+def kpi_card(label: str, value: str, delta: float | None = None, sub: str = ""):
+    d = ""
+    if delta is not None and not (isinstance(delta, float) and np.isnan(delta)):
+        cls = "bl-up" if delta > 0 else ("bl-down" if delta < 0 else "bl-flat")
+        d = f'<div class="dlt {cls}">{i18n.fmt_delta(delta)} <span class="bl-muted" style="font-weight:500">{sub}</span></div>'
+    st.markdown(f'<div class="bl-kpi"><div class="lbl">{label}</div><div class="val">{value}</div>{d}</div>', unsafe_allow_html=True)
+
+
+def tbl(df: pd.DataFrame, money: tuple = (), pct: tuple = (), height: int | None = None):
+    """Show a table with translated headers and tidy numbers."""
+    if df is None or df.empty:
+        st.caption(t("none_found"))
+        return
+    d = df.copy()
+    for c in d.columns:
+        if c in money:
+            d[c] = d[c].map(M)
+        elif c in pct or c in ("margin_pct", "change_pct"):
+            d[c] = d[c].map(lambda v: i18n.fmt_pct(v))
+        elif pd.api.types.is_float_dtype(d[c]):
+            d[c] = d[c].round(1)
+        elif pd.api.types.is_datetime64_any_dtype(d[c]):
+            d[c] = d[c].dt.strftime("%Y-%m-%d")
+    d = d.rename(columns={c: (t(f"c_{c}") if f"c_{c}" in i18n.EN else c) for c in d.columns})
+    kw = {"height": height} if height else {}
+    st.dataframe(d, use_container_width=True, hide_index=True, **kw)
+
+
+def chart(fig, key: str):
+    if fig is not None:
+        st.plotly_chart(fig, use_container_width=True, key=key, config={"displaylogo": False})
+
+
+def dark() -> bool:
+    return bool(S("dark"))
+
+
+# ------------------------------------------------------------------ filters
+def filter_bar(df: pd.DataFrame, key: str = "flt", compare: bool = True):
+    """Returns (filtered, filters, previous-period frame or None)."""
+    with st.expander(t("filters"), expanded=False):
+        c1, c2 = st.columns([2, 1])
+        f = Filters()
+        if "date" in df and df["date"].notna().any():
+            lo, hi = df["date"].min().date(), df["date"].max().date()
+            with c1:
+                rng = st.date_input(t("period"), value=(lo, hi), min_value=lo, max_value=hi, key=f"{key}_date")
+            if isinstance(rng, (tuple, list)) and len(rng) == 2:
+                f.start, f.end = pd.Timestamp(rng[0]), pd.Timestamp(rng[1])
+            else:
+                f.start, f.end = pd.Timestamp(lo), pd.Timestamp(hi)
+        with c2:
+            f.include_cancelled = st.toggle(t("show_cancelled"), value=True, key=f"{key}_canc")
+            cmp_on = st.toggle(t("compare_prev"), value=True, key=f"{key}_cmp") if compare else False
+        cols = st.columns(4)
+        for i, (col, label, attr) in enumerate((("product", "all_products", "products"), ("city", "all_cities", "cities"),
+                                                ("payment", "all_payments", "payments"), ("category", "all_categories", "categories"))):
+            if col in df and df[col].notna().any():
+                opts = sorted(df[col].dropna().astype(str).unique().tolist())
+                with cols[i]:
+                    setattr(f, attr, st.multiselect(t(label), opts, key=f"{key}_{col}"))
+    out = apply_filters(df, f)
+    prev = None
+    if compare and cmp_on:
+        pr = previous_period(df, f)
+        if pr:
+            base = apply_filters(df, Filters(start=pr[0], end=pr[1], products=f.products, cities=f.cities, payments=f.payments,
+                                             categories=f.categories, include_cancelled=f.include_cancelled))
+            prev = base if len(base) else None
+    if out.empty:
+        st.warning(t("no_data_filters"))
+    return out, f, prev
+
+
+# ------------------------------------------------------------------ pages
+def page_home():
+    st.markdown(f'<div class="bl-hero"><h1>BizLens AI</h1><p style="font-size:1.25rem;font-weight:700;margin-bottom:6px">{t("tagline")}</p>'
+                f'<p>{t("hero_sub")}</p></div>', unsafe_allow_html=True)
+    c1, c2, _ = st.columns([1, 1, 2])
+    c1.button(t("go_upload"), on_click=go, args=("upload",), type="primary", use_container_width=True)
+    if c2.button(t("try_sample"), use_container_width=True):
+        _load_demo("demo_store")
+        go("overview")
+        st.rerun()
+    cols = st.columns(5)
+    for i, n in enumerate(range(1, 6)):
+        with cols[i]:
+            st.markdown(f'<div class="bl-card"><b>{t(f"home_cap{n}_t")}</b><div class="bl-muted" style="margin-top:6px;font-size:.88rem">{t(f"home_cap{n}_d")}</div></div>',
+                        unsafe_allow_html=True)
+    st.caption("🔒 " + t("home_privacy"))
+
+
+def _load_demo(key: str):
+    path = ROOT / "data" / DEMOS[key]
+    lf = cached_load(path.name, path.read_bytes(), None)
+    set_dataset(lf.df, [path.name])
+
+
+def page_upload():
+    st.title(t("upload_title"))
+    st.caption(t("upload_help", mb=loader.MAX_BYTES // (1024 * 1024)))
+    files = st.file_uploader(t("upload_drop"), type=["xlsx", "xlsm", "csv", "tsv", "txt"], accept_multiple_files=True, key="uploader")
+    if files:
+        loaded, errors = [], []
+        for f in files:
+            data = f.getvalue()
+            sheet = None
+            if f.name.lower().endswith((".xlsx", ".xlsm")):
+                try:
+                    sheets = loader.excel_sheets(data)
+                    if len(sheets) > 1:
+                        sheet = st.selectbox(f"{t('sheet_pick')} - {f.name}", sheets, key=f"sheet_{f.name}")
+                except loader.LoadError as e:
+                    errors.append(t(f"err_{e.key}", **e.kw))
+                    continue
+            try:
+                lf = cached_load(f.name, data, sheet)
+                loaded.append(lf)
+            except loader.LoadError as e:
+                errors.append(f"{f.name}: " + t(f"err_{e.key}", **e.kw))
+        for e in errors:
+            st.error(e)
+        if loaded:
+            st.markdown(f"**{t('files_in_project')}**")
+            for lf in loaded:
+                st.caption("• " + t("file_loaded", name=lf.name, rows=f"{len(lf.df):,}", cols=len(lf.df.columns)))
+            if len(loaded) > 1:
+                st.caption(t("merge_note"))
+            sig = tuple((lf.name, lf.sheet, len(lf.df)) for lf in loaded)
+            if S("upload_sig") != sig:
+                raw = pd.concat([lf.df.assign(**{"_source_file": lf.name}) if len(loaded) > 1 else lf.df for lf in loaded], ignore_index=True, sort=False)
+                set_dataset(raw, [lf.name for lf in loaded])
+                st.session_state["upload_sig"] = sig
+    st.markdown("---")
+    st.markdown(f"**{t('try_sample')}**")
+    cols = st.columns(3)
+    for i, key in enumerate(DEMOS):
+        if cols[i].button(t(key), key=f"demo_{key}", use_container_width=True):
+            _load_demo(key)
+            st.session_state.pop("upload_sig", None)
+            st.success(t("demo_loaded"))
+    raw = S("raw")
+    if raw is not None:
+        st.markdown("---")
+        st.subheader(t("mapping_title"))
+        st.caption(t("mapping_help"))
+        mapping = dict(S("mapping") or {})
+        opts = [None] + list(raw.columns)
+        cols = st.columns(4)
+        new = {}
+        for i, key in enumerate(schema.CANONICAL):
+            cur = mapping.get(key)
+            idx = opts.index(cur) if cur in opts else 0
+            with cols[i % 4]:
+                new[key] = st.selectbox(t(f"f_{key}"), opts, index=idx, format_func=lambda v: t("not_mapped") if v is None else str(v), key=f"map_{key}")
+        if new != mapping:
+            set_dataset(raw, S("file_names", []), new)
+            st.rerun()
+        for p in S("problems", []):
+            st.error(t(f"err_{p}"))
+        if frame() is not None:
+            st.success(f"{', '.join(S('file_names', []))}: {len(frame()):,} {t('rows')}")
+            st.button(t("start"), on_click=go, args=("overview",), type="primary")
+
+
+def page_preview():
+    st.title(t("preview_title"))
+    if not need_data():
+        return
+    df = S("frame_orig")
+    raw = S("raw")
+    score, parts = cleaning.health_score(frame())
+    c = st.columns(4)
+    with c[0]:
+        kpi_card(t("rows"), f"{len(frame()):,}")
+    with c[1]:
+        kpi_card(t("columns"), f"{len(raw.columns)}")
+    with c[2]:
+        rng = f"{frame()['date'].min():%Y-%m-%d} → {frame()['date'].max():%Y-%m-%d}" if "date" in frame() and frame()["date"].notna().any() else "-"
+        kpi_card(t("date_range"), f'<span style="font-size:1.05rem">{rng}</span>')
+    with c[3]:
+        color = "bl-up" if score >= 85 else ("bl-flat" if score >= 65 else "bl-down")
+        kpi_card(t("health"), f'<span class="{color}">{score}/100</span>')
+    with st.expander(t("health"), expanded=False):
+        for k, v in parts.items():
+            st.progress(min(max(v / 100, 0.0), 1.0), text=f"{t('health_' + k)}: {v:.0f}%")
+    st.subheader(t("what_we_can"))
+    caps = schema.capabilities(frame())
+    cc = st.columns(5)
+    for i, (k, ok) in enumerate(caps.items()):
+        cc[i % 5].markdown(f"{'✅' if ok else '⚪'} {t('cap_' + k)}")
+    st.subheader(t("col_types"))
+    mapping = S("mapping") or {}
+    inv = {v: k for k, v in mapping.items() if v}
+    info = pd.DataFrame({"column": raw.columns, "mapped_to": [t(f"f_{inv[c]}") if c in inv else "-" for c in raw.columns],
+                         "missing": [int(raw[c].isna().sum()) for c in raw.columns], "unique": [int(raw[c].nunique()) for c in raw.columns],
+                         "example": [str(raw[c].dropna().iloc[0]) if raw[c].notna().any() else "" for c in raw.columns]})
+    st.dataframe(info, use_container_width=True, hide_index=True)
+    st.subheader(t("preview_title"))
+    st.dataframe(raw.head(200), use_container_width=True, hide_index=True)
+
+
+def page_cleaning():
+    st.title(t("clean_title"))
+    st.caption(t("clean_intro"))
+    if not need_data():
+        return
+    orig = S("frame_orig")
+    issues = cleaning.detect_issues(orig)
+    if not issues:
+        st.success(t("no_issues"))
+    else:
+        rows = []
+        for i in issues:
+            rows.append({"issue": t(f"issue_{i.key}"), "column": t(f"f_{i.column}") if i.column else "-", "count": i.count,
+                         "status": t("issue_fixable") if i.fixable else t("issue_review"), "examples": "; ".join(i.examples)})
+        st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+    st.subheader(t("fix_title"))
+    keys = {i.key for i in issues}
+    a = {}
+    c1, c2 = st.columns(2)
+    with c1:
+        a["trim_text"] = st.checkbox(t("fix_trim"), value=True)
+        a["drop_duplicates"] = st.checkbox(t("fix_dups"), value="duplicate_rows" in keys)
+        a["drop_missing_dates"] = st.checkbox(t("fix_dates"), value="bad_dates" in keys)
+        a["drop_missing_revenue"] = st.checkbox(t("fix_norev"), value=False)
+    with c2:
+        name_cols = [i.column for i in issues if i.key == "inconsistent_names"]
+        a["unify_names"] = name_cols if st.checkbox(t("fix_names"), value=bool(name_cols)) else []
+        neg = st.radio(t("fix_neg"), ["none", "abs", "drop"], format_func=lambda v: t({"none": "fix_neg_none", "abs": "fix_neg_abs", "drop": "fix_neg_drop"}[v]),
+                       index=0, horizontal=True)
+        a["fix_negative"] = None if neg == "none" else neg
+        fill = st.checkbox(t("fix_fill"), value=False)
+        a["fill_missing_text"] = st.text_input("", value="Unknown", label_visibility="collapsed") if fill else ""
+    cleaned, log = cleaning.apply_cleaning(orig, a)
+    st.caption(t("rows_before_after", a=f"{len(orig):,}", b=f"{len(cleaned):,}"))
+    if log:
+        with st.expander(t("log"), expanded=True):
+            for line in log:
+                st.write("• " + line.replace(":", " : "))
+    st.markdown(f"**{t('preview_fix')}**")
+    pc1, pc2 = st.columns(2)
+    with pc1:
+        st.caption(t("before"))
+        st.dataframe(orig.drop(columns=["month"], errors="ignore").head(100), use_container_width=True, hide_index=True, height=260)
+    with pc2:
+        st.caption(t("after"))
+        st.dataframe(cleaned.drop(columns=["month"], errors="ignore").head(100), use_container_width=True, hide_index=True, height=260)
+    b1, b2, b3 = st.columns([1, 1, 2])
+    if b1.button(t("apply_fix"), type="primary", use_container_width=True):
+        st.session_state["clean_frame"] = cleaned
+        st.session_state["clean_log"] = log
+        st.success(t("fix_applied"))
+    if b2.button(t("undo_fix"), use_container_width=True):
+        st.session_state["clean_frame"] = None
+        st.session_state["clean_log"] = []
+        st.info(t("fix_reset"))
+    b3.download_button(t("download_clean"), reports.build_csv(frame()), "bizlens_cleaned.csv", "text/csv")
+
+
+def _orders_series(df: pd.DataFrame, freq: str) -> pd.DataFrame:
+    live = df[~df["cancelled"]] if "cancelled" in df else df
+    if "date" not in live or live.empty:
+        return pd.DataFrame(columns=["period", "orders"])
+    if "order_id" in live and live["order_id"].notna().any():
+        s = live.set_index("date")["order_id"].resample(freq).nunique()
+    else:
+        s = live.set_index("date")["revenue"].resample(freq).count()
+    return s.rename("orders").reset_index().rename(columns={"date": "period"})
+
+
+def page_overview():
+    st.title(t("overview_title"))
+    if not need_data():
+        return
+    df, f, prev = filter_bar(frame())
+    if df.empty:
+        return
+    k = mt.kpis(df)
+    pk = mt.kpis(prev) if prev is not None else None
+    deltas = mt.kpi_deltas(k, pk)
+    growth = deltas.get("revenue", float("nan"))
+    growth_note = t("vs_prev")
+    if np.isnan(growth):
+        # no earlier window inside the data: fall back to the last two complete months
+        mts = mt.time_series(df, "MS", "revenue")
+        if len(mts) >= 3:
+            growth = mt.growth(float(mts["revenue"].iloc[-2]), float(mts["revenue"].iloc[-3])) if (df["date"].max() - mts["period"].iloc[-1]).days < 27 \
+                else mt.growth(float(mts["revenue"].iloc[-1]), float(mts["revenue"].iloc[-2]))
+            growth_note = t("growth_month_note")
+    all_k = {"revenue": (t("k_revenue"), M(k["revenue"]), deltas.get("revenue")),
+             "profit": (t("k_profit"), M(k["profit"]) if not np.isnan(k["profit"]) else "-", deltas.get("profit")),
+             "orders": (t("k_orders"), f"{k['orders']:,}", deltas.get("orders")),
+             "aov": (t("k_aov"), M(k["aov"]), deltas.get("aov")),
+             "margin": (t("k_margin"), i18n.fmt_pct(k["margin"]), None),
+             "customers": (t("k_customers"), f"{k['customers']:,}" if k["customers"] is not None else "-", deltas.get("customers")),
+             "cancel": (t("k_cancel"), i18n.fmt_pct(k["cancel_rate"]), None),
+             "growth": (t("k_growth"), i18n.fmt_pct(growth) if not np.isnan(growth) else t("growth_na"), None if np.isnan(growth) else growth)}
+    chosen = st.multiselect(t("kpi_choose"), list(all_k), default=list(all_k), format_func=lambda x: all_k[x][0], key="kpi_sel")
+    for i in range(0, len(chosen), 4):
+        cols = st.columns(4)
+        for col, key in zip(cols, chosen[i:i + 4]):
+            lbl, val, dl = all_k[key]
+            with col:
+                kpi_card(lbl, val, dl, (growth_note if key == "growth" else t("vs_prev")) if dl is not None else "")
+    if np.isnan(k["profit"]):
+        st.caption(t("profit_na"))
+    st.caption(t("growth_note"))
+    freq = mt.pick_freq(df)
+    ts = mt.time_series(df, freq, "revenue")
+    pts = mt.time_series(prev, freq, "revenue") if prev is not None else None
+    c1, c2 = st.columns([3, 2])
+    with c1:
+        chart(charts.trend(ts, "revenue", t("chart_revenue_trend"), dark(), rtl(), pts, t("prev_period")), "ov_rev")
+    with c2:
+        tp = mt.by_dimension(df, "product")
+        if not tp.empty:
+            chart(charts.bars(tp, "product", "revenue", t("chart_top_products"), dark(), rtl(), top=8), "ov_top")
+    c3, c4, c5 = st.columns(3)
+    with c3:
+        ct = mt.by_dimension(df, "city")
+        if not ct.empty:
+            chart(charts.bars(ct, "city", "revenue", t("chart_by_city"), dark(), rtl(), top=8), "ov_city")
+    with c4:
+        pm = mt.by_dimension(df, "payment")
+        if not pm.empty:
+            chart(charts.donut(pm, "payment", "revenue", t("chart_by_payment"), dark(), rtl()), "ov_pay")
+    with c5:
+        cg = mt.by_dimension(df, "category")
+        if not cg.empty:
+            chart(charts.donut(cg, "category", "revenue", t("chart_by_category"), dark(), rtl()), "ov_cat")
+    if not np.isnan(k["profit"]):
+        chart(charts.trend(mt.time_series(df, freq, "profit"), "profit", t("chart_profit_trend"), dark(), rtl()), "ov_profit")
+    st.subheader(t("rep_recs"))
+    for r in insights.recommendations(df)[:4]:
+        st.markdown(f'<div class="bl-rec"><span class="bl-pill bl-{r["level"]}">{r["level"].upper()}</span> &nbsp; {i18n.render_recommendation(lang(), r, S("currency", ""))}</div>',
+                    unsafe_allow_html=True)
+
+
+def page_sales():
+    st.title(t("sales_title"))
+    if not need_data():
+        return
+    df, f, prev = filter_bar(frame(), "sf", compare=False)
+    if df.empty:
+        return
+    freq = mt.pick_freq(df)
+    ts = mt.time_series(df, freq, "revenue")
+    o = _orders_series(df, freq)
+    c1, c2 = st.columns(2)
+    with c1:
+        chart(charts.trend(ts, "revenue", t("chart_revenue_trend"), dark(), rtl()), "s_rev")
+    with c2:
+        chart(charts.trend(o, "orders", t("chart_orders_trend"), dark(), rtl()), "s_ord")
+    c3, c4 = st.columns(2)
+    with c3:
+        m = ts.merge(o, on="period")
+        m["aov"] = m["revenue"] / m["orders"].replace(0, np.nan)
+        chart(charts.trend(m.fillna(0), "aov", t("chart_aov_trend"), dark(), rtl()), "s_aov")
+    with c4:
+        wd = mt.weekday_pattern(df)
+        if not wd.empty:
+            chart(charts.weekday_fig(wd, t("weekdays").split(","), t("chart_weekday"), dark(), rtl()), "s_wd")
+    if "city" in df and "month" in df:
+        heat = df[~df["cancelled"]].groupby(["city", "month"])["revenue"].sum().reset_index()
+        heat["month"] = heat["month"].dt.strftime("%Y-%m")
+        chart(charts.heatmap(heat, "month", "city", "revenue", t("city_month_heat"), dark(), rtl()), "s_heat")
+    c5, c6 = st.columns(2)
+    for col, dim, key in ((c5, "payment", "cancel_by_payment"), (c6, "city", "cancel_by_city")):
+        cb = mt.cancellation_by(df, dim)
+        if not cb.empty:
+            with col:
+                chart(charts.bars(cb.rename(columns={"rate": "rate"}), dim, "rate", t(key), dark(), rtl(), color="#F2994A"), f"s_{dim}_c")
+    st.subheader(t("compare_two"))
+    if "date" in df:
+        lo, hi = frame()["date"].min().date(), frame()["date"].max().date()
+        mid = lo + (hi - lo) / 2
+        ca, cb_ = st.columns(2)
+        ra = ca.date_input(t("period_a"), value=(lo, mid), min_value=lo, max_value=hi, key="cmp_a")
+        rb = cb_.date_input(t("period_b"), value=(mid, hi), min_value=lo, max_value=hi, key="cmp_b")
+        if len(ra) == 2 and len(rb) == 2:
+            ka = mt.kpis(apply_filters(frame(), Filters(start=pd.Timestamp(ra[0]), end=pd.Timestamp(ra[1]))))
+            kb = mt.kpis(apply_filters(frame(), Filters(start=pd.Timestamp(rb[0]), end=pd.Timestamp(rb[1]))))
+            rows = []
+            for key, lbl, fm in (("revenue", "k_revenue", M), ("profit", "k_profit", M), ("orders", "k_orders", lambda v: f"{v:,}"), ("aov", "k_aov", M)):
+                rows.append({"": t(lbl), t("period_a"): fm(ka[key]) if not pd.isna(ka[key]) else "-", t("period_b"): fm(kb[key]) if not pd.isna(kb[key]) else "-",
+                             t("change"): i18n.fmt_delta(mt.growth(kb[key], ka[key]))})
+            st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+    st.subheader(t("auto_chart"))
+    st.caption(t("auto_chart_help"))
+    cols = [c for c in df.columns if c not in ("month", "cancelled")]
+    a1, a2 = st.columns(2)
+    xcol = a1.selectbox(t("x_axis"), cols, index=cols.index("date") if "date" in cols else 0, key="ac_x")
+    num = [c for c in cols if pd.api.types.is_numeric_dtype(df[c])]
+    ycol = a2.selectbox(t("y_axis"), [None] + num, index=(num.index("revenue") + 1) if "revenue" in num else 0, key="ac_y")
+    chart(charts.auto_chart(df, xcol, ycol, f"{xcol} / {ycol}" if ycol else str(xcol), dark(), rtl()), "s_auto")
+
+
+def page_products():
+    st.title(t("products_title"))
+    if not need_data():
+        return
+    df, f, _ = filter_bar(frame(), "pf", compare=False)
+    if df.empty:
+        return
+    pt = prod.product_table(df)
+    if pt.empty:
+        st.info(t("needs_data"))
+        return
+    d, r = dark(), rtl()
+    has_profit = "profit" in pt
+    c1, c2 = st.columns(2)
+    with c1:
+        chart(charts.bars(pt, "product", "revenue", t("top_by_revenue"), d, r, top=10), "p_rev")
+    with c2:
+        if has_profit:
+            chart(charts.profit_bars(pt.sort_values("profit", ascending=False), "product", "profit", t("top_by_profit"), d, r, top=10), "p_prof")
+    if has_profit:
+        c3, c4 = st.columns(2)
+        with c3:
+            st.subheader("⚠️ " + t("losing_money"))
+            tbl(prod.losing_money(pt)[["product", "revenue", "profit", "margin_pct"]], money=("revenue", "profit"))
+        with c4:
+            st.subheader(t("low_margin"))
+            lm = prod.low_margin(pt)
+            tbl(lm[lm["profit"] >= 0][["product", "revenue", "profit", "margin_pct"]] if not lm.empty else lm, money=("revenue", "profit"))
+        chart(charts.scatter_margin(pt.dropna(subset=["margin_pct"]), t("price_vs_cost") + " (" + t("c_margin") + ")", d, r), "p_scatter")
+    st.subheader(t("declining"))
+    st.caption(t("decl_note"))
+    tbl(prod.declining(df), money=("before", "recent"))
+    st.subheader(t("weakest"))
+    tbl(pt.sort_values("revenue").head(8)[[c for c in ("product", "revenue", "profit", "orders", "margin_pct") if c in pt]], money=("revenue", "profit"))
+    st.subheader(t("abc"))
+    st.caption(t("abc_note"))
+    abc = prod.abc_classes(pt)
+    tbl(abc[["product", "revenue", "cum_share", "abc"]].rename(columns={"cum_share": "margin_pct"}), money=("revenue",), height=300)
+    if "category" in df:
+        st.subheader(t("cat_title"))
+        cg = mt.by_dimension(df, "category")
+        cc1, cc2 = st.columns([2, 3])
+        with cc1:
+            chart(charts.donut(cg, "category", "revenue", t("chart_by_category"), d, r), "p_cat")
+        with cc2:
+            tbl(cg, money=("revenue", "profit"))
+    st.subheader(t("compare_products"))
+    pick = st.multiselect(t("compare_pick"), pt["product"].tolist(), max_selections=2, key="cmp_prod")
+    if len(pick) == 2:
+        tbl(pt[pt["product"].isin(pick)], money=("revenue", "profit", "avg_price", "avg_unit_cost"))
+    st.subheader(t("price_vs_cost"))
+    if "avg_price" in pt and "avg_unit_cost" in pt:
+        tbl(pt[["product", "avg_price", "avg_unit_cost", "margin_pct"]].head(15), money=("avg_price", "avg_unit_cost"))
+
+
+def page_customers():
+    st.title(t("customers_title"))
+    if not need_data():
+        return
+    df, f, _ = filter_bar(frame(), "cf", compare=False)
+    if df.empty:
+        return
+    d, r = dark(), rtl()
+    ct = cust.customer_table(df)
+    if ct.empty:
+        st.info(t("no_customer_col"))
+    else:
+        rs = cust.repeat_summary(ct)
+        cols = st.columns(5)
+        with cols[0]:
+            kpi_card(t("cust_total"), f"{rs['customers']:,}")
+        with cols[1]:
+            kpi_card(t("cust_repeat"), f"{rs['repeat']:,}")
+        with cols[2]:
+            kpi_card(t("cust_repeat_rate"), i18n.fmt_pct(rs["repeat_rate"]))
+        with cols[3]:
+            kpi_card(t("cust_avg"), M(rs["avg_spend"]))
+        with cols[4]:
+            kpi_card(t("cust_top10"), i18n.fmt_pct(rs["top10_share"]))
+        c1, c2 = st.columns(2)
+        with c1:
+            st.subheader(t("cust_top"))
+            tbl(ct.head(10)[["customer", "orders", "revenue", "avg_order"]], money=("revenue", "avg_order"))
+        with c2:
+            nr = cust.new_vs_returning(df)
+            if not nr.empty:
+                fig = charts.go.Figure()
+                fig.add_bar(x=nr["month"], y=nr["new"], name=t("new"), marker_color="#2F80ED")
+                fig.add_bar(x=nr["month"], y=nr["returning"], name=t("returning"), marker_color="#27AE60")
+                fig.update_layout(barmode="stack", title=t("cust_new_ret"))
+                chart(charts._style(fig, d, 340, r), "c_newret")
+        seg = cust.value_segments(ct)
+        sc = seg["segment"].value_counts().reset_index()
+        sc.columns = ["segment", "count"]
+        sc["segment"] = sc["segment"].map(lambda s: t(f"seg_{s}"))
+        c3, c4 = st.columns(2)
+        with c3:
+            chart(charts.donut(sc, "segment", "count", t("cust_segments"), d, r), "c_seg")
+        rf = cust.rfm(df)
+        with c4:
+            if not rf.empty:
+                rc = rf["segment"].value_counts().reset_index()
+                rc.columns = ["segment", "count"]
+                rc["segment"] = rc["segment"].map(lambda s: t(f"rfm_{s}"))
+                chart(charts.bars(rc, "segment", "count", t("rfm_title"), d, r), "c_rfm")
+        st.caption(t("rfm_help"))
+        if not rf.empty:
+            show = rf.head(50).copy()
+            show["segment"] = show["segment"].map(lambda s: t(f"rfm_{s}"))
+            tbl(show[["customer", "recency", "frequency", "monetary", "R", "F", "M", "segment"]], money=("monetary",), height=300)
+    st.subheader(t("geo_title"))
+    cg = cust.city_table(df)
+    if cg.empty:
+        st.info(t("no_city_col"))
+    else:
+        g1, g2 = st.columns([3, 2])
+        with g1:
+            chart(charts.bars(cg, "city", "revenue", t("chart_by_city"), d, r, top=12), "c_city")
+        with g2:
+            tbl(cg, money=("revenue", "profit"))
+
+
+def page_insights():
+    st.title(t("insights_title"))
+    if not need_data():
+        return
+    df, f, _ = filter_bar(frame(), "if", compare=False)
+    if df.empty:
+        return
+    st.subheader(t("anomalies"))
+    items = anom.detect_all(df)
+    if not items:
+        st.success(t("no_anomalies"))
+    for a in items[:12]:
+        title, why = i18n.render_anomaly(lang(), a, S("currency", ""))
+        when = a.when.strftime("%Y-%m-%d") if a.when is not None else ""
+        sev = {"high": "risk", "medium": "warn", "low": "info"}[a.severity]
+        impact = f" &nbsp; <span class='bl-muted'>{t('impact')}: {M(a.impact)}</span>" if abs(a.impact) > 0 else ""
+        st.markdown(f'<div class="bl-rec"><span class="bl-pill bl-{sev}">{t("sev_" + a.severity)}</span> &nbsp; <b>{title}</b> &nbsp; {when}'
+                    f'<div class="bl-muted" style="margin-top:4px">{why}{impact}</div></div>', unsafe_allow_html=True)
+    st.subheader(t("forecast_title"))
+    res = fc.forecast_revenue(df)
+    if res is None:
+        st.info(t("fc_not_enough", n=12))
+        return
+    if res.forecast.empty:
+        st.info(t("fc_not_enough", n={"D": 28, "W": 10, "MS": 8}[res.freq]))
+        return
+    h = st.slider(t("fc_horizon"), 2, {"D": 90, "W": 26, "MS": 12}[res.freq], {"D": 30, "W": 8, "MS": 3}[res.freq], key="fc_h")
+    res = fc.forecast_revenue(df, horizon=h, freq=res.freq) or res
+    chart(charts.forecast_fig(res.history, res.forecast, t("forecast_title"), {"actual": t("fc_actual"), "forecast": t("fc_forecast"), "range": t("fc_range")}, dark(), rtl()), "fc_fig")
+    st.markdown(t("fc_total", n=len(res.forecast), unit=t(f"fc_freq_{res.freq}"), mid=M(res.forecast["forecast"].sum()), lo=M(res.forecast["lower"].sum()),
+                  hi=M(res.forecast["upper"].sum())))
+    if res.mape is not None:
+        st.caption(t("fc_accuracy", mape=res.mape))
+    st.caption(t("fc_trend", pct=res.trend_pct))
+    if res.warning == "low_accuracy":
+        st.warning(t("fc_low_accuracy"))
+    elif res.warning == "short_history":
+        st.caption(t("fc_short"))
+    st.caption(t("fc_method"))
+
+
+def _answer_block(ans: asst.Answer, text: str, key: str):
+    st.markdown(text)
+    if ans.table is not None and not ans.table.empty:
+        tb = ans.table.copy()
+        if ans.key == "review":
+            tb["reason"] = tb["reason"].map(lambda r: t("reason_" + r))
+        if ans.key == "anomalies":
+            tb["kind"] = tb["kind"].map(lambda k: t("an_" + k))
+            tb["severity"] = tb["severity"].map(lambda k: t("sev_" + k))
+        if ans.key == "why_drop":
+            tb["dimension"] = tb["dimension"].map(lambda k: t(f"ent_{k}"))
+        if ans.key == "why_drop":
+            tb = tb.rename(columns={"change": "impact"})
+        tbl(tb.rename(columns={"dimension": "kind"}), money=("revenue", "profit", "value", "expected", "impact", "before", "recent", "forecast", "lower", "upper")
+            if ans.key not in ("review",) else ("profit",))
+        if ans.chart and ans.chart[0] == "bar" and ans.chart[1] in ans.table and ans.chart[2] in ans.table:
+            chart(charts.bars(ans.table, ans.chart[1], ans.chart[2], "", dark(), rtl(), horizontal=ans.chart[1] != "month", top=10), f"{key}_chart")
+    if ans.evidence:
+        with st.expander(t("evidence")):
+            for e in ans.evidence:
+                st.caption(e)
+
+
+def page_assistant():
+    st.title(t("assistant_title"))
+    st.caption(t("assistant_intro"))
+    if not need_data():
+        return
+    df = frame()
+    st.markdown(f"**{t('examples')}**")
+    cols = st.columns(4)
+    pending = None
+    for i in range(1, 9):
+        if cols[(i - 1) % 4].button(t(f"ex{i}"), key=f"ex{i}", use_container_width=True):
+            pending = t(f"ex{i}")
+    typed = st.chat_input(t("ask_placeholder"))
+    question = typed or pending
+    if question:
+        ans = asst.ask(question, df)
+        text = i18n.render_answer(lang(), ans, S("currency", ""))
+        if S("llm_on") and S("llm_consent") and S("llm_key") and ans.ok:
+            try:
+                text = llm.rewrite(S("llm_url"), S("llm_model"), S("llm_key"), question, text, asst.facts_for_llm(df), lang())
+            except Exception as e:  # network or provider error: fall back to the local answer
+                st.warning(t("llm_error", err=str(e)[:120]))
+        st.session_state["chat"].append({"q": question, "ans": ans, "text": text})
+    for i, m in enumerate(S("chat", [])):
+        with st.chat_message("user"):
+            st.write(m["q"])
+        with st.chat_message("assistant"):
+            _answer_block(m["ans"], m["text"], f"chat{i}")
+
+
+def page_reports():
+    st.title(t("reports_title"))
+    st.caption(t("report_intro"))
+    if not need_data():
+        return
+    c1, c2, c3 = st.columns(3)
+    rl = c1.radio(t("report_lang"), ["ar", "en"], format_func=lambda x: "العربية" if x == "ar" else "English", index=0 if lang() == "ar" else 1, horizontal=True)
+    biz = c2.text_input(t("report_name"), value="")
+    mask = c3.checkbox(t("report_pii"), value=True)
+    df, f, _ = filter_bar(frame(), "rf", compare=False)
+    if df.empty:
+        return
+    period = f"{f.start:%Y-%m-%d} - {f.end:%Y-%m-%d}" if f.start is not None else ""
+    cur = S("currency", "")
+    b1, b2, b3 = st.columns(3)
+    if b1.button(t("gen_pdf"), type="primary", use_container_width=True):
+        with st.spinner(t("creating")):
+            st.session_state["rep_pdf"] = reports.build_pdf(df, rl, cur, biz, mask, period)
+    if b2.button(t("gen_xlsx"), use_container_width=True):
+        with st.spinner(t("creating")):
+            st.session_state["rep_xlsx"] = reports.build_excel(df, rl, cur, mask)
+    if b3.button(t("gen_csv"), use_container_width=True):
+        st.session_state["rep_csv"] = reports.build_csv(df, mask)
+    d1, d2, d3 = st.columns(3)
+    if S("rep_pdf"):
+        d1.download_button(t("dl_pdf"), S("rep_pdf"), "bizlens_report.pdf", "application/pdf", use_container_width=True)
+    if S("rep_xlsx"):
+        d2.download_button(t("dl_xlsx"), S("rep_xlsx"), "bizlens_report.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True)
+    if S("rep_csv"):
+        d3.download_button(t("dl_csv"), S("rep_csv"), "bizlens_data.csv", "text/csv", use_container_width=True)
+    if S("rep_pdf") or S("rep_xlsx") or S("rep_csv"):
+        st.success(t("report_ready"))
+    st.caption(t("rep_note"))
+
+
+def page_settings():
+    st.title(t("settings_title"))
+    c1, c2, c3 = st.columns(3)
+    c1.caption("🌙 " + t("theme_dark") + " (sidebar)")
+    c2.text_input(t("currency"), key="currency", help=t("currency_help"))
+    c3.markdown(f"{t('version')}: `{__version__}`")
+    st.subheader(t("llm_title"))
+    st.caption(t("llm_help"))
+    st.toggle(t("llm_polish"), key="llm_on")
+    if S("llm_on"):
+        st.text_input(t("llm_url"), key="llm_url", value=S("llm_url", "https://api.openai.com/v1"))
+        st.text_input(t("llm_model"), key="llm_model", value=S("llm_model", ""))
+        st.text_input(t("llm_key"), key="llm_key", type="password")
+        st.checkbox(t("llm_enable"), key="llm_consent")
+    else:
+        st.caption(t("llm_off"))
+    st.subheader(t("privacy_title"))
+    st.write(t("privacy_text", mb=loader.MAX_BYTES // (1024 * 1024), rows=f"{loader.MAX_ROWS:,}"))
+    if st.button(t("clear_data")):
+        for k in ("raw", "mapping", "frame_orig", "clean_frame", "rep_pdf", "rep_xlsx", "rep_csv", "upload_sig", "llm_key"):
+            st.session_state[k] = None
+        st.session_state["chat"] = []
+        st.cache_data.clear()
+        st.success(t("cleared"))
+    st.caption(t("about"))
+
+
+PAGE_FUNCS = {"home": page_home, "upload": page_upload, "preview": page_preview, "cleaning": page_cleaning, "overview": page_overview,
+              "sales": page_sales, "products": page_products, "customers": page_customers, "insights": page_insights,
+              "assistant": page_assistant, "reports": page_reports, "settings": page_settings}
+NAV_KEYS = {"home": "nav_home", "upload": "nav_upload", "preview": "nav_preview", "cleaning": "nav_cleaning", "overview": "nav_overview",
+            "sales": "nav_sales", "products": "nav_products", "customers": "nav_customers", "insights": "nav_insights",
+            "assistant": "nav_assistant", "reports": "nav_reports", "settings": "nav_settings"}
+
+
+def main():
+    init_state()
+    with st.sidebar:
+        st.markdown(f"## 🔍 BizLens AI")
+        st.caption(i18n.tr(lang(), "tagline"))
+        choice = st.radio("lang", ["ar", "en"], format_func=lambda x: "العربية" if x == "ar" else "English", horizontal=True, label_visibility="collapsed",
+                          index=0 if lang() == "ar" else 1, key="lang_radio")
+        st.session_state["lang"] = choice
+        nav_to = st.session_state.pop("_nav_to", None)
+        if nav_to in PAGES:
+            st.session_state["nav_radio"] = nav_to
+        if S("nav_radio") not in PAGES:
+            st.session_state["nav_radio"] = S("page", "home")
+        cur_lang = lang()
+        st.radio("nav", PAGES, format_func=lambda p: i18n.tr(cur_lang, NAV_KEYS[p]), key="nav_radio", label_visibility="collapsed")
+        st.session_state["page"] = S("nav_radio")
+        if frame() is not None:
+            st.caption(f"{', '.join(S('file_names', []))} · {len(frame()):,} {t('rows')}")
+        st.toggle(t("theme_dark"), key="dark")
+    st.markdown(theme.css(dark(), rtl()), unsafe_allow_html=True)
+    PAGE_FUNCS[S("page", "home")]()
+
+
+main()

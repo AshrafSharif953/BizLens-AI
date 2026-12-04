@@ -1,0 +1,219 @@
+"""Column detection: map a user's raw columns onto the canonical sales schema."""
+from __future__ import annotations
+
+import re
+import numpy as np
+import pandas as pd
+
+CANONICAL = [
+    "date", "order_id", "product", "category", "quantity", "price",
+    "revenue", "cost", "profit", "customer", "city", "payment", "status",
+]
+REQUIRED_ANY = ["date", "revenue"]  # revenue can be derived from quantity*price
+
+ALIASES = {
+    "date": ["date", "order date", "orderdate", "order_date", "sale date", "created at", "created_at", "day", "time",
+             "التاريخ", "تاريخ", "تاريخ الطلب", "تاريخ البيع"],
+    "order_id": ["order id", "orderid", "order_id", "order no", "order number", "invoice", "invoice no", "id", "transaction id",
+                 "رقم الطلب", "رقم الفاتورة", "الفاتورة", "الطلب"],
+    "product": ["product", "product name", "item", "item name", "sku", "المنتج", "اسم المنتج", "المنتجات", "الصنف", "صنف"],
+    "category": ["category", "product category", "type", "department", "الفئة", "التصنيف", "القسم", "فئة"],
+    "quantity": ["quantity", "qty", "units", "count", "amount sold", "الكمية", "كمية", "العدد"],
+    "price": ["price", "unit price", "unit_price", "selling price", "sale price", "سعر البيع", "السعر", "سعر الوحدة"],
+    "revenue": ["revenue", "sales", "total", "total price", "total sales", "amount", "order total", "line total",
+                "الإيرادات", "المبيعات", "الإجمالي", "اجمالي", "إجمالي المبيعات", "المبلغ", "الاجمالي"],
+    "cost": ["cost", "total cost", "cogs", "unit cost", "unit_cost", "product cost", "buying price",
+             "التكلفة", "تكلفة", "سعر التكلفة", "سعر الشراء"],
+    "profit": ["profit", "net profit", "gross profit", "margin amount", "الربح", "الأرباح", "صافي الربح"],
+    "customer": ["customer", "customer name", "customer id", "client", "buyer", "email", "customer_id",
+                 "العميل", "اسم العميل", "رقم العميل", "الزبون", "عميل"],
+    "city": ["city", "region", "location", "governorate", "area", "state", "town",
+             "المدينة", "مدينة", "المحافظة", "المنطقة", "الفرع"],
+    "payment": ["payment", "payment method", "payment type", "pay method", "طريقة الدفع", "الدفع", "وسيلة الدفع"],
+    "status": ["status", "order status", "state of order", "الحالة", "حالة الطلب"],
+}
+
+CANCEL_WORDS = {"cancelled", "canceled", "cancel", "returned", "refunded", "void", "failed", "rejected",
+                "ملغي", "ملغى", "ملغية", "الغاء", "إلغاء", "مرتجع", "مسترجع", "فشل", "مرفوض"}
+
+
+def _norm(s: str) -> str:
+    s = str(s).strip().lower()
+    s = re.sub(r"[_\-\.]+", " ", s)
+    s = re.sub(r"\s+", " ", s)
+    s = s.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ة", "ه").replace("ى", "ي")
+    return s
+
+
+_ALIAS_LOOKUP = {k: {_norm(a) for a in v} for k, v in ALIASES.items()}
+
+
+def detect_mapping(df: pd.DataFrame) -> dict[str, str | None]:
+    """Return {canonical: source column or None}. Exact alias first, then contains, then value sniffing."""
+    cols = list(df.columns)
+    normed = {c: _norm(c) for c in cols}
+    mapping: dict[str, str | None] = {k: None for k in CANONICAL}
+    used: set = set()
+    # 1) exact alias match
+    for key in CANONICAL:
+        for c in cols:
+            if c in used:
+                continue
+            if normed[c] in _ALIAS_LOOKUP[key]:
+                mapping[key] = c
+                used.add(c)
+                break
+    # 2) contains match for remaining (longest alias wins)
+    for key in CANONICAL:
+        if mapping[key] is not None:
+            continue
+        best, best_len = None, 0
+        for c in cols:
+            if c in used:
+                continue
+            for a in _ALIAS_LOOKUP[key]:
+                if len(a) >= 3 and a in normed[c] and len(a) > best_len:
+                    best, best_len = c, len(a)
+        if best is not None:
+            mapping[key] = best
+            used.add(best)
+    # 3) value sniffing for date
+    if mapping["date"] is None:
+        for c in cols:
+            if c in used:
+                continue
+            if pd.api.types.is_datetime64_any_dtype(df[c]):
+                mapping["date"] = c
+                used.add(c)
+                break
+    return mapping
+
+
+
+
+def parse_dates(series: pd.Series) -> pd.Series:
+    """Parse dates robustly: Excel serials, ISO, day-first and month-first text."""
+    if pd.api.types.is_datetime64_any_dtype(series):
+        return series
+    s = series.copy()
+    num = pd.to_numeric(s, errors="coerce")
+    if num.notna().mean() > 0.9 and num.dropna().between(20000, 80000).all():
+        return pd.to_datetime(num, unit="D", origin="1899-12-30", errors="coerce")
+    txt = s.astype("string").str.strip()
+    iso = pd.to_datetime(txt, errors="coerce", format="mixed", dayfirst=False)
+    dayfirst = pd.to_datetime(txt, errors="coerce", format="mixed", dayfirst=True)
+    # choose the interpretation that parses more rows; ties go to ISO when text looks like YYYY-MM-DD
+    looks_iso = txt.str.match(r"^\d{4}[-/]").fillna(False).mean() > 0.5
+    if looks_iso:
+        return iso
+    return dayfirst if dayfirst.notna().sum() > iso.notna().sum() else iso
+
+
+def to_number(series: pd.Series) -> pd.Series:
+    """Parse numbers that may include currency symbols, thousands separators or Arabic-Indic digits."""
+    if pd.api.types.is_numeric_dtype(series):
+        return pd.to_numeric(series, errors="coerce")
+    s = series.astype("string").str.strip()
+    trans = str.maketrans("٠١٢٣٤٥٦٧٨٩٫٬", "0123456789.,")
+    s = s.map(lambda v: v.translate(trans) if isinstance(v, str) else v)
+    s = s.str.replace(r"[^\d,.\-]", "", regex=True)
+    # "1,234.50" -> 1234.50 ; "1.234,50" -> 1234.50 ; "12,5" -> 12.5
+    def fix(v):
+        if not isinstance(v, str) or v == "":
+            return np.nan
+        if "," in v and "." in v:
+            if v.rfind(",") > v.rfind("."):
+                v = v.replace(".", "").replace(",", ".")
+            else:
+                v = v.replace(",", "")
+        elif "," in v:
+            parts = v.split(",")
+            v = v.replace(",", "") if len(parts[-1]) == 3 and len(parts) > 1 else v.replace(",", ".")
+        try:
+            return float(v)
+        except ValueError:
+            return np.nan
+    return pd.to_numeric(s.map(fix), errors="coerce")
+
+
+def standardize(df: pd.DataFrame, mapping: dict[str, str | None]) -> pd.DataFrame:
+    """Build the canonical frame. Derives revenue, cost and profit when possible. Never mutates input."""
+    out = pd.DataFrame(index=df.index)
+    for key in CANONICAL:
+        src = mapping.get(key)
+        if src is None or src not in df.columns:
+            continue
+        col = df[src]
+        if key == "date":
+            out[key] = parse_dates(col)
+        elif key in ("quantity", "price", "revenue", "cost", "profit"):
+            out[key] = to_number(col)
+        else:
+            out[key] = col.astype("string").str.strip().replace({"": pd.NA, "nan": pd.NA, "None": pd.NA})
+    if "quantity" not in out and ("price" in out or "revenue" in out):
+        out["quantity"] = 1.0
+    if "revenue" not in out and "price" in out:
+        out["revenue"] = out["price"] * out["quantity"]
+    if "profit" not in out and "cost" in out and "revenue" in out:
+        # is "cost" per unit or the line total? Use the column name first, then the data.
+        cost = out["cost"]
+        unit_like = _cost_is_unit(str(mapping.get("cost")), out)
+        total_cost = cost * out["quantity"] if unit_like else cost
+        out["cost"] = total_cost
+        out["profit"] = out["revenue"] - total_cost
+    if "cost" not in out and "profit" in out and "revenue" in out:
+        out["cost"] = out["revenue"] - out["profit"]
+    status = out["status"].astype("string").str.lower().map(_norm) if "status" in out else None
+    if status is not None:
+        cancel = {_norm(w) for w in CANCEL_WORDS}
+        out["cancelled"] = status.isin(cancel).fillna(False).astype(bool)
+    else:
+        out["cancelled"] = False
+    if "date" in out:
+        out["month"] = out["date"].dt.to_period("M").dt.to_timestamp()
+    return out
+
+
+def _cost_is_unit(name: str, out: pd.DataFrame) -> bool:
+    n = _norm(name)
+    if "unit" in n or "per item" in n or "سعر" in n or "شراء" in n:
+        return True
+    if "total" in n or "cogs" in n or "اجمالي" in n:
+        return False
+    if "price" not in out or "quantity" not in out:
+        return False
+    ok = (out["price"] > 0) & out["cost"].notna() & (out["cost"] >= 0)
+    r = (out["cost"] / out["price"])[ok]
+    q = out.loc[ok, "quantity"]
+    one, many = r[q == 1], r[q >= 2]
+    if len(one) < 5 or len(many) < 5:
+        return False
+    # a per-unit cost does not grow with quantity; a line total grows roughly with it
+    return many.median() / max(one.median(), 1e-9) < 1.4
+
+
+def validate(mapping: dict[str, str | None]) -> list[str]:
+    """Return a list of problem keys (translated in the UI)."""
+    problems = []
+    if mapping.get("date") is None:
+        problems.append("missing_date")
+    if mapping.get("revenue") is None and mapping.get("price") is None:
+        problems.append("missing_revenue")
+    return problems
+
+
+def capabilities(frame: pd.DataFrame) -> dict[str, bool]:
+    """What can we analyse with this data?"""
+    has = lambda c: c in frame.columns and frame[c].notna().any()
+    return {
+        "revenue": has("revenue"),
+        "profit": has("profit"),
+        "products": has("product"),
+        "customers": has("customer"),
+        "cities": has("city"),
+        "payments": has("payment"),
+        "categories": has("category"),
+        "status": has("status"),
+        "dates": has("date"),
+        "orders": has("order_id"),
+    }
