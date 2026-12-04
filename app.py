@@ -397,6 +397,11 @@ def page_overview():
              "cancel": (t("k_cancel"), i18n.fmt_pct(k["cancel_rate"]), None),
              "growth": (t("k_growth"), i18n.fmt_pct(growth) if not np.isnan(growth) else t("growth_na"), None if np.isnan(growth) else growth)}
     health_card(df)
+    st.subheader(t("today_title"))
+    st.caption(t("today_sub"))
+    for r in insights.recommendations(df, 12)[:3]:
+        st.markdown(f'<div class="bl-rec"><span class="bl-pill bl-{r["level"]}">{r["level"].upper()}</span> &nbsp; {i18n.render_recommendation(lang(), r, S("currency", ""))}</div>',
+                    unsafe_allow_html=True)
     chosen = st.multiselect(t("kpi_choose"), list(all_k), default=list(all_k), format_func=lambda x: all_k[x][0], key="kpi_sel")
     for i in range(0, len(chosen), 4):
         cols = st.columns(4)
@@ -432,10 +437,7 @@ def page_overview():
             chart(charts.donut(cg, "category", "revenue", t("chart_by_category"), dark(), rtl()), "ov_cat")
     if not np.isnan(k["profit"]):
         chart(charts.trend(mt.time_series(df, freq, "profit", trim=True), "profit", t("chart_profit_trend"), dark(), rtl()), "ov_profit")
-    st.subheader(t("rep_recs"))
-    for r in insights.recommendations(df)[:4]:
-        st.markdown(f'<div class="bl-rec"><span class="bl-pill bl-{r["level"]}">{r["level"].upper()}</span> &nbsp; {i18n.render_recommendation(lang(), r, S("currency", ""))}</div>',
-                    unsafe_allow_html=True)
+
 
 
 def page_sales():

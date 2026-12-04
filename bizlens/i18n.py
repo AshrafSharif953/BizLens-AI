@@ -7,8 +7,8 @@ EN = {
     "app_name": "BizLens AI", "tagline": "See Your Business Clearly",
     "nav_home": "Home", "nav_upload": "Upload", "nav_preview": "Data Preview", "nav_cleaning": "Data Cleaning",
     "nav_overview": "Overview", "nav_sales": "Sales Analytics", "nav_products": "Product Analytics",
-    "nav_customers": "Customer Analytics", "nav_assistant": "AI Assistant", "nav_reports": "Reports", "nav_settings": "Settings",
-    "nav_insights": "Anomalies & Forecast",
+    "nav_customers": "Customers (loyal vs leaving)", "nav_assistant": "Ask about your store", "nav_reports": "Reports", "nav_settings": "Settings",
+    "nav_insights": "What changed and what is next",
     "language": "Language", "theme_dark": "Dark mode", "currency": "Currency label", "currency_help": "Shown next to money values, for example EGP or $.",
     "hero_sub": "Turn raw sales files into clear answers and decisions. Free, open source, and private by default.",
     "start": "Start analysis", "try_sample": "Try the demo data", "go_upload": "Upload my file",
@@ -144,14 +144,15 @@ EN = {
     "action_title": "Product action center", "action_sub": "What to fix first, and what to do about it.", "col_problem": "Problem", "col_action": "Suggested action",
     "prob_losing_money": "Selling below cost", "prob_low_margin": "Very thin margin", "prob_declining": "Sales are falling",
     "act_losing": "Raise the price or renegotiate the cost", "act_thin": "Try a small price increase", "act_declining": "Check price, stock and promotion",
+    "today_title": "3 things to do today", "today_sub": "The most important actions from your data, most urgent first.",
 }
 
 AR = {
     "app_name": "BizLens AI", "tagline": "شوف شغلك بوضوح",
     "nav_home": "الرئيسية", "nav_upload": "رفع البيانات", "nav_preview": "معاينة البيانات", "nav_cleaning": "تنظيف البيانات",
     "nav_overview": "نظرة عامة", "nav_sales": "تحليل المبيعات", "nav_products": "تحليل المنتجات",
-    "nav_customers": "تحليل العملاء", "nav_assistant": "مساعد الذكاء الاصطناعي", "nav_reports": "التقارير", "nav_settings": "الإعدادات",
-    "nav_insights": "الشذوذ والتوقعات",
+    "nav_customers": "عملاؤك (مين المخلص ومين بيسيبك)", "nav_assistant": "اسأل عن متجرك", "nav_reports": "التقارير", "nav_settings": "الإعدادات",
+    "nav_insights": "إيه اللي اتغير فجأة وإيه المتوقع",
     "language": "اللغة", "theme_dark": "الوضع الليلي", "currency": "رمز العملة", "currency_help": "يظهر بجانب القيم المالية، مثل ج.م أو $.",
     "hero_sub": "حوّل ملفات المبيعات الخام إلى إجابات وقرارات واضحة. مجاني ومفتوح المصدر وخاص بشكل افتراضي.",
     "start": "ابدأ التحليل", "try_sample": "جرّب البيانات التجريبية", "go_upload": "ارفع ملفي",
@@ -287,6 +288,7 @@ AR = {
     "action_title": "مركز قرارات المنتجات", "action_sub": "إيه اللي تصلحه الأول وتعمل فيه إيه.", "col_problem": "المشكلة", "col_action": "اللي المفروض تعمله",
     "prob_losing_money": "بيتباع بأقل من التكلفة", "prob_low_margin": "هامش ربح ضعيف جدًا", "prob_declining": "مبيعاته بتنزل",
     "act_losing": "ارفع السعر أو فاوض على التكلفة", "act_thin": "جرّب ترفع السعر شوية", "act_declining": "راجع السعر والمخزون والعروض",
+    "today_title": "٣ حاجات تعملها النهاردة", "today_sub": "أهم القرارات من بياناتك، الأهم الأول.",
 }
 
 STRINGS = {"en": EN, "ar": AR}
@@ -341,8 +343,10 @@ def render_recommendation(lang: str, rec: dict, currency: str = "") -> str:
     for k in ("loss", "value"):
         if k in p:
             p[k] = fmt_money(p[k], currency)
-    if "name" in p and "dim" in p:
-        pass
+    if lang == "ar":  # isolate Latin names so Arabic sentences keep their order
+        for k in ("name", "top", "dim"):
+            if k in p and isinstance(p[k], str):
+                p[k] = "\u2068" + p[k] + "\u2069"
     return tr(lang, rec["key"], **p)
 
 
