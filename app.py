@@ -963,11 +963,12 @@ def page_shop():
       st.write(t("goal_text", got=_iso(M(g["got"])), pct=_iso(f'{g["pct"]:.0f}'), pace=_iso(M(g["pace"])), left=_iso(g["days_left"]), need=_iso(M(g["need_per_day"]))))
     st.subheader(t("cash_title"))
     fixed = st.number_input(t("cash_fixed"), min_value=0.0, value=0.0, step=1000.0)
-    if fixed == 0:
-        st.caption(t("cash_zero"))
-    c = shop.cash_outlook(df, fixed)
-    st.write(t("cash_text", exp=_iso(M(c["expected"])), lo=_iso(M(c["low"])), hi=_iso(M(c["high"]))))
-    st.caption(t("cash_note"))
+    if fixed <= 0:
+        st.warning(t("cash_need_fixed"))
+    else:
+        c = shop.cash_outlook(df, fixed)
+        st.write(t("cash_text", exp=_iso(M(c["expected"])), lo=_iso(M(c["low"])), hi=_iso(M(c["high"]))))
+        st.caption(t("cash_note"))
     st.subheader(t("stock_title"))
     sk = shop.stock_tools(df)
     sk["flag"] = sk["flag"].map(lambda x: t("flag_" + x))
