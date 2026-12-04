@@ -366,8 +366,8 @@ def test_locales_have_matching_placeholders():
             assert fields(d[k]) == fields(en), (lang, k, fields(d[k]), fields(en))
 
 
-def test_arabic_and_french_are_complete():
+def test_all_locales_are_complete():
     from rasdix import i18n
-    for lang in ("ar", "fr"):
+    for lang in ("ar", "fr", "es", "tr"):
         missing = [k for k in i18n.EN if k not in i18n.STRINGS[lang]]
         assert missing == [], (lang, missing[:10])
