@@ -837,7 +837,7 @@ def debt_section(cur):
     who = st.selectbox(t("debt_pick"), [f'{r.customer} ({r.amount:,.0f})' for r in d.itertuples()])
     r = d.iloc[[f'{x.customer} ({x.amount:,.0f})' for x in d.itertuples()].index(who)]
     st.caption(t("debt_msg"))
-    st.code(debt.reminder(str(r["customer"]), float(r["amount"]), int(r["days_late"]), lang(), cur), language=None)
+    st.code(debt.reminder(str(r["customer"]), float(r["amount"]), int(r["days_late"]), lang(), cur), language=None, wrap_lines=True)
 
 
 def page_shop():
@@ -849,18 +849,21 @@ def page_shop():
     cur = S("currency", "")
     st.subheader(t("wa_title"))
     st.caption(t("wa_sub"))
-    st.code(shop.daily_summary(df, lang(), cur), language=None)
+    st.code(shop.daily_summary(df, lang(), cur), language=None, wrap_lines=True)
     st.subheader(t("goal_title"))
     live = df[~df["cancelled"]] if "cancelled" in df else df
     mrev = float(live[live["date"].dt.to_period("M") == live["date"].max().to_period("M")]["revenue"].sum())
-    target = st.number_input(t("goal_input"), min_value=0.0, value=float(round(mrev * 1.1, -3)) or 1000.0, step=1000.0)
+    target = st.number_input(t("goal_input"), min_value=0.0, value=float(round(mrev * 1.1, -3)) or 1000.0, step=1000.0, format="%.0f")
     g = shop.goal_progress(df, target)
     st.progress(min(g["pct"] / 100, 1.0))
-    st.write(t("goal_text", got=_iso(M(g["got"])), pct=_iso(f'{g["pct"]:.0f}'), pace=_iso(M(g["pace"])), left=_iso(g["days_left"]), need=_iso(M(g["need_per_day"]))))
+    if g["days_left"] == 0:
+        st.write(t("goal_done", got=_iso(M(g["got"])), pct=_iso(f'{g["pct"]:.0f}')))
+    else:
+      st.write(t("goal_text", got=_iso(M(g["got"])), pct=_iso(f'{g["pct"]:.0f}'), pace=_iso(M(g["pace"])), left=_iso(g["days_left"]), need=_iso(M(g["need_per_day"]))))
     st.subheader(t("cash_title"))
     fixed = st.number_input(t("cash_fixed"), min_value=0.0, value=0.0, step=1000.0)
     if fixed == 0:
-        st.warning(t("cash_zero"))
+        st.caption(t("cash_zero"))
     c = shop.cash_outlook(df, fixed)
     st.write(t("cash_text", exp=_iso(M(c["expected"])), lo=_iso(M(c["low"])), hi=_iso(M(c["high"]))))
     st.caption(t("cash_note"))

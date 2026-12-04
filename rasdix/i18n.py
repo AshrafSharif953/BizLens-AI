@@ -8,6 +8,7 @@ EN = {
     "nav_home": "Home", "nav_upload": "Upload", "nav_preview": "Data Preview", "nav_cleaning": "Data Cleaning",
     "nav_overview": "Overview", "nav_sales": "Sales Analytics", "nav_products": "Product Analytics",
       "sim_title": "Price simulator", "sim_product": "Product", "sim_change": "Change price by %", "sim_text": "Estimated sales volume change: {vol}%. Revenue change: {rev}. Profit change: {prof}.", "sim_note": "Rough estimate: assumes a 1% price rise loses about 1% of volume.",
+    "goal_done": "This month so far: {got} ({pct}% of target). The month is over.",
     "debt_title": "Debt tracker", "debt_sub": "Type who owes you money. Nothing leaves this device.", "debt_cust": "Customer", "debt_amt": "Amount", "debt_due": "Due date",
     "debt_total": "Total owed: {total} from {n} customers. Overdue: {over}.", "debt_none": "Add a row above to start.", "debt_pick": "Reminder for", "debt_msg": "Copy and send on WhatsApp",
     "bk_not_due": "Not due yet", "bk_d1_30": "1-30 days late", "bk_d31_60": "31-60 days late", "bk_d61_plus": "61+ days late", "debt_late": "Days late",
@@ -190,6 +191,7 @@ AR = {
     "nav_home": "الرئيسية", "nav_upload": "رفع البيانات", "nav_preview": "معاينة البيانات", "nav_cleaning": "تنظيف البيانات",
     "nav_overview": "نظرة عامة", "nav_sales": "تحليل المبيعات", "nav_products": "تحليل المنتجات",
       "sim_title": "محاكي الأسعار", "sim_product": "المنتج", "sim_change": "غيّر السعر بنسبة %", "sim_text": "التغير المتوقع في الكمية: {vol}%. التغير في الإيراد: {rev}. التغير في الربح: {prof}.", "sim_note": "تقدير تقريبي: بنفترض إن زيادة السعر 1% بتقلل الكمية حوالي 1%.",
+    "goal_done": "لحد دلوقتي الشهر ده: {got} ({pct}% من الهدف). الشهر خلص.",
     "debt_title": "متابعة الديون", "debt_sub": "اكتب مين عليه فلوس ليك. مفيش حاجة بتسيب جهازك.", "debt_cust": "العميل", "debt_amt": "المبلغ", "debt_due": "تاريخ الاستحقاق",
     "debt_total": "إجمالي المستحق: {total} على {n} عميل. المتأخر منه: {over}.", "debt_none": "ضيف صف فوق عشان تبدأ.", "debt_pick": "تذكير لـ", "debt_msg": "انسخ وابعت على واتساب",
     "bk_not_due": "لسه مجاش ميعاده", "bk_d1_30": "متأخر 1-30 يوم", "bk_d31_60": "متأخر 31-60 يوم", "bk_d61_plus": "متأخر +60 يوم", "debt_late": "أيام التأخير",
@@ -426,7 +428,7 @@ def render_recommendation(lang: str, rec: dict, currency: str = "") -> str:
     p = dict(rec["params"])
     for k in ("loss", "value"):
         if k in p:
-            p[k] = fmt_money(p[k], currency)
+            p[k] = fmt_money(p[k], currency, lang)
     if lang == "ar":  # isolate Latin names so Arabic sentences keep their order
         for k in ("name", "top", "dim"):
             if k in p and isinstance(p[k], str):
@@ -441,11 +443,11 @@ def render_anomaly(lang: str, a, currency: str = "") -> tuple[str, str]:
     elif a.kind == "price_shift":
         why = tr(lang, "an_why_price_shift", subject=a.subject, value=fmt_num(a.value, 0), expected=fmt_num(a.expected, 0), score=a.score)
     elif a.kind == "big_order":
-        why = tr(lang, "an_why_big_order", subject=a.subject, value=fmt_money(a.value, currency), expected=fmt_money(a.expected, currency))
+        why = tr(lang, "an_why_big_order", subject=a.subject, value=fmt_money(a.value, currency, lang), expected=fmt_money(a.expected, currency, lang))
     elif a.kind == "segment_drop":
-        why = tr(lang, "an_why_segment_drop", subject=a.subject, value=fmt_money(a.value, currency), expected=fmt_money(a.expected, currency))
+        why = tr(lang, "an_why_segment_drop", subject=a.subject, value=fmt_money(a.value, currency, lang), expected=fmt_money(a.expected, currency, lang))
     else:
-        why = tr(lang, f"an_why_{a.kind}", value=fmt_money(a.value, currency), expected=fmt_money(a.expected, currency))
+        why = tr(lang, f"an_why_{a.kind}", value=fmt_money(a.value, currency, lang), expected=fmt_money(a.expected, currency, lang))
     return title, why
 
 

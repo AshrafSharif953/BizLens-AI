@@ -32,7 +32,8 @@ def daily_summary(df: pd.DataFrame, lang: str = "ar", currency: str = "") -> str
     ar = lang == "ar"
     if ar and currency.upper() == "EGP":
         currency = "ج.م"
-    lines.append(f"■ {'ملخص مبيعات يوم' if ar else 'Sales summary for'} {day:%Y-%m-%d}")
+    dstr = f"{day:%d/%m/%Y}"
+    lines.append(f"■ {'ملخص مبيعات يوم' if ar else 'Sales summary for'} " + (f"\u2066{dstr}\u2069" if ar else dstr))
     lines.append(f"{'المبيعات' if ar else 'Sales'}: {_fmt(rev)} {currency}".strip())
     lines.append(f"{'عدد الطلبات' if ar else 'Orders'}: {orders}")
     if ch is not None:
