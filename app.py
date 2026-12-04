@@ -56,7 +56,10 @@ def rtl() -> bool:
 
 
 def _iso(x):
-    return "\u2066" + str(x) + "\u2069"
+    x = str(x)
+    if any(c in x for c in ("\u2066", "\u2067", "\u2068", "\u2069")):
+        return x
+    return "\u2066" + x + "\u2069"
 
 
 def go(page: str):
@@ -90,12 +93,16 @@ def set_dataset(raw: pd.DataFrame, names: list[str], mapping: dict | None = None
     st.session_state["problems"] = problems
 
 
+def _bdi_dir() -> str:
+    return "rtl" if rtl() else "ltr"
+
+
 def kpi_card(label: str, value: str, delta: float | None = None, sub: str = ""):
     d = ""
     if delta is not None and not (isinstance(delta, float) and np.isnan(delta)):
         cls = "bl-up" if delta > 0 else ("bl-down" if delta < 0 else "bl-flat")
-        d = f'<div class="dlt {cls}"><bdi dir="ltr">{i18n.fmt_delta(delta)}</bdi> <span class="bl-muted" style="font-weight:500">{sub}</span></div>'
-    st.markdown(f'<div class="bl-kpi"><div class="lbl">{label}</div><div class="val"><bdi dir="ltr">{value}</bdi></div>{d}</div>', unsafe_allow_html=True)
+        d = f'<div class="dlt {cls}"><bdi dir="{_bdi_dir()}">{i18n.fmt_delta(delta)}</bdi> <span class="bl-muted" style="font-weight:500">{sub}</span></div>'
+    st.markdown(f'<div class="bl-kpi"><div class="lbl">{label}</div><div class="val"><bdi dir="{_bdi_dir()}">{value}</bdi></div>{d}</div>', unsafe_allow_html=True)
 
 
 def tbl(df: pd.DataFrame, money: tuple = (), pct: tuple = (), height: int | None = None):

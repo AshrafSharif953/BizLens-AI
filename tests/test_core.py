@@ -350,3 +350,24 @@ def test_singular_plural_and_goal_wording():
     assert "product(s)" not in many and "products" in many
     assert "so far" not in i18n.tr("en", "goal_done", got="1", pct="50")
     assert "لحد دلوقتي" not in i18n.tr("ar", "goal_done", got="1", pct="50")
+
+
+def test_locales_have_matching_placeholders():
+    import string
+    from rasdix import i18n
+
+    def fields(s):
+        return sorted({f for _, f, _, _ in string.Formatter().parse(s) if f})
+
+    for lang, d in i18n.STRINGS.items():
+        for k, en in i18n.EN.items():
+            if k not in d:
+                continue
+            assert fields(d[k]) == fields(en), (lang, k, fields(d[k]), fields(en))
+
+
+def test_arabic_and_french_are_complete():
+    from rasdix import i18n
+    for lang in ("ar", "fr"):
+        missing = [k for k in i18n.EN if k not in i18n.STRINGS[lang]]
+        assert missing == [], (lang, missing[:10])
