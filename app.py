@@ -15,7 +15,7 @@ from rasdix import __version__
 from rasdix import anomaly as anom
 from rasdix import assistant as asst
 from rasdix import charts, cleaning, customers as cust, forecast as fc, i18n, brief, insights, llm, loader, metrics as mt, shop
-from rasdix import accounts, bridge, debt, decisions, fx, health, peak, store, trust
+from rasdix import accounts, bridge, debt, decisions, fx, health, peak, sources, store, trust
 from rasdix import products as prod
 from rasdix import templates as tpl
 from rasdix import reports, schema, theme
@@ -24,7 +24,7 @@ from rasdix.filters import Filters, apply_filters, previous_period
 ROOT = Path(__file__).parent
 DEMOS = {"demo_store": "sample_store.csv", "demo_messy": "sample_messy.csv", "demo_arabic": "sample_store_ar.xlsx",
          "demo_expenses": "sample_expenses.csv"}
-PAGES = ["home", "data", "upload", "preview", "cleaning", "overview", "sales", "products", "customers", "insights", "assistant", "shop", "reports", "settings"]
+PAGES = ["home", "data", "upload", "preview", "cleaning", "overview", "sales", "products", "customers", "insights", "assistant", "shop", "reports", "sources", "settings"]
 NEEDS_DATA = set(PAGES) - {"home", "upload", "settings"}
 
 st.set_page_config(page_title="Rasdix | رصدكس", page_icon="🔍", layout="wide", initial_sidebar_state="auto")
@@ -1470,6 +1470,62 @@ def page_reports():
     st.caption(t("rep_note"))
 
 
+def page_sources():
+    st.title(t("src_title"))
+    st.caption(t("src_intro"))
+    if not require("upload"):        # reading a source loads data, so it needs the same right as an upload
+        return
+    rows = sources.list_sources()
+    if rows:
+        st.subheader(t("src_saved"))
+        for rec in rows:
+            c1, c2, c3, c4 = st.columns([4, 2, 1, 1], vertical_alignment="center")
+            with c1:
+                st.write(f"**{rec.get('label') or rec.get('path')}**")
+                st.caption(t("src_kind_" + rec["kind"]) + " · " + _iso(rec.get("path", "")))
+            with c2:
+                if rec.get("last_read"):
+                    st.caption(t("src_last", when=rec["last_read"], rows=f"{rec.get('last_rows') or 0:,}"))
+                else:
+                    st.caption(t("src_never"))
+            if c3.button(t("src_read"), key=f"rd_{rec['id']}", type="primary", use_container_width=True):
+                got, df, err = sources.refresh(rec["id"])
+                if df is not None:
+                    set_dataset(df, [rec.get("label") or Path(rec["path"]).name], None)
+                    st.session_state["_src_loaded"] = f"{len(df):,}"
+                    st.rerun()
+                else:
+                    st.session_state["_src_error"] = err or "read_error"
+            if c4.button(t("src_delete"), key=f"del_src_{rec['id']}", use_container_width=True):
+                sources.remove(rec["id"])
+                st.rerun()
+    else:
+        st.caption(t("src_none"))
+    if S("_src_loaded"):
+        st.success(t("src_loaded", rows=S("_src_loaded")))
+        st.session_state["_src_loaded"] = None
+    if S("_src_error"):
+        st.error(t("src_err_" + S("_src_error")))
+        st.session_state["_src_error"] = None
+    st.subheader(t("src_add"))
+    with st.form("add_source"):
+        kind = st.selectbox(t("src_kind"), list(sources.KINDS), format_func=lambda k: t("src_kind_" + k))
+        path = st.text_input(t("src_path"), placeholder="\u2066/home/you/exports/sales.csv\u2069")
+        query = st.text_input(t("src_query"), help=t("src_query_help")) if kind == "sqlite" else ""
+        label = st.text_input(t("src_label"))
+        if st.form_submit_button(t("src_save"), type="primary"):
+            try:
+                sources.add(kind, path, query or None, label)
+                st.success(t("src_added"))
+                st.rerun()
+            except ValueError as e:
+                st.error(t("src_err_" + str(e)))
+    st.subheader(t("src_what"))
+    for k in sources.KINDS:
+        st.markdown(f"- **{t('src_kind_' + k)}**: {t('src_need_' + k)}")
+    st.caption(t("src_cloud"))
+
+
 def page_settings():
     st.title(t("settings_title"))
     c1, c2, c3 = st.columns(3)
@@ -1488,6 +1544,8 @@ def page_settings():
         st.caption(t("llm_off"))
     st.subheader(t("privacy_title"))
     st.write(t("privacy_text", mb=loader.MAX_BYTES // (1024 * 1024), rows=f"{loader.MAX_ROWS:,}"))
+    st.caption(t("src_hint"))
+    st.button(t("src_title"), on_click=go, args=("sources",))
     st.subheader(t("saved_title"))
     meta = store.info(project_user())
     if not meta or meta.get("corrupt"):
@@ -1516,10 +1574,12 @@ def page_settings():
 
 PAGE_FUNCS = {"home": page_home, "data": page_data, "upload": page_upload, "preview": page_preview, "cleaning": page_cleaning, "overview": page_overview,
               "sales": page_sales, "products": page_products, "customers": page_customers, "insights": page_insights,
-              "assistant": page_assistant, "shop": page_shop, "reports": page_reports, "settings": page_settings}
+              "assistant": page_assistant, "shop": page_shop, "reports": page_reports, "sources": page_sources,
+              "settings": page_settings}
 NAV_KEYS = {"home": "nav_home", "data": "nav_data", "upload": "nav_upload", "preview": "nav_preview", "cleaning": "nav_cleaning", "overview": "nav_overview",
             "sales": "nav_sales", "products": "nav_products", "customers": "nav_customers", "insights": "nav_insights",
-            "assistant": "nav_assistant", "shop": "nav_shop", "reports": "nav_reports", "settings": "nav_settings"}
+            "assistant": "nav_assistant", "shop": "nav_shop", "reports": "nav_reports", "sources": "nav_sources",
+            "settings": "nav_settings"}
 
 
 def nav_groups() -> list[tuple[str, list[str]]]:
@@ -1529,9 +1589,10 @@ def nav_groups() -> list[tuple[str, list[str]]]:
     if kind == "sales" or conf < 0.5:
         analyze += ["sales", "products", "customers"]
     analyze.append("insights")
-    return [("start", ["home", "data"]), ("analyze", analyze), ("act", ["shop", "assistant", "reports"]), ("more", ["settings"])]
+    return [("start", ["home", "data"]), ("analyze", analyze), ("act", ["shop", "assistant", "reports"]),
+            ("more", ["sources", "settings"])]
 NAV_ICONS = {"home": "◆", "data": "▲", "upload": "▲", "preview": "▤", "cleaning": "✓", "overview": "◉", "sales": "▦", "products": "■", "customers": "●",
-             "insights": "◈", "shop": "▣", "assistant": "◐", "reports": "▥", "settings": "⚙"}
+             "insights": "◈", "shop": "▣", "assistant": "◐", "reports": "▥", "sources": "⇄", "settings": "⚙"}
 
 
 def _pick(g):
