@@ -464,3 +464,9 @@ TR.update({
 })
 
 TR.update({"nav_data": "Veri"})
+
+TR.update({
+    "multi_currency_warn": "Bu dosyada {n} para birimi var ({detail}). Bunlar birbirine eklenmez: aşağıdan analiz edeceğinizi seçin.",
+    "currency_pick": "Tutarları şu para biriminde göster",
+    "currency_excluded": "Diğer para birimindeki {n} satır aşağıdaki rakamlara dahil değil.",
+})

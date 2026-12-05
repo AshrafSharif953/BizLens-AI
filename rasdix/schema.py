@@ -95,42 +95,22 @@ def detect_mapping(df: pd.DataFrame) -> dict[str, str | None]:
 
 
 
-def parse_dates(series: pd.Series, dayfirst: bool | None = None) -> pd.Series:
-    """Parse dates robustly: Excel serials, ISO, day-first and month-first text.
-
-    Pass dayfirst=True/False to force one reading when the file is ambiguous.
-    """
-    if pd.api.types.is_datetime64_any_dtype(series):
-        return series
-    s = series.copy()
-    num = pd.to_numeric(s, errors="coerce")
-    if num.notna().mean() > 0.9 and num.dropna().between(20000, 80000).all():
-        return pd.to_datetime(num, unit="D", origin="1899-12-30", errors="coerce")
-    txt = s.astype("string").str.strip()
-    if dayfirst is not None:
-        return pd.to_datetime(txt, errors="coerce", format="mixed", dayfirst=dayfirst)
-    iso = pd.to_datetime(txt, errors="coerce", format="mixed", dayfirst=False)
-    dayfirst = pd.to_datetime(txt, errors="coerce", format="mixed", dayfirst=True)
-    # choose the interpretation that parses more rows; ties go to ISO when text looks like YYYY-MM-DD
-    looks_iso = txt.str.match(r"^\d{4}[-/]").fillna(False).mean() > 0.5
-    if looks_iso:
-        return iso
-    return dayfirst if dayfirst.notna().sum() > iso.notna().sum() else iso
-
-
 DATE_PART = re.compile(r"^\s*(\d{1,4})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{1,4})")
 
+# Excel stores a date as a day count from 1899-12-30. These bounds are 1954-2119, wide enough for any real
+# business file and narrow enough that an order number or an amount is never mistaken for a date.
+SERIAL_MIN, SERIAL_MAX = 20000, 80000
 
-def date_order(df: pd.DataFrame, mapping: dict) -> dict:
-    """Can the date column be read two ways? Returns {state, dmy, mdy, sample}."""
-    col = mapping.get("date") if mapping else None
-    if not col or col not in df.columns:
-        return {"state": "none", "dmy": 0, "mdy": 0, "sample": ""}
-    vals = df[col].dropna().astype("string").str.strip()
-    if pd.api.types.is_numeric_dtype(df[col]) or vals.empty:
-        return {"state": "none", "dmy": 0, "mdy": 0, "sample": ""}
+
+def column_order(vals: pd.Series) -> str:
+    """Read the order of a whole date column: dmy, mdy, mixed, iso or none.
+
+    One rule for the warning in the UI and for the conversion, so what the page says is what the frame gets.
+    """
+    vals = pd.Series(vals).dropna().astype("string").str.strip()
+    if vals.empty:
+        return "none"
     firsts, seconds, iso = [], [], 0
-    sample = ""
     for v in vals.head(500):
         m = DATE_PART.match(str(v))
         if not m:
@@ -139,23 +119,89 @@ def date_order(df: pd.DataFrame, mapping: dict) -> dict:
         if len(a) == 4:
             iso += 1
             continue
-        if not sample:
-            sample = str(v)
         firsts.append(int(a))
         seconds.append(int(b))
     if not firsts:
-        return {"state": "iso" if iso else "none", "dmy": 0, "mdy": 0, "sample": sample}
+        return "iso" if iso else "none"
     if iso >= len(firsts):
-        return {"state": "iso", "dmy": 0, "mdy": 0, "sample": sample}
+        return "iso"
     clear_dmy = sum(1 for a in firsts if a > 12)
     clear_mdy = sum(1 for b in seconds if b > 12)
     if clear_dmy and not clear_mdy:
-        return {"state": "dmy", "dmy": clear_dmy, "mdy": 0, "sample": sample}
+        return "dmy"
     if clear_mdy and not clear_dmy:
-        return {"state": "mdy", "dmy": 0, "mdy": clear_mdy, "sample": sample}
+        return "mdy"
     if clear_dmy and clear_mdy:
-        return {"state": "mixed", "dmy": clear_dmy, "mdy": clear_mdy, "sample": sample}
-    return {"state": "ambiguous", "dmy": 0, "mdy": 0, "sample": sample}
+        return "mixed"
+    return "ambiguous"
+
+
+def _parse_text(txt: pd.Series, dayfirst: bool | None) -> pd.Series:
+    """Parse text dates. Without an explicit dayfirst, follow the column's own order row by row."""
+    if dayfirst is None:
+        order = column_order(txt)
+        dayfirst = order not in ("mdy",)          # dmy, mixed, ambiguous, iso and none all read day-first by default
+    d = pd.to_datetime(txt, errors="coerce", format="mixed", dayfirst=True)
+    m = pd.to_datetime(txt, errors="coerce", format="mixed", dayfirst=False)
+    if dayfirst:
+        out = d.copy()
+    else:
+        out = m.copy()
+    parts = txt.str.extract(DATE_PART)
+    if parts.empty:
+        return out.where(out.notna(), m).where(out.notna(), d)
+    first = pd.to_numeric(parts[0], errors="coerce")
+    second = pd.to_numeric(parts[1], errors="coerce")
+    numeric_pair = first.notna() & parts[2].notna() & (parts[0].str.len() != 4)
+    out = out.where(~(numeric_pair & (second > 12)), m)   # second value over 12: it has to be the month
+    out = out.where(~(numeric_pair & (first > 12)), d)    # first value over 12: it has to be the day
+    return out.where(out.notna(), m).where(out.notna(), d)
+
+
+def parse_dates(series: pd.Series, dayfirst: bool | None = None) -> pd.Series:
+    """Parse dates robustly: Excel serials, ISO, day-first and month-first text, all mixed in one column.
+
+    Pass dayfirst=True/False to force one reading when the file is ambiguous.
+    """
+    if pd.api.types.is_datetime64_any_dtype(series):
+        return series
+    s = series.copy()
+    num = pd.to_numeric(s, errors="coerce")
+    serial = num.between(SERIAL_MIN, SERIAL_MAX)
+    out = pd.Series(pd.NaT, index=s.index, dtype="datetime64[ns]")
+    if serial.any():
+        out[serial] = pd.to_datetime(num[serial], unit="D", origin="1899-12-30", errors="coerce")
+    rest = ~serial
+    if rest.any():
+        out[rest] = _parse_text(s[rest].astype("string").str.strip(), dayfirst)
+    return out
+
+
+def date_order(df: pd.DataFrame, mapping: dict) -> dict:
+    """Can the date column be read two ways? Returns {state, best, dmy, mdy, sample}."""
+    col = mapping.get("date") if mapping else None
+    if not col or col not in df.columns:
+        return {"state": "none", "best": "dmy", "dmy": 0, "mdy": 0, "sample": ""}
+    if pd.api.types.is_numeric_dtype(df[col]):
+        return {"state": "none", "best": "dmy", "dmy": 0, "mdy": 0, "sample": ""}
+    vals = df[col].dropna().astype("string").str.strip()
+    if vals.empty:
+        return {"state": "none", "best": "dmy", "dmy": 0, "mdy": 0, "sample": ""}
+    state = column_order(vals)
+    firsts, seconds, sample = 0, 0, ""
+    for v in vals.head(500):
+        m = DATE_PART.match(str(v))
+        if not m:
+            continue
+        a, b = m.group(1), m.group(2)
+        if len(a) == 4:
+            continue
+        if not sample:
+            sample = str(v)
+        firsts += int(a) > 12
+        seconds += int(b) > 12
+    best = "mdy" if state == "mdy" else "dmy"
+    return {"state": state, "best": best, "dmy": firsts, "mdy": seconds, "sample": sample}
 
 
 CURRENCY_SYMBOLS = (
@@ -191,6 +237,27 @@ def detect_currency(df: pd.DataFrame) -> str:
         if hit:
             return hit
     return ""
+
+
+def _row_currency(df: pd.DataFrame, mapping: dict) -> pd.Series:
+    """The currency written on each row of the money columns ("" when the row says nothing)."""
+    for key in ("revenue", "price", "cost"):
+        src = mapping.get(key)
+        if not src or src not in df.columns:
+            continue
+        codes = df[src].astype("string").map(lambda v: _currency_in(str(v)) if isinstance(v, str) else "")
+        if codes.ne("").any():
+            return codes.fillna("").astype(object)
+    return pd.Series("", index=df.index, dtype=object)
+
+
+def frame_currencies(frame: pd.DataFrame | None) -> dict[str, int]:
+    """How many rows are written in each currency. More than one means the totals must not be added up."""
+    if frame is None or "currency" not in frame:
+        return {}
+    c = frame["currency"].fillna("").astype(str)
+    c = c[c != ""]
+    return {k: int(v) for k, v in c.value_counts().items()}
 
 
 def parse_hours(series: pd.Series) -> pd.Series:
@@ -285,6 +352,7 @@ def standardize(df: pd.DataFrame, mapping: dict[str, str | None], dayfirst: bool
         out["cancelled"] = False
     if "date" in out:
         out["month"] = out["date"].dt.to_period("M").dt.to_timestamp()
+    out["currency"] = _row_currency(df, mapping)
     return out
 
 

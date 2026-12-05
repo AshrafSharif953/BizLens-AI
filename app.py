@@ -76,7 +76,48 @@ def go(page: str):
 
 def frame() -> pd.DataFrame | None:
     cf = S("clean_frame")
+    df = cf if cf is not None else S("frame_orig")
+    return one_currency(df)
+
+
+def frame_all() -> pd.DataFrame | None:
+    cf = S("clean_frame")
     return cf if cf is not None else S("frame_orig")
+
+
+def one_currency(df: pd.DataFrame | None) -> pd.DataFrame | None:
+    """Rows in a second currency are never added to the first one: the page analyses one currency at a time."""
+    if df is None or "currency" not in df:
+        return df
+    cur = S("currency", "")
+    codes = df["currency"].fillna("").astype(str)
+    if not cur or not codes.ne("").any():
+        return df
+    keep = codes.eq("") | codes.eq(cur)
+    return df[keep] if keep.any() else df
+
+
+def currency_notice():
+    """Say which currencies the file holds and let the user pick the one the numbers are in."""
+    curmap = S("currencies") or {}
+    if len(curmap) < 2 or S("_cur_notice_shown"):
+        return
+    st.session_state["_cur_notice_shown"] = True
+    codes = sorted(curmap, key=lambda k: -curmap[k])
+    detail = " · ".join(f"{c} {curmap[c]:,}" for c in codes)
+    st.warning(t("multi_currency_warn", n=len(codes), detail="\u2066" + detail + "\u2069"))
+    st.radio(t("currency_pick"), codes, index=codes.index(S("currency")) if S("currency") in codes else 0,
+             horizontal=True, key="currency_pick_radio", on_change=_pick_currency,
+             format_func=lambda c: f"{c} ({curmap[c]:,})")
+    others = sum(v for k, v in curmap.items() if k != S("currency"))
+    if others:
+        st.caption(t("currency_excluded", n=others))
+
+
+def _pick_currency():
+    v = st.session_state.get("currency_pick_radio")
+    if v:
+        st.session_state["currency"] = v
 
 
 def need_data() -> bool:
@@ -103,6 +144,10 @@ def set_dataset(raw: pd.DataFrame, names: list[str], mapping: dict | None = None
     st.session_state["currency_detected"] = cur
     if cur:
         st.session_state["currency"] = cur
+    curmap = schema.frame_currencies(st.session_state.get("frame_orig"))
+    st.session_state["currencies"] = curmap
+    if len(curmap) > 1:                        # several currencies: start on the one most rows use
+        st.session_state["currency"] = max(curmap, key=curmap.get)
 
 
 def _bdi_dir() -> str:
@@ -326,7 +371,7 @@ def page_upload():
         order = schema.date_order(raw, new)
         if order["state"] in ("ambiguous", "mixed"):
             st.warning(t("date_order_warn", sample=order["sample"]))
-            st.session_state.setdefault("date_order", "dmy")
+            st.session_state.setdefault("date_order", order.get("best", "dmy"))
             st.radio(t("date_order"), ["dmy", "mdy"], horizontal=True, key="date_order",
                      format_func=lambda v: t("date_order_" + v))
         if S("date_order_applied") != S("date_order"):
@@ -337,12 +382,14 @@ def page_upload():
             st.rerun()
         for p in S("problems", []):
             st.error(t(f"err_{p}"))
+        currency_notice()
         if frame() is not None:
-            st.success(f"{', '.join(S('file_names', []))}: {len(frame()):,} {t('rows')}")
+            st.success(f"{', '.join(S('file_names', []))}: {len(frame_all()):,} {t('rows')}")
             st.button(t("start"), on_click=go, args=("overview",), type="primary")
 
 
 def page_preview():
+    currency_notice()
     st.title(t("preview_title"))
     if not need_data():
         return
@@ -565,6 +612,7 @@ def page_overview():
     st.title(t("overview_title"))
     if not need_data():
         return
+    currency_notice()
     _k, _conf = _kind()
     if _k != "sales" and _conf >= 0.5:
         template_overview(_k, frame(), S("raw"))
@@ -1253,6 +1301,7 @@ def _pick(g):
 
 def main():
     init_state()
+    st.session_state["_cur_notice_shown"] = False   # one currency notice per run, whatever tabs render
     with st.sidebar:
         st.markdown(f"## 🔍 Rasdix | رصدكس")
         st.caption(i18n.tr(lang(), "tagline"))

@@ -258,6 +258,11 @@ EN.update({
 })
 
 EN.update({"nav_data": "Data"})
+EN.update({
+    "multi_currency_warn": "This file holds {n} currencies ({detail}). They are not added together, so pick the one to analyse below.",
+    "currency_pick": "Show the numbers in",
+    "currency_excluded": "{n} rows in another currency are left out of the numbers below.",
+})
 
 AR = {
     "app_name": "Rasdix | رصدكس", "tagline": "شوف شغلك بوضوح",
@@ -515,6 +520,11 @@ AR.update({
 })
 
 AR.update({"nav_data": "البيانات"})
+AR.update({
+    "multi_currency_warn": "الملف فيه {n} عملات ({detail}). مش بيتجمعوا مع بعض، فاختار تحت العملة اللي تحسب بيها.",
+    "currency_pick": "اعرض الأرقام بأي عملة",
+    "currency_excluded": "{n} سجل بعملة تانية مستبعدين من الأرقام اللي تحت.",
+})
 
 from .locales.es import ES  # noqa: E402
 from .locales.fr import FR  # noqa: E402

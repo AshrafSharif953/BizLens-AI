@@ -462,3 +462,9 @@ FR.update({
 })
 
 FR.update({"nav_data": "Données"})
+
+FR.update({
+    "multi_currency_warn": "Ce fichier contient {n} devises ({detail}). Elles ne s'additionnent pas : choisissez celle à analyser ci-dessous.",
+    "currency_pick": "Afficher les montants en",
+    "currency_excluded": "{n} lignes dans une autre devise sont exclues des chiffres ci-dessous.",
+})

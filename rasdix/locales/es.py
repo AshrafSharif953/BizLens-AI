@@ -467,3 +467,9 @@ ES.update({
 })
 
 ES.update({"nav_data": "Datos"})
+
+ES.update({
+    "multi_currency_warn": "El archivo tiene {n} monedas ({detail}). No se suman entre sí: elige abajo la que quieres analizar.",
+    "currency_pick": "Mostrar los importes en",
+    "currency_excluded": "{n} filas en otra moneda quedan fuera de las cifras de abajo.",
+})
