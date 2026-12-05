@@ -1012,6 +1012,38 @@ AR.update({
     'see_rows': 'شوف الصفوف',
 })
 
+EN.update({
+    'any_col_filters': 'Filter on any column',
+    'any_col_hint': 'Every column in the file gets the right control: a list for short text, a range for numbers, a search box for long text.',
+    'col_contains': 'contains',
+    'any_col_none': 'No other columns to filter here.',
+})
+
+AR.update({
+    'any_col_filters': 'فلتر على أي عمود',
+    'any_col_hint': 'كل عمود في الملف بياخد الأداة المناسبة: قايمة للنص القصير، ومدى للأرقام، وخانة بحث للنص الطويل.',
+    'col_contains': 'فيه',
+    'any_col_none': 'مفيش أعمدة تانية تتفلتر هنا.',
+})
+
+EN.update({
+    'c_hour': 'Hour',
+    'c_price': 'Unit price',
+    'c_cost': 'Unit cost',
+    'c_status': 'Order status',
+    'c_customer_id': 'Customer code',
+    'c_order_time': 'Order time',
+})
+
+AR.update({
+    'c_hour': 'الساعة',
+    'c_price': 'سعر الوحدة',
+    'c_cost': 'تكلفة الوحدة',
+    'c_status': 'حالة الطلب',
+    'c_customer_id': 'كود العميل',
+    'c_order_time': 'وقت الطلب',
+})
+
 LANG_NAMES = {"ar": "العربية", "en": "English", "fr": "Français", "es": "Español", "tr": "Türkçe"}
 
 

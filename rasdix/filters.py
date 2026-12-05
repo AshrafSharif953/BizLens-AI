@@ -15,6 +15,8 @@ class Filters:
     payments: list[str] = field(default_factory=list)
     categories: list[str] = field(default_factory=list)
     include_cancelled: bool = True
+    # any other column the reader narrows: {column: (kind, value)} with kind "in", "range" or "contains"
+    extra: dict = field(default_factory=dict)
 
 
 def apply_filters(frame: pd.DataFrame, f: Filters) -> pd.DataFrame:
@@ -27,6 +29,21 @@ def apply_filters(frame: pd.DataFrame, f: Filters) -> pd.DataFrame:
     for col, vals in (("product", f.products), ("city", f.cities), ("payment", f.payments), ("category", f.categories)):
         if vals and col in df:
             df = df[df[col].isin(vals)]
+    for col, spec in (f.extra or {}).items():
+        if col not in df:
+            continue
+        try:
+            kind, val = spec
+        except (TypeError, ValueError):
+            continue
+        if kind == "in" and val:
+            df = df[df[col].astype(str).isin([str(v) for v in val])]
+        elif kind == "range" and val:
+            lo, hi = val
+            num = pd.to_numeric(df[col], errors="coerce")
+            df = df[(num >= lo) & (num <= hi)]
+        elif kind == "contains" and str(val).strip():
+            df = df[df[col].astype(str).str.contains(str(val).strip(), case=False, na=False, regex=False)]
     if not f.include_cancelled and "cancelled" in df:
         df = df[~df["cancelled"]]
     return df

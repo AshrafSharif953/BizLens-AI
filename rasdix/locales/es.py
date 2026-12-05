@@ -715,3 +715,19 @@ ES.update({
 ES.update({
     'see_rows': 'Ver filas',
 })
+
+ES.update({
+    'any_col_filters': 'Filtrar por cualquier columna',
+    'any_col_hint': 'Cada columna recibe el control adecuado: una lista para texto corto, un rango para números y una búsqueda para texto largo.',
+    'col_contains': 'contiene',
+    'any_col_none': 'No hay otras columnas para filtrar aquí.',
+})
+
+ES.update({
+    'c_hour': 'Hora',
+    'c_price': 'Precio unitario',
+    'c_cost': 'Coste unitario',
+    'c_status': 'Estado del pedido',
+    'c_customer_id': 'Código de cliente',
+    'c_order_time': 'Hora del pedido',
+})

@@ -710,3 +710,19 @@ FR.update({
 FR.update({
     'see_rows': 'Voir les lignes',
 })
+
+FR.update({
+    'any_col_filters': "Filtrer sur n'importe quelle colonne",
+    'any_col_hint': 'Chaque colonne reçoit le bon contrôle : une liste pour le texte court, une plage pour les nombres, une recherche pour le texte long.',
+    'col_contains': 'contient',
+    'any_col_none': 'Aucune autre colonne à filtrer ici.',
+})
+
+FR.update({
+    'c_hour': 'Heure',
+    'c_price': 'Prix unitaire',
+    'c_cost': 'Coût unitaire',
+    'c_status': 'Statut de la commande',
+    'c_customer_id': 'Code client',
+    'c_order_time': 'Heure de commande',
+})

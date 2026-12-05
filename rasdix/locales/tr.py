@@ -712,3 +712,19 @@ TR.update({
 TR.update({
     'see_rows': 'Satırları gör',
 })
+
+TR.update({
+    'any_col_filters': 'Herhangi bir sütuna göre filtrele',
+    'any_col_hint': 'Her sütun uygun denetimi alır: kısa metin için liste, sayılar için aralık, uzun metin için arama.',
+    'col_contains': 'içerir',
+    'any_col_none': 'Burada filtrelenecek başka sütun yok.',
+})
+
+TR.update({
+    'c_hour': 'Saat',
+    'c_price': 'Birim fiyat',
+    'c_cost': 'Birim maliyet',
+    'c_status': 'Sipariş durumu',
+    'c_customer_id': 'Müşteri kodu',
+    'c_order_time': 'Sipariş saati',
+})

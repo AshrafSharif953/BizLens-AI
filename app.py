@@ -523,13 +523,53 @@ def filter_bar(df: pd.DataFrame, key: str = "flt", compare: bool = True):
                 opts = sorted(df[col].dropna().astype(str).unique().tolist())
                 with cols[i]:
                     setattr(f, attr, st.multiselect(t(label), opts, key=f"{key}_{col}"))
+        with st.expander(t("any_col_filters"), expanded=False):
+            st.caption(t("any_col_hint"))
+            skip = {"date", "cancelled", "product", "city", "payment", "category", "month"}
+            alias = {"hour": "c_hour", "price": "c_price", "cost": "c_cost", "status": "c_status",
+                     "customer_id": "c_customer_id", "order_time": "c_order_time", "unit_price": "c_price",
+                     "unit_cost": "c_cost", "total": "c_revenue", "amount": "c_revenue"}
+
+            def col_label(col: str) -> str:
+                key = alias.get(col, f"c_{col}")
+                if key in i18n.EN:
+                    return t(key)
+                return col.replace("_", " ")
+            made = 0
+            for col in df.columns:
+                if col in skip or df[col].isna().all():
+                    continue
+                vals = df[col].dropna()
+                if pd.api.types.is_datetime64_any_dtype(df[col]):
+                    continue
+                if pd.api.types.is_numeric_dtype(df[col]):
+                    lo, hi = float(pd.to_numeric(vals, errors="coerce").min()), float(pd.to_numeric(vals, errors="coerce").max())
+                    if not np.isfinite(lo) or not np.isfinite(hi) or lo == hi:
+                        continue
+                    picked = st.slider(col_label(col), lo, hi, (lo, hi), key=f"{key}_ac_{col}")
+                    made += 1
+                    if picked[0] > lo or picked[1] < hi:
+                        f.extra[col] = ("range", (picked[0], picked[1]))
+                elif vals.astype(str).nunique() <= 40:
+                    opts = sorted(vals.astype(str).unique().tolist())
+                    picked = st.multiselect(col_label(col), opts, key=f"{key}_ac_{col}")
+                    made += 1
+                    if picked:
+                        f.extra[col] = ("in", picked)
+                else:
+                    txt = st.text_input(f"{col_label(col)} - {t('col_contains')}", key=f"{key}_ac_{col}")
+                    made += 1
+                    if txt.strip():
+                        f.extra[col] = ("contains", txt)
+            if not made:
+                st.caption(t("any_col_none"))
     out = apply_filters(df, f)
     prev = None
     if compare and cmp_on:
         pr = previous_period(df, f)
         if pr:
             base = apply_filters(df, Filters(start=pr[0], end=pr[1], products=f.products, cities=f.cities, payments=f.payments,
-                                             categories=f.categories, include_cancelled=f.include_cancelled))
+                                             categories=f.categories, include_cancelled=f.include_cancelled, extra=f.extra))
             prev = base if len(base) else None
     if out.empty:
         st.warning(t("no_data_filters"))
