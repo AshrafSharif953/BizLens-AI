@@ -736,3 +736,24 @@ ES.update({
     'choose_options': 'Elegir de la lista',
     'c_order_id': 'Código de pedido',
 })
+
+ES.update({
+    'nav_dashboards': 'Mis paneles',
+    'dash_title': 'Mis paneles',
+    'dash_sub': 'Crea tu vista: un gráfico, una dimensión y una medida, y se queda aquí.',
+    'dash_kind': 'Tipo de gráfico',
+    'dash_k_bars': 'Barras',
+    'dash_k_trend': 'Línea en el tiempo',
+    'dash_k_donut': 'Dona',
+    'dash_k_table': 'Tabla',
+    'dash_k_kpi': 'Un número',
+    'dash_dim': 'Agrupar por',
+    'dash_val': 'Medida',
+    'dash_top': 'Número de filas',
+    'dash_add': 'Añadir al panel',
+    'dash_saved': 'Guardado con el proyecto. Se abre igual la próxima vez.',
+    'dash_empty': 'Nada todavía. Añade tu primer gráfico.',
+    'dash_del': 'Quitar',
+    'dash_full': 'Máximo 12 gráficos.',
+    'dash_need': 'Elige una columna de agrupación y una medida.',
+})

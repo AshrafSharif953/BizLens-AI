@@ -733,3 +733,24 @@ TR.update({
     'choose_options': 'Listeden seç',
     'c_order_id': 'Sipariş kodu',
 })
+
+TR.update({
+    'nav_dashboards': 'Panolarım',
+    'dash_title': 'Panolarım',
+    'dash_sub': 'Kendi görünümünüzü kurun: grafik, boyut ve ölçü seçin; burada kalsın.',
+    'dash_kind': 'Grafik türü',
+    'dash_k_bars': 'Çubuklar',
+    'dash_k_trend': 'Zaman çizgisi',
+    'dash_k_donut': 'Halka',
+    'dash_k_table': 'Tablo',
+    'dash_k_kpi': 'Tek sayı',
+    'dash_dim': 'Grupla',
+    'dash_val': 'Ölçü',
+    'dash_top': 'Satır sayısı',
+    'dash_add': 'Panoya ekle',
+    'dash_saved': 'Projeyle kaydedilir. Bir dahaki açılışta aynı görünür.',
+    'dash_empty': 'Henüz boş. İlk grafiğinizi ekleyin.',
+    'dash_del': 'Kaldır',
+    'dash_full': 'En fazla 12 grafik.',
+    'dash_need': 'Bir gruplama sütunu ve ölçü seçin.',
+})

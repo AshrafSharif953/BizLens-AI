@@ -731,3 +731,24 @@ FR.update({
     'choose_options': 'Choisir dans la liste',
     'c_order_id': 'Code commande',
 })
+
+FR.update({
+    'nav_dashboards': 'Mes tableaux',
+    'dash_title': 'Mes tableaux',
+    'dash_sub': 'Créez votre vue : un graphique, une dimension et une mesure, et elle reste ici.',
+    'dash_kind': 'Type de graphique',
+    'dash_k_bars': 'Barres',
+    'dash_k_trend': 'Ligne dans le temps',
+    'dash_k_donut': 'Anneau',
+    'dash_k_table': 'Tableau',
+    'dash_k_kpi': 'Un chiffre',
+    'dash_dim': 'Regrouper par',
+    'dash_val': 'Mesure',
+    'dash_top': 'Nombre de lignes',
+    'dash_add': 'Ajouter au tableau',
+    'dash_saved': "Enregistré avec le projet. Il s'ouvre à l'identique la prochaine fois.",
+    'dash_empty': "Rien pour l'instant. Ajoutez votre premier graphique.",
+    'dash_del': 'Retirer',
+    'dash_full': '12 graphiques maximum.',
+    'dash_need': 'Choisissez une colonne de regroupement et une mesure.',
+})

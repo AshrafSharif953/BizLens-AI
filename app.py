@@ -16,6 +16,7 @@ from rasdix import anomaly as anom
 from rasdix import assistant as asst
 from rasdix import charts, cleaning, customers as cust, forecast as fc, i18n, brief, insights, llm, loader, metrics as mt, shop
 from rasdix import accounts, audit, bridge, debt, decisions, fx, health, peak, sources, store, trust
+from rasdix import dashboards as dash
 from rasdix import products as prod
 from rasdix import templates as tpl
 from rasdix import reports, schema, theme
@@ -24,7 +25,7 @@ from rasdix.filters import Filters, apply_filters, previous_period
 ROOT = Path(__file__).parent
 DEMOS = {"demo_store": "sample_store.csv", "demo_messy": "sample_messy.csv", "demo_arabic": "sample_store_ar.xlsx",
          "demo_expenses": "sample_expenses.csv"}
-PAGES = ["home", "data", "upload", "preview", "cleaning", "overview", "sales", "products", "customers", "insights", "assistant", "shop", "reports", "sources", "settings", "privacy"]
+PAGES = ["home", "data", "upload", "preview", "cleaning", "overview", "sales", "products", "customers", "insights", "dashboards", "assistant", "shop", "reports", "sources", "settings", "privacy"]
 NEEDS_DATA = set(PAGES) - {"home", "upload", "settings"}
 
 st.set_page_config(page_title="Rasdix | رصدكس", page_icon="🔍", layout="wide", initial_sidebar_state="auto")
@@ -1803,6 +1804,73 @@ def page_sources():
     st.caption(t("src_cloud"))
 
 
+def _dash_frame(df: pd.DataFrame, w: dict) -> pd.DataFrame:
+    """The one small table a widget draws: grouped by its dimension, measured by its value."""
+    dim, val = w["dim"], w["val"]
+    if w["kind"] == "trend" and "date" in df.columns:
+        s = df.set_index("date")[val].resample("MS").sum().reset_index()
+        return s.rename(columns={"date": "period", val: val})
+    g = df.groupby(dim, dropna=False)[val].sum().reset_index()
+    return g.sort_values(val, ascending=False).head(int(w.get("top", 10)))
+
+
+def page_dashboards():
+    st.title(t("dash_title"))
+    st.caption(t("dash_sub"))
+    if not need_data() or not _sales_only():
+        return
+    df, f, _ = filter_bar(frame(), "dw", compare=False)
+    if df.empty:
+        return
+    d, r = dark(), rtl()
+    user = project_user()
+    widgets = dash.load(user)
+    dims = [c for c in df.columns if not pd.api.types.is_numeric_dtype(df[c]) and c != "date"]
+    nums = [c for c in df.columns if pd.api.types.is_numeric_dtype(df[c])]
+    if not dims or not nums:
+        st.info(t("needs_data"))
+        return
+    with st.form("dash_add", clear_on_submit=True):
+        c1, c2, c3, c4 = st.columns([2, 2, 2, 1])
+        kind = c1.selectbox(t("dash_kind"), list(dash.KINDS), format_func=lambda k: t("dash_k_" + k), key="dw_kind")
+        dim = c2.selectbox(t("dash_dim"), dims, index=dims.index("product") if "product" in dims else 0, key="dw_dim")
+        val = c3.selectbox(t("dash_val"), nums, index=nums.index("revenue") if "revenue" in nums else 0, key="dw_val")
+        top = c4.number_input(t("dash_top"), 3, 30, 10, key="dw_top")
+        if st.form_submit_button(t("dash_add"), use_container_width=True):
+            if len(widgets) >= dash.MAX_WIDGETS:
+                st.warning(t("dash_full"))
+            else:
+                widgets.append({"kind": kind, "dim": dim, "val": val, "top": int(top), "title": ""})
+                dash.save(user, widgets)
+                st.rerun()
+    if not widgets:
+        st.info(t("dash_empty"))
+        return
+    st.caption(t("dash_saved"))
+    for i, w in enumerate(list(widgets)):
+        head, kill = st.columns([9, 1], vertical_alignment="center")
+        head.markdown(f"**{t('dash_k_' + w['kind'])} — {w['dim']} / {w['val']}**")
+        if kill.button(t("dash_del"), key=f"dw_del_{i}", use_container_width=True):
+            widgets.pop(i)
+            dash.save(user, widgets)
+            st.rerun()
+        try:
+            if w["kind"] == "kpi":
+                kpi_card(w["val"], M(df[w["val"]].sum()))
+            elif w["kind"] == "table":
+                tbl(_dash_frame(df, w), money=(w["val"],))
+            elif w["kind"] == "donut":
+                chart(charts.donut(_dash_frame(df, w), w["dim"], w["val"], "", d, r), f"dw_c_{i}")
+            elif w["kind"] == "trend":
+                tdf = _dash_frame(df, w)
+                labels = [i18n.month_label(x, lang()) for x in tdf["period"]] if "period" in tdf else None
+                chart(charts.trend(tdf, w["val"], "", d, r, labels=labels), f"dw_c_{i}")
+            else:
+                chart(charts.bars(_dash_frame(df, w), w["dim"], w["val"], "", d, r, top=int(w.get("top", 10))), f"dw_c_{i}")
+        except Exception as exc:  # a saved widget must never take the page down
+            st.caption(str(exc)[:80])
+
+
 def page_settings():
     st.title(t("settings_title"))
     c1, c2, c3 = st.columns(3)
@@ -1881,11 +1949,11 @@ def page_settings():
 PAGE_FUNCS = {"home": page_home, "data": page_data, "upload": page_upload, "preview": page_preview, "cleaning": page_cleaning, "overview": page_overview,
               "sales": page_sales, "products": page_products, "customers": page_customers, "insights": page_insights,
               "assistant": page_assistant, "shop": page_shop, "reports": page_reports, "sources": page_sources, "privacy": page_privacy,
-              "settings": page_settings}
+              "dashboards": page_dashboards, "settings": page_settings}
 NAV_KEYS = {"home": "nav_home", "data": "nav_data", "upload": "nav_upload", "preview": "nav_preview", "cleaning": "nav_cleaning", "overview": "nav_overview",
             "sales": "nav_sales", "products": "nav_products", "customers": "nav_customers", "insights": "nav_insights",
             "assistant": "nav_assistant", "shop": "nav_shop", "reports": "nav_reports", "sources": "nav_sources",
-            "settings": "nav_settings", "privacy": "nav_privacy"}
+            "settings": "nav_settings", "privacy": "nav_privacy", "dashboards": "nav_dashboards"}
 
 
 def nav_groups() -> list[tuple[str, list[str]]]:
@@ -1894,11 +1962,12 @@ def nav_groups() -> list[tuple[str, list[str]]]:
     analyze = ["overview"]
     if kind == "sales" or conf < 0.5:
         analyze += ["sales", "products", "customers"]
-    analyze.append("insights")
+    analyze += ["insights", "dashboards"]
     return [("start", ["home", "data"]), ("analyze", analyze), ("act", ["shop", "assistant", "reports"]),
             ("more", ["sources", "settings", "privacy"])]
 NAV_ICONS = {p: "" for p in ("home", "data", "upload", "preview", "cleaning", "overview", "sales", "products",
-                              "customers", "insights", "shop", "assistant", "reports", "sources", "settings", "privacy")}
+                              "customers", "insights", "dashboards", "shop", "assistant", "reports", "sources",
+                              "settings", "privacy")}
 
 
 def _pick(g):

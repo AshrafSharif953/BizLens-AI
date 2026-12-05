@@ -1054,6 +1054,48 @@ AR.update({
     'c_order_id': 'كود الطلب',
 })
 
+EN.update({
+    'nav_dashboards': 'My dashboards',
+    'dash_title': 'My dashboards',
+    'dash_sub': 'Build your own view: pick a chart, a dimension and a measure, and it stays here.',
+    'dash_kind': 'Chart type',
+    'dash_k_bars': 'Bars',
+    'dash_k_trend': 'Line over time',
+    'dash_k_donut': 'Donut',
+    'dash_k_table': 'Table',
+    'dash_k_kpi': 'One number',
+    'dash_dim': 'Group by',
+    'dash_val': 'Measure',
+    'dash_top': 'How many rows',
+    'dash_add': 'Add to the dashboard',
+    'dash_saved': 'Saved with the project. It opens the same way next time.',
+    'dash_empty': 'Nothing yet. Add your first chart above.',
+    'dash_del': 'Remove',
+    'dash_full': 'You can keep up to 12 charts.',
+    'dash_need': 'Pick a group-by column and a measure.',
+})
+
+AR.update({
+    'nav_dashboards': 'لوحاتي',
+    'dash_title': 'لوحاتي',
+    'dash_sub': 'اعمل شاشتك بنفسك: اختار نوع الرسم والعمود اللي تجمّع بيه والرقم اللي تقيسه، وتفضل محفوظة هنا.',
+    'dash_kind': 'نوع الرسم',
+    'dash_k_bars': 'أعمدة',
+    'dash_k_trend': 'خط زمني',
+    'dash_k_donut': 'دونات',
+    'dash_k_table': 'جدول',
+    'dash_k_kpi': 'رقم واحد',
+    'dash_dim': 'اجمع على',
+    'dash_val': 'الرقم',
+    'dash_top': 'عدد الصفوف',
+    'dash_add': 'ضيف للوحة',
+    'dash_saved': 'محفوظة في ملف المشروع، وبتفتح بنفس الشكل في المرة الجاية.',
+    'dash_empty': 'لسه فاضي. ضيف أول رسم من فوق.',
+    'dash_del': 'شيل',
+    'dash_full': 'أقصى عدد 12 رسمة.',
+    'dash_need': 'اختار عمود التجميع والرقم.',
+})
+
 LANG_NAMES = {"ar": "العربية", "en": "English", "fr": "Français", "es": "Español", "tr": "Türkçe"}
 
 
