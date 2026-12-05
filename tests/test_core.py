@@ -459,3 +459,5 @@ def test_detect_currency_from_the_file():
     assert schema.detect_currency(pd.DataFrame({"الإجمالي (ج.م)": [1, 2]})) == "EGP"
     assert schema.detect_currency(pd.DataFrame({"amount": ["$12", "$14"]})) == "USD"
     assert schema.detect_currency(pd.DataFrame({"amount": [1, 2]})) == ""
+    assert schema.detect_currency(pd.DataFrame({"product": ["Water Bottle", "Little Lamp"]})) == ""
+    assert schema.detect_currency(pd.DataFrame({"total": ["12 EGP"]})) == "EGP"

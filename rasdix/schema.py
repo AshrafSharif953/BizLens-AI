@@ -158,29 +158,38 @@ def date_order(df: pd.DataFrame, mapping: dict) -> dict:
     return {"state": "ambiguous", "dmy": 0, "mdy": 0, "sample": sample}
 
 
-CURRENCY_HINTS = (
-    ("EGP", ("ج.م", "ج م", "egp", "le ")), ("SAR", ("ر.س", "sar", "﷼")), ("AED", ("د.إ", "aed")),
-    ("USD", ("$", "usd")), ("EUR", ("€", "eur")), ("GBP", ("£", "gbp")), ("TRY", ("₺", "try", "tl")),
-    ("KWD", ("د.ك", "kwd")), ("QAR", ("ر.ق", "qar")),
+CURRENCY_SYMBOLS = (
+    ("EGP", ("ج.م", "ج م")), ("SAR", ("ر.س", "\ufdfc")), ("AED", ("د.إ",)), ("KWD", ("د.ك",)), ("QAR", ("ر.ق",)),
+    ("USD", ("$",)), ("EUR", ("\u20ac",)), ("GBP", ("\u00a3",)), ("TRY", ("\u20ba",)),
 )
+CURRENCY_CODES = ("EGP", "SAR", "AED", "USD", "EUR", "GBP", "TRY", "KWD", "QAR")
+
+
+def _currency_in(text: str) -> str:
+    for code, syms in CURRENCY_SYMBOLS:
+        if any(sym in text for sym in syms):
+            return code
+    low = text.lower()
+    for code in CURRENCY_CODES:                       # a code only counts as a whole word, so "Bottle" is not "tl"
+        if re.search(rf"(?<![a-z]){code.lower()}(?![a-z])", low):
+            return code
+    return ""
 
 
 def detect_currency(df: pd.DataFrame) -> str:
     """Guess the money unit from the file itself (column names, then the first text values). Never from the UI language."""
     if df is None or df.empty:
         return ""
-    hay = " ".join(str(c) for c in df.columns).lower()
-    for code, hints in CURRENCY_HINTS:
-        if any(h.strip() and h in hay for h in hints):
-            return code
+    hit = _currency_in(" ".join(str(c) for c in df.columns))
+    if hit:
+        return hit
     for c in df.columns:
         col = df[c].dropna()
         if col.empty or pd.api.types.is_numeric_dtype(col):
             continue
-        sample = " ".join(str(v) for v in col.head(50)).lower()
-        for code, hints in CURRENCY_HINTS:
-            if any(h.strip() and h in sample for h in hints):
-                return code
+        hit = _currency_in(" ".join(str(v) for v in col.head(50)))
+        if hit:
+            return hit
     return ""
 
 
