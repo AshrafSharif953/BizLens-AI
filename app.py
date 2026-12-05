@@ -253,7 +253,7 @@ def _sign_out():
 
 def auth_gate():
     """Sign in, or create the first account. Only shown once an accounts file exists."""
-    st.markdown(theme.css(dark(), rtl()), unsafe_allow_html=True)
+    st.markdown(theme.css(dark(), rtl(), i18n.tr(lang(), "menu_label")), unsafe_allow_html=True)
     codes = list(i18n.LANG_NAMES)
     _, corner = st.columns([4, 1])
     with corner:
@@ -958,6 +958,12 @@ def page_sales():
     freq = mt.pick_freq(df)
     ts = mt.time_series(df, freq, "revenue", trim=True)
     o = _orders_series(df, freq)
+    full = mt.time_series(df, freq, "revenue", trim=False)
+    o = o[o["period"].isin(ts["period"])]            # same periods as the revenue chart, no fake drop at the end
+    if "date" in df and df["date"].notna().any():
+        end = df["date"].max()
+        st.caption(t("data_through", d=_iso(i18n.month_label(end, lang()) if freq == "MS" else end.strftime("%Y-%m-%d")))
+                   + (" " + t("data_trimmed") if len(full) > len(ts) else ""))
     c1, c2 = st.columns(2)
     with c1:
         trend_fig(ts, "revenue", t("chart_revenue_trend"), "s_rev")
@@ -1181,7 +1187,7 @@ def page_customers():
 
 
 def page_insights():
-    st.title(t("insights_title"))
+    st.title(t("nav_insights"))
     if not need_data():
         return
     df, f, _ = filter_bar(frame(), "if", compare=False)
@@ -1286,9 +1292,12 @@ def bridge_section(df):
     pct = b["total"] / b["prev_rev"] * 100 if b["prev_rev"] else 0
     st.write(t("br_sub", prev=i18n.month_label(b["prev"], lang()), cur=i18n.month_label(b["cur"], lang()),
                total=_iso(M(b["total"])), pct=_iso(P(pct))))
-    fig = charts.bridge_deltas([t("br_volume"), t("br_price"), t("br_new"), t("br_lost")],
-                               [b["volume"], b["price"], b["new"], b["lost"]], "", M, dark=dark(), rtl=rtl())
+    fig = charts.bridge_waterfall([t("br_volume"), t("br_price"), t("br_new"), t("br_lost")],
+                                  [b["volume"], b["price"], b["new"], b["lost"]], b["prev_rev"], b["cur_rev"],
+                                  _iso(i18n.month_label(b["prev"], lang())), _iso(i18n.month_label(b["cur"], lang())),
+                                  "", M, dark=dark(), rtl=rtl())
     chart(fig, "br_deltas")
+    st.caption(t("br_axis_cut"))
     st.caption(t("br_ends", prev=_iso(M(b["prev_rev"])), cur=_iso(M(b["cur_rev"]))))
     if b["top_down"] and abs(b["top_down"][0][1]) > abs(b["total"]):
         st.caption(t("br_offset", big=_iso(M(abs(b["top_down"][0][1]))), net=_iso(M(abs(b["total"])))))
@@ -1379,7 +1388,9 @@ def hero_line(df):
     side = b["top_down"] if pct < 0 else b["top_up"]
     name = str(side[0][0]).strip() if side else ""
     if name and name.lower() not in ("nan", "none", "<na>", "nat"):
-        parts.append(t("hero_cause", name="\u2068" + name + "\u2069", v=_iso(M(abs(side[0][1])))))
+        big = abs(side[0][1]) > abs(b["total"]) * 1.05
+        k = ("hero_cause_part" if pct < 0 else "hero_cause_up_part") if big else "hero_cause"
+        parts.append(t(k, name="\u2068" + name + "\u2069", v=_iso(M(abs(side[0][1])))))
     else:
         # no single product explains the move: name another group that did, then the biggest step of the change,
         # so the reason slot is never left blank
@@ -1625,7 +1636,7 @@ def page_settings():
         st.caption(t("saved_note"))
         s1, s2, s3 = st.columns([3, 3, 1], vertical_alignment="center")
         s1.write(t("saved_rows", rows=f"{meta.get('rows', 0):,}", when=meta.get("saved_at", "-")))
-        s2.caption(t("saved_path", path=_iso(meta.get("path", ""))))
+        s2.caption(t("saved_local"))
         if s3.button(t("saved_delete"), key="del_project"):
             store.delete_project(project_user())
             log("saved_delete")
@@ -1644,7 +1655,19 @@ def page_settings():
         users_panel()
         st.subheader(t("audit_title"))
         st.caption(t("audit_note"))
-        rows = audit.events(15)
+        rows = audit.events(40)
+        merged = []                              # identical events in a row become one line with a count
+        for r in rows:
+            if merged and all(merged[-1][0].get(k) == r.get(k) for k in ("user", "action", "detail")):
+                merged[-1][1] += 1
+            else:
+                merged.append([r, 1])
+        rows = []
+        for r, n in merged[:15]:
+            r = dict(r)
+            if n > 1:
+                r["detail"] = (str(r.get("detail", "")) + f" ×{n}").strip()
+            rows.append(r)
         if rows:
             table = pd.DataFrame([{t("audit_time"): r.get("ts", ""), t("audit_user"): r.get("user", ""),
                                    t("audit_action"): _act_label(r.get("action")),
@@ -1724,7 +1747,7 @@ def main():
             st.markdown("---")
             st.caption(f"{t('auth_who')}: **{current_user()}** · {t('role_' + (current_role() or 'viewer'))}")
             st.button(t("auth_signout"), on_click=_sign_out, use_container_width=True)
-    st.markdown(theme.css(dark(), rtl()), unsafe_allow_html=True)
+    st.markdown(theme.css(dark(), rtl(), i18n.tr(lang(), "menu_label")), unsafe_allow_html=True)
     if S("page", "home") in ("home", "data"):
         restore_offer()
     if S("_restored"):

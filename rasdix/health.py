@@ -45,7 +45,13 @@ def health_score(df: pd.DataFrame) -> dict:
     mx = sum(p["max"] for p in parts)
     score = round(sum(p["points"] for p in parts) / mx * 100)
     level = "good" if score >= 75 else ("warn" if score >= 50 else "risk")
-    return {"score": int(score), "level": level, "parts": parts}
+    capped = False
+    if level == "good":
+        g = [p for p in parts if p["key"] == "h_growth"]
+        lose = [p for p in parts if p["key"] == "h_losing"]
+        if (g and g[0]["value"] is not None and g[0]["value"] < 0) or (lose and lose[0]["value"] and lose[0]["value"] > 0):
+            level, capped = "warn", True      # falling revenue or a product losing money: never labelled plain "good"
+    return {"score": int(score), "level": level, "parts": parts, "capped": capped}
 
 
 ACTIONS = {"losing_money": "act_losing", "low_margin": "act_thin", "declining": "act_declining"}

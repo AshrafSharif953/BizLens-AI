@@ -11,7 +11,7 @@ RED = "#E5484D"
 PALETTE = [BLUE, NAVY, GREEN, ORANGE, "#9B51E0", "#56CCF2", "#EB5757", "#6FCF97"]
 
 
-def css(dark: bool, rtl: bool) -> str:
+def css(dark: bool, rtl: bool, menu: str = "Menu") -> str:
     bg = "#0A1424" if dark else "#F5F8FC"
     card = "#12233D" if dark else "#FFFFFF"
     text = "#E8EEF8" if dark else "#0B1F3A"
@@ -35,6 +35,11 @@ html, body, [class*="css"], .stApp {{ font-family: 'Cairo', 'Inter', system-ui, 
 [data-testid="stSidebar"] [data-baseweb="select"] > div {{ background: rgba(255,255,255,.10) !important; border-color: rgba(255,255,255,.25) !important; }}
 [data-testid="stSidebar"] .stRadio label {{ padding: 6px 10px; border-radius: 10px; }}
 [data-testid="stSidebar"] .stRadio label:hover {{ background: rgba(255,255,255,.08); }}
+[data-testid="stSidebar"] [data-testid="stRadioOption"] > div > div:first-child:not([data-testid]) {{ display: none !important; }}
+[data-testid="stSidebar"] [data-testid="stRadioOption"]:has(input:checked) {{ background: rgba(255,255,255,.16); font-weight: 700; }}
+[data-testid="stExpandSidebarButton"] {{ background: {NAVY}; border-radius: 12px; padding: 8px 14px; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; gap: 8px; }}
+[data-testid="stExpandSidebarButton"] * {{ color: #fff !important; fill: #fff !important; }}
+[data-testid="stExpandSidebarButton"]::after {{ content: "{menu}"; color: #fff; font-weight: 700; }}
 h1, h2, h3, h4, p, label, span, div {{ color: inherit; }}
 h1 {{ font-weight: 800; letter-spacing: -0.01em; }}
 .bl-card {{ background: {card}; border: 1px solid {border}; border-radius: 16px; padding: 16px 18px; box-shadow: 0 1px 2px rgba(11,31,58,.05); margin-bottom: 12px; }}

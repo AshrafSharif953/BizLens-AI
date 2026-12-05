@@ -605,3 +605,22 @@ TR.update({
 })
 
 TR.update({"goal_fmt": "Hedef rakamla: {v}"})
+
+TR.update({
+    'hero_cause_part': 'En büyük düşüş: {name} ({v}), kısmen başkaları tarafından dengelendi.',
+    'hero_cause_up_part': 'En büyük artış: {name} ({v}), kısmen başkaları tarafından dengelendi.',
+    'menu_label': 'Menü',
+})
+
+TR.update({
+    'data_through': 'Veriler {d} tarihine kadar.',
+    'data_trimmed': 'Son dönem eksik, bu yüzden grafikler onu dışarıda bırakır ve sahte bir düşüş göstermez.',
+})
+
+TR.update({
+    'br_axis_cut': 'Ölçek sıfırdan değil en düşük değerin yakınından başlar, böylece adımlar okunur.',
+})
+
+TR.update({
+    'saved_local': 'Yalnızca bu makinede saklanır.',
+})

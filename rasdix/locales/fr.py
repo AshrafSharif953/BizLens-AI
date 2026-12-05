@@ -603,3 +603,22 @@ FR.update({
 })
 
 FR.update({"goal_fmt": "Objectif en clair : {v}"})
+
+FR.update({
+    'hero_cause_part': "Plus forte baisse : {name} ({v}), en partie compensée par d'autres.",
+    'hero_cause_up_part': "Plus forte hausse : {name} ({v}), en partie compensée par d'autres.",
+    'menu_label': 'Menu',
+})
+
+FR.update({
+    'data_through': "Données jusqu'au {d}.",
+    'data_trimmed': "La dernière période est incomplète : les courbes l'écartent pour ne pas montrer une fausse baisse.",
+})
+
+FR.update({
+    'br_axis_cut': "L'échelle commence près de la valeur la plus basse, pas à zéro, pour que les étapes restent lisibles.",
+})
+
+FR.update({
+    'saved_local': 'Conservé sur cet appareil uniquement.',
+})

@@ -608,3 +608,22 @@ ES.update({
 })
 
 ES.update({"goal_fmt": "Objetivo en claro: {v}"})
+
+ES.update({
+    'hero_cause_part': 'Mayor caída: {name} ({v}), compensada en parte por otros.',
+    'hero_cause_up_part': 'Mayor subida: {name} ({v}), compensada en parte por otros.',
+    'menu_label': 'Menú',
+})
+
+ES.update({
+    'data_through': 'Datos hasta el {d}.',
+    'data_trimmed': 'El último periodo está incompleto: los gráficos lo omiten para no mostrar una caída falsa.',
+})
+
+ES.update({
+    'br_axis_cut': 'La escala empieza cerca del valor más bajo, no en cero, para que se vean los pasos.',
+})
+
+ES.update({
+    'saved_local': 'Guardado solo en este equipo.',
+})

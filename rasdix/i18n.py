@@ -356,7 +356,7 @@ AR = {
     "days_title": "أحسن أيام الأسبوع", "flag_slow": "بطيء", "flag_fast": "سريع", "flag_normal": "عادي",
     "c_sold_recent": "اتباع (30 يوم)", "c_days_since_sale": "أيام من آخر بيع", "c_flag": "الحالة", "c_reorder_7d": "إعادة طلب (أسبوع)",
     "nav_customers": "عملاؤك (مين المخلص ومين بيسيبك)", "nav_assistant": "اسأل عن متجرك", "nav_reports": "التقارير", "nav_settings": "الإعدادات",
-    "nav_insights": "إيه اللي اتغير فجأة وإيه المتوقع",
+    "nav_insights": "إيه اللي اتغير وإيه الجاي",
     "language": "اللغة", "theme_dark": "الوضع الليلي", "currency": "رمز العملة", "currency_help": "يظهر بجانب القيم المالية، مثل ج.م أو $.",
     "hero_sub": "حوّل ملفات مبيعاتك الخام لإجابات وقرارات واضحة. مجاني للاستخدام الداخلي في أي شركة، وبيشتغل عندك مش عند حد تاني.",
     "start": "ابدأ التحليل", "try_sample": "جرّب البيانات التجريبية", "go_upload": "ارفع ملفي",
@@ -798,6 +798,44 @@ from .locales.fr import FR  # noqa: E402
 from .locales.tr import TR  # noqa: E402
 
 STRINGS = {"en": EN, "ar": AR, "fr": FR, "es": ES, "tr": TR}
+EN.update({
+    'hero_cause_part': 'Biggest drop: {name} ({v}), partly offset by others.',
+    'hero_cause_up_part': 'Biggest gain: {name} ({v}), partly offset by others.',
+    'menu_label': 'Menu',
+})
+
+AR.update({
+    'hero_cause_part': 'أكبر نزول: {name} ({v})، وفي منتجات تانية عوّضت جزء منه.',
+    'hero_cause_up_part': 'أكبر زيادة: {name} ({v})، وفي منتجات تانية قلّلتها.',
+    'menu_label': 'القائمة',
+})
+
+EN.update({
+    'data_through': 'Data through {d}.',
+    'data_trimmed': 'The last period is incomplete, so the trend charts leave it out and do not show a false drop.',
+})
+
+AR.update({
+    'data_through': 'البيانات لحد {d}.',
+    'data_trimmed': 'آخر فترة ناقصة، فالرسوم بتستبعدها عشان ما تظهرش نزول مش حقيقي.',
+})
+
+EN.update({
+    'br_axis_cut': 'The bar scale starts near the lowest value, not at zero, so the steps are readable.',
+})
+
+AR.update({
+    'br_axis_cut': 'مقياس الأعمدة بيبدأ قريب من أقل رقم مش من الصفر، عشان الخطوات تبان.',
+})
+
+EN.update({
+    'saved_local': 'Kept on this machine only.',
+})
+
+AR.update({
+    'saved_local': 'محفوظ على الجهاز ده بس.',
+})
+
 LANG_NAMES = {"ar": "العربية", "en": "English", "fr": "Français", "es": "Español", "tr": "Türkçe"}
 
 

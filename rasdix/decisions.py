@@ -74,4 +74,13 @@ def rank(df: pd.DataFrame, raw: pd.DataFrame | None = None, max_items: int = 5) 
                                      "field": s["group_field"]}})
 
     items.sort(key=lambda x: x["amount"], reverse=True)
+    # colour follows the money: the share of total revenue at stake decides red / orange / blue,
+    # so a bigger amount is never shown milder than a smaller one
+    total = float(live["revenue"].sum()) if "revenue" in live else 0.0
+    if total > 0:
+        for it in items:
+            if it["level"] == "good":
+                continue
+            share = it["amount"] / total
+            it["level"] = "risk" if share >= 0.05 else ("warn" if share >= 0.01 else "info")
     return items[:max_items]

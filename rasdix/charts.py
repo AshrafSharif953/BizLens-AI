@@ -157,6 +157,35 @@ def _plain(s: str) -> str:
     return "".join(c for c in s if c not in "\u2066\u2067\u2068\u2069")
 
 
+def bridge_waterfall(labels, deltas, start, end, start_label, end_label, title: str, fmt, dark=False, rtl=False) -> go.Figure:
+    """A real bridge: first month, the four steps, last month. The value axis is cut to the range the bars use
+    (a note under the chart says so) so the steps stay readable next to the two totals. The value axis is
+    never mirrored: numbers run left to right in Arabic too."""
+    deltas = list(deltas)
+    run = [float(start)]
+    for d in deltas:
+        run.append(run[-1] + float(d))
+    lo, hi = min(run + [float(end)]), max(run + [float(end)])
+    pad = max((hi - lo) * 0.25, abs(hi) * 0.01, 1.0)
+    cats = [str(start_label)] + [str(c) for c in labels] + [str(end_label)]
+    vals = [float(start)] + [float(d) for d in deltas] + [float(end)]
+    cats = [c + "<br>" + str(fmt(v)) for c, v in zip(cats, vals)]
+    names = [str(i) for i in range(len(cats))]
+    fig = go.Figure(go.Waterfall(
+        orientation="h", measure=["absolute"] + ["relative"] * len(deltas) + ["total"],
+        x=[float(start)] + [float(d) for d in deltas] + [float(end)], y=names, cliponaxis=False,
+        connector=dict(line=dict(color="#9FB0CC", width=1)),
+        increasing=dict(marker=dict(color=GREEN)), decreasing=dict(marker=dict(color=RED)),
+        totals=dict(marker=dict(color=NAVY))))
+    fig.update_yaxes(tickmode="array", tickvals=names, ticktext=cats, automargin=True, autorange="reversed",
+                     tickfont=dict(size=12))
+    fig.update_xaxes(range=[lo - pad, hi + pad])
+    fig.update_layout(title=title, showlegend=False)
+    _style(fig, dark, 360, rtl)
+    fig.update_layout(margin=dict(l=200, r=16, t=20, b=10))
+    return fig
+
+
 def bridge_deltas(labels, deltas, title: str, fmt, dark=False, rtl=False) -> go.Figure:
     """The four steps of the bridge on their own scale.
 
