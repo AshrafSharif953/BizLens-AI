@@ -423,14 +423,17 @@ def trend_fig(ts: pd.DataFrame, value: str, title: str, key: str, **kw):
     return chart(charts.trend(ts, value, title, dark(), rtl(), labels=labels, tickvals=ticks, **kw), key)
 
 
+PLOT_CFG = {"displayModeBar": False, "displaylogo": False}   # no floating toolbar over the page
+
+
 def chart(fig, key: str, select: bool = False):
     """Draw a chart. With select=True a click on a bar returns that point (or None)."""
     if fig is None:
         return None
     if not select:
-        st.plotly_chart(fig, use_container_width=True, key=key, config={"displaylogo": False})
+        st.plotly_chart(fig, use_container_width=True, key=key, config=PLOT_CFG)
         return None
-    ev = st.plotly_chart(fig, use_container_width=True, key=key, config={"displaylogo": False}, on_select="rerun", selection_mode="points")
+    ev = st.plotly_chart(fig, use_container_width=True, key=key, config=PLOT_CFG, on_select="rerun", selection_mode="points")
     try:
         pts = ev.selection.points
     except Exception:
