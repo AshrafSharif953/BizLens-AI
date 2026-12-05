@@ -58,7 +58,7 @@ pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-59 tests cover schema detection, cleaning, metrics, anomalies, forecasting, assistant guardrails, report generation, i18n completeness, and formula-injection safety.
+The test suite (run `python -m pytest -q`, about 160 tests; CI runs it on every build and fails the build if one fails) covers schema detection, cleaning, metrics, anomalies, forecasting, assistant guardrails, report generation, i18n completeness, and formula-injection safety.
 
 ## Project structure
 

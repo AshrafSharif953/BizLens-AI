@@ -456,7 +456,7 @@ FR.update({
     "flt_off": "commandes annulées masquées",
     "src_none_loaded": "Aucune source enregistrée. Les données affichées viennent directement d'un fichier.",
     "src_adv": "Avancé : chemins, variables d'environnement et requêtes",
-    "dark_where": "Le mode sombre est dans la barre latérale", "src_pick": "Choisir le fichier", "src_picked": "Pret a enregistrer : {name}",
+    "dark_where": "Le mode sombre est dans la barre latérale", "blank_cur_warn": "{n} lignes sans devise. Elles restent hors des totaux tant que vous n'indiquez pas leur devise.", "blank_cur_pick": "Traiter les lignes sans devise comme", "blank_cur_leave": "Les laisser de côté", "src_pick": "Choisir le fichier", "src_picked": "Pret a enregistrer : {name}",
     "dec_sub": "Classés par l'argent en jeu, pas par ordre de règle.",
     "dec_losing": "Produits à perte : {n}. Le pire : {name}, {loss}. Corrigez le prix ou le coût, ou arrêtez la vente.",
     "dec_cancel": "Les commandes annulées valaient {amount}. Cherchez le moyen de paiement ou la ville où les annulations se concentrent.",

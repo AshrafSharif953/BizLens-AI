@@ -23,7 +23,7 @@ for name in os.listdir("data"):
 
 binaries = []
 hiddenimports = []
-for pkg in ("streamlit", "plotly", "altair", "pyarrow", "duckdb", "sklearn",
+for pkg in ("streamlit", "plotly", "altair", "pyarrow",
             "reportlab", "openpyxl", "arabic_reshaper", "bidi", "sqlalchemy",
             "pandas", "numpy", "PIL"):
     try:
@@ -45,7 +45,7 @@ import check_bundle as _cb0
 # collect_submodules("rasdix") returned nothing in the isolated child (project not on its path),
 # so list the modules straight from the source tree
 hiddenimports += _cb0.required_modules(os.path.abspath("."))
-for meta in ("streamlit", "plotly", "pandas", "numpy", "duckdb", "altair", "pyarrow"):
+for meta in ("streamlit", "plotly", "pandas", "numpy", "altair", "pyarrow"):
     try:
         datas += copy_metadata(meta)
     except Exception:
@@ -59,7 +59,7 @@ a = Analysis(
     hiddenimports=hiddenimports,
     hookspath=[],
     runtime_hooks=[],
-    excludes=["tkinter", "matplotlib.tests", "pytest", "tests"],
+    excludes=["tkinter", "matplotlib.tests", "pytest", "tests", "duckdb", "sklearn", "scipy"],   # none of the three is imported by the app
     noarchive=False,
 )
 pyz = PYZ(a.pure)

@@ -24,6 +24,20 @@ def _canon_text(s: pd.Series) -> pd.Series:
     return s.astype("string").str.strip().str.lower().str.replace(r"\s+", " ", regex=True)
 
 
+_RETURN_WORDS = ("return", "refund", "مرتجع", "مرتجعات", "مسترجع", "استرجاع", "ارجاع", "إرجاع", "رد")
+
+
+def _return_like(df: pd.DataFrame) -> pd.Series:
+    """True for rows that are a genuine return: a return/refund status, or revenue and quantity both negative."""
+    out = pd.Series(False, index=df.index)
+    if "status" in df:
+        st_ = df["status"].astype("string").str.lower().fillna("")
+        out |= st_.map(lambda v: any(w in v for w in _RETURN_WORDS)).astype(bool)
+    if "revenue" in df and "quantity" in df:
+        out |= (df["revenue"] < 0) & (df["quantity"] < 0)
+    return out
+
+
 def detect_issues(frame: pd.DataFrame) -> list[Issue]:
     issues: list[Issue] = []
     n = len(frame)
@@ -57,7 +71,7 @@ def detect_issues(frame: pd.DataFrame) -> list[Issue]:
     # unrealistic numbers
     for c in ("price", "revenue", "quantity"):
         if c in frame:
-            neg = int((frame[c] < 0).sum())
+            neg = int(((frame[c] < 0) & ~_return_like(frame)).sum())   # genuine returns are not data errors
             zero = int((frame[c] == 0).sum())
             if neg:
                 issues.append(Issue("negative_values", neg, c))
@@ -134,9 +148,14 @@ def apply_cleaning(frame: pd.DataFrame, actions: dict) -> tuple[pd.DataFrame, li
         log.append(f"drop_missing_revenue:{before - len(df)}")
     mode = actions.get("fix_negative")
     if mode in ("abs", "drop"):
+        # a return is real money going back, not a typo: rows that look like returns keep their sign
+        is_return = _return_like(df)
         for c in ("price", "revenue", "quantity"):
             if c in df:
-                neg = df[c] < 0
+                neg = (df[c] < 0) & ~is_return
+                kept = int(((df[c] < 0) & is_return).sum())
+                if kept:
+                    log.append(f"kept_returns:{c}:{kept}")
                 if neg.any():
                     if mode == "abs":
                         df.loc[neg, c] = df.loc[neg, c].abs()

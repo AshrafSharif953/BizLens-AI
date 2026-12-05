@@ -40,11 +40,17 @@ def _design(idx: pd.DatetimeIndex, t0: int, freq: str, k: int) -> np.ndarray:
 
 def _fit_predict(y: pd.Series, horizon: int, freq: str):
     X = _design(y.index, 0, freq, len(y))
-    beta, *_ = np.linalg.lstsq(X, y.values, rcond=None)
+    # recent periods count more: a straight line over a long history misses level shifts and slow cycles
+    n = len(y)
+    half_life = {"D": 56, "W": 12, "MS": 9}.get(freq, 12)
+    w = np.sqrt(0.5 ** ((n - 1 - np.arange(n)) / max(min(half_life, n / 2), 3)))
+    beta, *_ = np.linalg.lstsq(X * w[:, None], y.values * w, rcond=None)
     fitted = X @ beta
     resid = y.values - fitted
-    dof = max(len(y) - X.shape[1], 1)
-    sigma = float(np.sqrt((resid ** 2).sum() / dof))
+    # the band comes from the recent misses, so it stays honest when the model drifts
+    recent = resid[-max(min(n // 2, half_life * 2), X.shape[1] + 1):]
+    dof = max(len(recent) - 1, 1)
+    sigma = float(np.sqrt((recent ** 2).sum() / dof))
     step = {"D": pd.Timedelta(days=1), "W": pd.Timedelta(weeks=1)}.get(freq)
     fidx = (pd.date_range(y.index[-1] + step, periods=horizon, freq=freq) if step is not None
             else pd.date_range(y.index[-1] + pd.offsets.MonthBegin(1), periods=horizon, freq="MS"))

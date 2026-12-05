@@ -312,6 +312,8 @@ def to_number(series: pd.Series) -> pd.Series:
     s = series.astype("string").str.strip()
     trans = str.maketrans("٠١٢٣٤٥٦٧٨٩٫٬", "0123456789.,")
     s = s.map(lambda v: v.translate(trans) if isinstance(v, str) else v)
+    # accounting style: (1,234.50) or ($1,234.50) is a negative number
+    paren = s.str.contains(r"^\s*[^\d()]*\(\s*[^()]*\d[^()]*\)[^\d()]*$", regex=True, na=False)
     s = s.str.replace(r"[^\d,.\-]", "", regex=True)
     # "1,234.50" -> 1234.50 ; "1.234,50" -> 1234.50 ; "12,5" -> 12.5
     def fix(v):
@@ -329,7 +331,8 @@ def to_number(series: pd.Series) -> pd.Series:
             return float(v)
         except ValueError:
             return np.nan
-    return pd.to_numeric(s.map(fix), errors="coerce")
+    out = pd.to_numeric(s.map(fix), errors="coerce")
+    return out.where(~paren, -out.abs())
 
 
 def standardize(df: pd.DataFrame, mapping: dict[str, str | None], dayfirst: bool | None = None) -> pd.DataFrame:

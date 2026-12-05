@@ -461,7 +461,7 @@ ES.update({
     "flt_off": "pedidos cancelados ocultos",
     "src_none_loaded": "No hay fuentes guardadas. Los datos que ves se cargaron directamente de un archivo.",
     "src_adv": "Avanzado: rutas, variables de entorno y consultas",
-    "dark_where": "El modo oscuro está en la barra lateral", "src_pick": "Elegir el archivo", "src_picked": "Listo para guardar: {name}",
+    "dark_where": "El modo oscuro está en la barra lateral", "blank_cur_warn": "{n} filas sin moneda. Quedan fuera de los totales hasta que indique su moneda.", "blank_cur_pick": "Tratar las filas sin moneda como", "blank_cur_leave": "Dejarlas fuera", "src_pick": "Elegir el archivo", "src_picked": "Listo para guardar: {name}",
     "dec_sub": "Ordenadas por el dinero en juego, no por orden de regla.",
     "dec_losing": "Productos con pérdidas: {n}. El peor: {name}, {loss}. Corrija el precio o el coste, o deje de venderlo.",
     "dec_cancel": "Los pedidos cancelados valían {amount}. Busque el medio de pago o la ciudad donde se concentran.",

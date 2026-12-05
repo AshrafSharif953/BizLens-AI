@@ -99,13 +99,23 @@ def one_currency(df: pd.DataFrame | None) -> pd.DataFrame | None:
     codes = df["currency"].fillna("").astype(str)
     if not cur or not codes.ne("").any():
         return df
-    keep = codes.eq("") | codes.eq(cur)
+    # rows with no currency are never silently counted: they stay out until the user says what they are
+    assume = S("blank_currency_as", "")
+    keep = codes.eq(cur) | (codes.eq("") & bool(assume) & (assume == cur))
     return df[keep] if keep.any() else df
 
 
 def currency_notice():
     """Say which currencies the file holds and let the user pick the one the numbers are in."""
     curmap = S("currencies") or {}
+    _fa = frame_all()
+    if _fa is not None and "currency" in _fa and curmap and not S("_blank_cur_shown"):
+        _blank = int(_fa["currency"].fillna("").astype(str).eq("").sum())
+        if _blank:
+            st.session_state["_blank_cur_shown"] = True
+            st.warning(t("blank_cur_warn", n=f"{_blank:,}"))
+            st.selectbox(t("blank_cur_pick"), [""] + sorted(curmap), key="blank_currency_as",
+                         format_func=lambda c: t("blank_cur_leave") if not c else c)
     if len(curmap) < 2 or S("_cur_notice_shown"):
         return
     st.session_state["_cur_notice_shown"] = True
@@ -2110,6 +2120,7 @@ def _pick(g):
 def main():
     init_state()
     st.session_state["_cur_notice_shown"] = False   # one currency notice per run, whatever tabs render
+    st.session_state["_blank_cur_shown"] = False
     if not current_user() and accounts.has_users():
         auth_gate()
         return

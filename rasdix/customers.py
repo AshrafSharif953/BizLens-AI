@@ -78,6 +78,10 @@ def rfm(df: pd.DataFrame, today: pd.Timestamp | None = None) -> pd.DataFrame:
         "monetary": g["revenue"].sum(),
     })
 
+    t = t.dropna(subset=["recency", "monetary"])      # a customer with no valid date cannot be scored
+    if t.empty:
+        return pd.DataFrame()
+
     def score(s: pd.Series, ascending: bool) -> pd.Series:
         r = s.rank(method="first", ascending=ascending, pct=True)
         return np.ceil(r * 5).clip(1, 5).astype(int)
