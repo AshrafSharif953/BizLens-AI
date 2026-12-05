@@ -22,6 +22,7 @@ Arabic (Egyptian tone), English, French, Spanish and Turkish UI, dark and light 
 - **Forecasting** — simple, honest next-period forecasts with confidence bands and a clear warning when the data is too thin.
 - **Reports** — one-click PDF, Excel, and CSV exports, safe against spreadsheet formula injection.
 - **Decisions** — variance bridge (why revenue changed), what-if scenarios, decision tracker, debt tracker with reminder text, one-page executive brief PDF, data quality check, and a "why this score" breakdown.
+- **Templates for other file types** — an expenses or invoices file gets its own overview (total amount, records, average, month-on-month change, biggest groups by category) instead of a sales dashboard; sales-only pages say so plainly when the file is another kind.
 - **Customization** — 5 complete languages (ar, en, fr, es, tr: every UI string translated, Arabic right-to-left), dark/light, per-page filters, Cairo and Inter fonts.
 
 ## Privacy

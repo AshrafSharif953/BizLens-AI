@@ -79,6 +79,26 @@ def build() -> pd.DataFrame:
     return df
 
 
+def expenses() -> pd.DataFrame:
+    """A vendor expenses file: invoices and payments, not sales."""
+    erng = np.random.default_rng(11)
+    vendors = ["Cairo Paper Co", "Delta Packaging", "Nile Logistics", "Smart Ads", "Fresh Foods", "Tech Supplies",
+               "City Rent", "Power Utility", "Clean Pro", "Print House"]
+    cats = ["Packaging", "Marketing", "Logistics", "Rent", "Utilities", "Salaries", "IT", "Maintenance"]
+    days = pd.date_range("2025-01-01", "2025-12-31")
+    rows, inv = [], 90000
+    for _ in range(520):
+        d = days[erng.integers(0, len(days))]
+        inv += 1
+        v = vendors[erng.integers(0, len(vendors))]
+        c = cats[erng.integers(0, len(cats))]
+        amount = float(round(erng.gamma(2.0, 900.0) + 250, 2))
+        status = "Paid" if erng.random() < 0.72 else ("Due" if erng.random() < 0.6 else "Overdue")
+        rows.append((f"INV-{inv}", d.date().isoformat(), v, c, amount, status))
+    return (pd.DataFrame(rows, columns=["invoice_no", "date", "vendor", "category", "amount", "status"])
+            .sort_values("date").reset_index(drop=True))
+
+
 def messy(df: pd.DataFrame) -> pd.DataFrame:
     """A small, dirty copy for the cleaning demo."""
     m = df.sample(600, random_state=1).copy().reset_index(drop=True)
@@ -96,6 +116,7 @@ if __name__ == "__main__":
     (ROOT / "data").mkdir(exist_ok=True)
     d.to_csv(ROOT / "data" / "sample_store.csv", index=False)
     messy(d).to_csv(ROOT / "data" / "sample_messy.csv", index=False)
+    expenses().to_csv(ROOT / "data" / "sample_expenses.csv", index=False)
     ar = d.rename(columns={"order_id": "رقم الطلب", "date": "التاريخ", "order_time": "وقت الطلب", "product": "المنتج", "category": "الفئة", "quantity": "الكمية",
                            "unit_price": "السعر", "revenue": "الإجمالي", "cost": "التكلفة", "customer_id": "العميل",
                            "city": "المدينة", "payment_method": "طريقة الدفع", "status": "الحالة"})

@@ -17,11 +17,13 @@ from rasdix import assistant as asst
 from rasdix import charts, cleaning, customers as cust, forecast as fc, i18n, brief, insights, llm, loader, metrics as mt, shop
 from rasdix import bridge, debt, health, peak, trust
 from rasdix import products as prod
+from rasdix import templates as tpl
 from rasdix import reports, schema, theme
 from rasdix.filters import Filters, apply_filters, previous_period
 
 ROOT = Path(__file__).parent
-DEMOS = {"demo_store": "sample_store.csv", "demo_messy": "sample_messy.csv", "demo_arabic": "sample_store_ar.xlsx"}
+DEMOS = {"demo_store": "sample_store.csv", "demo_messy": "sample_messy.csv", "demo_arabic": "sample_store_ar.xlsx",
+         "demo_expenses": "sample_expenses.csv"}
 PAGES = ["home", "upload", "preview", "cleaning", "overview", "sales", "products", "customers", "insights", "assistant", "shop", "reports", "settings"]
 NEEDS_DATA = set(PAGES) - {"home", "upload", "settings"}
 
@@ -49,6 +51,11 @@ def t(key: str, **kw) -> str:
 
 def M(v) -> str:
     return i18n.fmt_money(v, S("currency", ""), lang())
+
+
+def P(v) -> str:
+    """Percentages need the interface language too, or the sign and the % swap places in Arabic."""
+    return i18n.fmt_pct(v, lang=lang())
 
 
 def rtl() -> bool:
@@ -120,7 +127,7 @@ def tbl(df: pd.DataFrame, money: tuple = (), pct: tuple = (), height: int | None
         if c in money:
             d[c] = d[c].map(M)
         elif c in pct or c in ("margin_pct", "change_pct"):
-            d[c] = d[c].map(lambda v: i18n.fmt_pct(v))
+            d[c] = d[c].map(lambda v: P(v))
         elif pd.api.types.is_float_dtype(d[c]):
             d[c] = d[c].round(1)
         elif pd.api.types.is_datetime64_any_dtype(d[c]):
@@ -281,7 +288,7 @@ def page_upload():
                 st.session_state["upload_sig"] = sig
     st.markdown("---")
     st.markdown(f"**{t('try_sample')}**")
-    cols = st.columns(3)
+    cols = st.columns(len(DEMOS))
     for i, key in enumerate(DEMOS):
         if cols[i].button(t(key), key=f"demo_{key}", use_container_width=True):
             _load_demo(key)
@@ -472,9 +479,61 @@ def health_card(df):
         st.dataframe(pd.DataFrame(rows)[["", t("why_val"), t("why_pts"), t("why_tip")]], hide_index=True, use_container_width=True)
 
 
+def _kind() -> tuple[str, float]:
+    raw = S("raw")
+    if raw is None:
+        return "sales", 0.0
+    return schema.detect_kind(raw.columns)
+
+
+def _sales_only() -> bool:
+    """False (with an explanation) when the file is clearly not sales data."""
+    kind, conf = _kind()
+    if kind == "sales" or conf < 0.5:
+        return True
+    st.info(t("tpl_sales_only", kind=t("kind_" + kind)))
+    return False
+
+
+def template_overview(kind: str, df: pd.DataFrame, raw: pd.DataFrame):
+    """A page that fits the file: the figures and sections that matter for this kind of data."""
+    s = tpl.summary(df, raw)
+    st.caption(t("tpl_kind_line", kind=t("kind_" + kind)))
+    vals = {"money": (t("tpl_money"), M(s["money"]) if s["money"] is not None else "-"),
+            "records": (t("tpl_records"), f"{s['records']:,}"),
+            "avg": (t("tpl_avg"), M(s["avg"]) if s["avg"] is not None else "-"),
+            "change": (t("tpl_change"), P(s["change"]) if s["change"] is not None else t("growth_na"))}
+    keys = [k for k in tpl.template(kind)["kpis"] if k in vals]
+    cols = st.columns(len(keys))
+    for col, k in zip(cols, keys):
+        lbl, val = vals[k]
+        with col:
+            kpi_card(lbl, val)
+    if s["last"] is not None:
+        st.caption(t("as_of_line", d=f"{s['last']:%Y-%m-%d}"))
+    for sec in tpl.template(kind)["sections"]:
+        if sec == "monthly":
+            m = tpl.monthly(df)
+            if not m.empty:
+                chart(charts.trend(m, "revenue", t("tpl_monthly"), dark(), rtl()), "tpl_monthly")
+        elif sec == "top" and s["group_field"] and not s["top"].empty:
+            field = s["group_field"]
+            head = t(f"f_{field}") if f"f_{field}" in i18n.EN else str(field)
+            st.subheader(t("tpl_top", field=head))
+            d = pd.DataFrame({t("tpl_group"): s["top"]["group"],
+                              t("tpl_amount"): [M(v) for v in s["top"]["amount"]],
+                              t("tpl_share"): [P(v * 100) for v in s["top"]["share"]]})
+            tbl(d)
+    st.caption(t("tpl_generic_note"))
+
+
 def page_overview():
     st.title(t("overview_title"))
     if not need_data():
+        return
+    _k, _conf = _kind()
+    if _k != "sales" and _conf >= 0.5:
+        template_overview(_k, frame(), S("raw"))
         return
     df, f, prev = filter_bar(frame())
     if df.empty:
@@ -495,10 +554,10 @@ def page_overview():
              "profit": (t("k_profit"), M(k["profit"]) if not np.isnan(k["profit"]) else "-", deltas.get("profit")),
              "orders": (t("k_orders"), f"{k['orders']:,}", deltas.get("orders")),
              "aov": (t("k_aov"), M(k["aov"]), deltas.get("aov")),
-             "margin": (t("k_margin"), i18n.fmt_pct(k["margin"]), None),
+             "margin": (t("k_margin"), P(k["margin"]), None),
              "customers": (t("k_customers"), f"{k['customers']:,}" if k["customers"] is not None else "-", deltas.get("customers")),
-             "cancel": (t("k_cancel"), i18n.fmt_pct(k["cancel_rate"]), None),
-             "growth": (t("k_growth"), i18n.fmt_pct(growth) if not np.isnan(growth) else t("growth_na"), None if np.isnan(growth) else growth)}
+             "cancel": (t("k_cancel"), P(k["cancel_rate"]), None),
+             "growth": (t("k_growth"), P(growth) if not np.isnan(growth) else t("growth_na"), None if np.isnan(growth) else growth)}
     notes = insights.chart_notes(df)
     with st.container(border=True):
         hero_line(df)
@@ -560,7 +619,7 @@ def page_overview():
 
 def page_sales():
     st.title(t("sales_title"))
-    if not need_data():
+    if not need_data() or not _sales_only():
         return
     df, f, prev = filter_bar(frame(), "sf", compare=False)
     if df.empty:
@@ -588,7 +647,7 @@ def page_sales():
         chart(charts.bars(ph, "hour", "revenue", t("peak_chart"), dark(), rtl(), horizontal=False, top=24), "s_peak")
         s = peak.summary(df)
         if s is not None:
-            st.caption(t("peak_caption", hour=f"{s['peak_hour']:02d}:00", share=i18n.fmt_pct(s["peak_share"] * 100),
+            st.caption(t("peak_caption", hour=f"{s['peak_hour']:02d}:00", share=P(s["peak_share"] * 100),
                          quiet=f"{s['quiet_hour']:02d}:00"))
         best = peak.best_slot(df)
         if best is not None:
@@ -597,7 +656,7 @@ def page_sales():
         dpf = peak.dayparts_frame(df)
         if not dpf.empty:
             tbl(pd.DataFrame({t("peak_dayparts"): [t(k) for k in dpf["dp"]],
-                              t("peak_share_col"): [i18n.fmt_pct(v * 100) for v in dpf["share"]]}))
+                              t("peak_share_col"): [P(v * 100) for v in dpf["share"]]}))
     else:
         st.caption(t("peak_none"))
     if "city" in df and "month" in df:
@@ -637,7 +696,7 @@ def page_sales():
 
 def page_products():
     st.title(t("products_title"))
-    if not need_data():
+    if not need_data() or not _sales_only():
         return
     df, f, _ = filter_bar(frame(), "pf", compare=False)
     if df.empty:
@@ -664,7 +723,7 @@ def page_products():
         st.subheader(t("action_title"))
         st.caption(t("action_sub"))
         cols = [(t("c_product"), list(pa["product"])),
-                (t("col_problem"), ["{} ({})".format(t("prob_" + r), i18n.fmt_pct(v) if r != "losing_money" else M(v)) for r, v in zip(pa["reason"], pa["value"])]),
+                (t("col_problem"), ["{} ({})".format(t("prob_" + r), P(v) if r != "losing_money" else M(v)) for r, v in zip(pa["reason"], pa["value"])]),
                 (t("col_action"), [t(x) for x in pa["action"]])]
         if rtl():
             cols = cols[::-1]
@@ -709,7 +768,7 @@ def page_products():
 
 def page_customers():
     st.title(t("customers_title"))
-    if not need_data():
+    if not need_data() or not _sales_only():
         return
     df, f, _ = filter_bar(frame(), "cf", compare=False)
     if df.empty:
@@ -726,11 +785,11 @@ def page_customers():
         with cols[1]:
             kpi_card(t("cust_repeat"), f"{rs['repeat']:,}")
         with cols[2]:
-            kpi_card(t("cust_repeat_rate"), i18n.fmt_pct(rs["repeat_rate"]))
+            kpi_card(t("cust_repeat_rate"), P(rs["repeat_rate"]))
         with cols[3]:
             kpi_card(t("cust_avg"), M(rs["avg_spend"]))
         with cols[4]:
-            kpi_card(t("cust_top10"), i18n.fmt_pct(rs["top10_share"]))
+            kpi_card(t("cust_top10"), P(rs["top10_share"]))
         c1, c2 = st.columns(2)
         with c1:
             st.subheader(t("cust_top"))

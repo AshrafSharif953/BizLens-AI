@@ -437,3 +437,15 @@ TR.update({
     "det_encoding": "Dosya kodlaması: {enc}",
     "det_currency": "Dosyada bulunan para birimi: {cur}",
 })
+
+TR.update({
+    "demo_expenses": "Demo: gider dosyası",
+    "tpl_kind_line": "Bu sayfa bu dosya türü için hazırlandı: {kind}.",
+    "tpl_money": "Toplam tutar", "tpl_records": "Kayıtlar", "tpl_avg": "Kayıt başına ortalama",
+    "tpl_change": "Önceki aya göre değişim",
+    "tpl_monthly": "Aya göre tutar",
+    "tpl_top": "{field} göre en büyük gruplar",
+    "tpl_group": "Grup", "tpl_amount": "Tutar", "tpl_share": "Pay",
+    "tpl_generic_note": "Buradaki her rakam dosyanızdan hesaplanır. Hiçbir şey tahmin edilmez veya gönderilmez.",
+    "tpl_sales_only": "Bu sayfa satış verisini analiz eder. Dosyanız {kind} görünüyor, bu yüzden satış bölümleri gizlendi.",
+})

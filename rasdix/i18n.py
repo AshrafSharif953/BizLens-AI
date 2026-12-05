@@ -232,6 +232,18 @@ EN.update({
     "det_currency": "Currency found in the file: {cur}",
 })
 
+EN.update({
+    "demo_expenses": "Demo: expenses file",
+    "tpl_kind_line": "This page is built for this file type: {kind}.",
+    "tpl_money": "Total amount", "tpl_records": "Records", "tpl_avg": "Average per record",
+    "tpl_change": "Change vs previous month",
+    "tpl_monthly": "Amount by month",
+    "tpl_top": "Biggest groups by {field}",
+    "tpl_group": "Group", "tpl_amount": "Amount", "tpl_share": "Share",
+    "tpl_generic_note": "Every figure here is computed from your file. Nothing is estimated or sent anywhere.",
+    "tpl_sales_only": "This page analyses sales data. Your file looks like {kind}, so the sales sections are hidden.",
+})
+
 AR = {
     "app_name": "Rasdix | رصدكس", "tagline": "شوف شغلك بوضوح",
     "nav_home": "الرئيسية", "nav_upload": "رفع البيانات", "nav_preview": "معاينة البيانات", "nav_cleaning": "تنظيف البيانات",
@@ -462,6 +474,18 @@ AR.update({
     "det_currency": "العملة اللي في الملف: {cur}",
 })
 
+AR.update({
+    "demo_expenses": "تجربة: ملف مصروفات",
+    "tpl_kind_line": "الصفحة دي متظبطة على نوع الملف: {kind}.",
+    "tpl_money": "إجمالي المبلغ", "tpl_records": "عدد السجلات", "tpl_avg": "المتوسط للسجل",
+    "tpl_change": "التغيير عن الشهر اللي فات",
+    "tpl_monthly": "المبلغ حسب الشهر",
+    "tpl_top": "أكبر المجموعات حسب {field}",
+    "tpl_group": "المجموعة", "tpl_amount": "المبلغ", "tpl_share": "النسبة",
+    "tpl_generic_note": "كل رقم هنا محسوب من ملفك. مفيش تقديرات ومفيش حاجة بتتبعت لأي مكان.",
+    "tpl_sales_only": "الصفحة دي بتحلل بيانات مبيعات. ملفك شكله {kind}، فالأقسام الخاصة بالمبيعات متخفية.",
+})
+
 from .locales.es import ES  # noqa: E402
 from .locales.fr import FR  # noqa: E402
 from .locales.tr import TR  # noqa: E402
@@ -516,6 +540,11 @@ def _isolate(s: str) -> str:
     return "\u2067" + s + "\u2069"
 
 
+def _isolate_ltr(s: str) -> str:
+    """A pure number that must stay left-to-right inside Arabic, like -3.7% or 2025-01-01."""
+    return "\u2066" + s + "\u2069"
+
+
 def fmt_money(v, currency: str = "", lang: str = "en") -> str:
     if v is None or (isinstance(v, float) and math.isnan(v)):
         return "-"
@@ -538,7 +567,7 @@ def fmt_pct(v, decimals: int = 1, lang: str = "en") -> str:
     if v is None or (isinstance(v, float) and math.isnan(v)):
         return "-"
     out = _num(v, decimals) + "%"
-    return _isolate(out) if lang == "ar" else out
+    return _isolate_ltr(out) if lang == "ar" else out
 
 
 def fmt_delta(v) -> str:

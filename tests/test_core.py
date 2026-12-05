@@ -336,7 +336,8 @@ def test_number_formatting_is_bidi_safe():
     assert ar.startswith("\u2067") and ar.endswith("\u2069")
     assert "ج.م" in ar and "-" not in ar and "\u2212" in ar
     pct = i18n.fmt_pct(-5.4, lang="ar")
-    assert pct.startswith("\u2067") and "\u2212" in pct and "-" not in pct
+    # a percentage is a pure number, so it is isolated left-to-right: -5.4% must not become 5.4%-
+    assert pct.startswith("\u2066") and pct.endswith("\u2069") and "\u2212" in pct and "-" not in pct
     # English stays plain
     assert i18n.fmt_money(250000, "EGP", "en") == "250 K EGP"
     assert i18n.fmt_pct(-5.4) == "\u22125.4%"
@@ -461,3 +462,28 @@ def test_detect_currency_from_the_file():
     assert schema.detect_currency(pd.DataFrame({"amount": [1, 2]})) == ""
     assert schema.detect_currency(pd.DataFrame({"product": ["Water Bottle", "Little Lamp"]})) == ""
     assert schema.detect_currency(pd.DataFrame({"total": ["12 EGP"]})) == "EGP"
+
+
+# ---- templates for files that are not sales
+def test_template_summary_on_expenses_file():
+    from pathlib import Path as _P
+    from rasdix import templates
+    raw = pd.read_csv(_P(__file__).resolve().parents[1] / "data" / "sample_expenses.csv")
+    kind, conf = schema.detect_kind(raw.columns)
+    assert kind == "invoices" and conf >= 0.5
+    fr = schema.standardize(raw, schema.detect_mapping(raw))
+    s = templates.summary(fr, raw)
+    assert s["records"] == len(raw)
+    assert s["money"] > 0
+    assert s["group_field"] == "category"
+    assert not s["top"].empty
+    assert s["top"]["amount"].is_monotonic_decreasing
+
+
+def test_template_monthly_and_change():
+    from rasdix import templates
+    d = pd.DataFrame({"date": pd.to_datetime(["2025-01-05", "2025-01-20", "2025-02-05", "2025-02-20"]),
+                      "revenue": [100.0, 100.0, 150.0, 150.0], "cancelled": [False] * 4})
+    m = templates.monthly(d)
+    assert len(m) == 2
+    assert round(templates.change(d), 1) == 50.0

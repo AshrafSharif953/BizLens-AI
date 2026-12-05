@@ -435,3 +435,15 @@ FR.update({
     "det_encoding": "Encodage du fichier : {enc}",
     "det_currency": "Devise trouvée dans le fichier : {cur}",
 })
+
+FR.update({
+    "demo_expenses": "Démo : fichier de dépenses",
+    "tpl_kind_line": "Cette page est faite pour ce type de fichier : {kind}.",
+    "tpl_money": "Montant total", "tpl_records": "Enregistrements", "tpl_avg": "Moyenne par enregistrement",
+    "tpl_change": "Variation vs mois précédent",
+    "tpl_monthly": "Montant par mois",
+    "tpl_top": "Principaux groupes par {field}",
+    "tpl_group": "Groupe", "tpl_amount": "Montant", "tpl_share": "Part",
+    "tpl_generic_note": "Chaque chiffre est calculé à partir de votre fichier. Rien n'est estimé ni envoyé.",
+    "tpl_sales_only": "Cette page analyse des ventes. Votre fichier ressemble à {kind}, donc les sections de vente sont masquées.",
+})

@@ -1,0 +1,521 @@
+invoice_no,date,vendor,category,amount,status
+INV-90226,2025-01-01,Cairo Paper Co,Utilities,1387.15,Paid
+INV-90070,2025-01-01,City Rent,Packaging,2009.3,Overdue
+INV-90067,2025-01-01,Nile Logistics,Marketing,1705.8,Paid
+INV-90332,2025-01-01,Clean Pro,Packaging,1675.22,Paid
+INV-90135,2025-01-01,Fresh Foods,Maintenance,1273.12,Overdue
+INV-90301,2025-01-05,Smart Ads,Maintenance,2592.28,Due
+INV-90073,2025-01-05,Cairo Paper Co,Maintenance,2460.52,Paid
+INV-90420,2025-01-06,City Rent,Salaries,1001.28,Due
+INV-90208,2025-01-06,Clean Pro,IT,2002.52,Paid
+INV-90149,2025-01-07,Nile Logistics,Salaries,802.16,Due
+INV-90078,2025-01-08,City Rent,Logistics,371.41,Paid
+INV-90096,2025-01-08,Smart Ads,IT,3927.42,Due
+INV-90189,2025-01-10,Tech Supplies,Logistics,1694.64,Paid
+INV-90222,2025-01-13,City Rent,Utilities,2550.31,Paid
+INV-90033,2025-01-13,Nile Logistics,IT,5042.8,Paid
+INV-90493,2025-01-13,Power Utility,Salaries,628.94,Paid
+INV-90130,2025-01-14,Print House,Salaries,4810.88,Paid
+INV-90026,2025-01-15,Delta Packaging,Logistics,1984.27,Paid
+INV-90123,2025-01-16,Fresh Foods,Utilities,1471.37,Paid
+INV-90154,2025-01-17,Tech Supplies,Utilities,4014.78,Paid
+INV-90106,2025-01-17,Tech Supplies,IT,1336.24,Due
+INV-90510,2025-01-17,Cairo Paper Co,Utilities,1467.35,Paid
+INV-90473,2025-01-18,Delta Packaging,Packaging,977.37,Paid
+INV-90012,2025-01-20,Cairo Paper Co,Logistics,2565.02,Paid
+INV-90047,2025-01-20,Nile Logistics,IT,1281.73,Paid
+INV-90187,2025-01-22,Delta Packaging,Salaries,2353.02,Paid
+INV-90461,2025-01-22,Print House,IT,1405.13,Paid
+INV-90334,2025-01-22,Nile Logistics,Utilities,1292.15,Due
+INV-90447,2025-01-23,Clean Pro,Utilities,2840.76,Due
+INV-90063,2025-01-24,Power Utility,IT,2094.1,Paid
+INV-90378,2025-01-25,Smart Ads,IT,1029.08,Paid
+INV-90192,2025-01-25,Print House,Salaries,2974.15,Paid
+INV-90350,2025-01-25,Cairo Paper Co,Salaries,4839.7,Paid
+INV-90046,2025-01-25,Power Utility,Maintenance,2215.66,Paid
+INV-90068,2025-01-25,City Rent,Utilities,1962.02,Paid
+INV-90516,2025-01-26,Power Utility,Salaries,2858.12,Paid
+INV-90233,2025-01-27,Delta Packaging,Logistics,1383.48,Due
+INV-90377,2025-01-27,Delta Packaging,Utilities,590.51,Paid
+INV-90124,2025-01-27,Nile Logistics,Salaries,3871.18,Paid
+INV-90489,2025-01-29,Nile Logistics,Rent,2991.38,Overdue
+INV-90156,2025-01-29,Power Utility,Packaging,1849.07,Paid
+INV-90263,2025-01-29,Smart Ads,IT,2568.63,Paid
+INV-90166,2025-01-30,Print House,Packaging,1103.3,Paid
+INV-90153,2025-02-01,Delta Packaging,IT,2675.18,Paid
+INV-90380,2025-02-02,Clean Pro,Utilities,2404.72,Due
+INV-90487,2025-02-02,Print House,Utilities,1149.46,Paid
+INV-90379,2025-02-03,Power Utility,IT,1694.51,Due
+INV-90411,2025-02-04,Tech Supplies,Salaries,1191.95,Due
+INV-90323,2025-02-04,Clean Pro,Utilities,2033.5,Paid
+INV-90457,2025-02-05,Tech Supplies,IT,2242.55,Paid
+INV-90410,2025-02-05,City Rent,Packaging,5254.69,Paid
+INV-90167,2025-02-06,Nile Logistics,Utilities,3700.83,Paid
+INV-90129,2025-02-07,Nile Logistics,Utilities,629.08,Paid
+INV-90424,2025-02-07,Smart Ads,Marketing,1896.11,Paid
+INV-90305,2025-02-07,City Rent,Rent,2859.17,Paid
+INV-90325,2025-02-08,Tech Supplies,Salaries,1534.59,Paid
+INV-90019,2025-02-09,Cairo Paper Co,Utilities,4287.22,Due
+INV-90295,2025-02-09,Print House,Salaries,1432.51,Paid
+INV-90285,2025-02-10,Smart Ads,Packaging,3726.99,Paid
+INV-90501,2025-02-11,Power Utility,Logistics,2533.35,Paid
+INV-90484,2025-02-11,Power Utility,Maintenance,6269.49,Paid
+INV-90126,2025-02-11,Nile Logistics,Marketing,529.3,Paid
+INV-90403,2025-02-13,Power Utility,Salaries,3348.63,Paid
+INV-90204,2025-02-14,Clean Pro,Marketing,1584.55,Due
+INV-90406,2025-02-14,Cairo Paper Co,Packaging,4161.84,Paid
+INV-90075,2025-02-15,Cairo Paper Co,Logistics,5612.54,Paid
+INV-90272,2025-02-15,Nile Logistics,Packaging,5854.75,Paid
+INV-90095,2025-02-15,Nile Logistics,IT,3121.92,Due
+INV-90111,2025-02-17,City Rent,IT,515.92,Paid
+INV-90084,2025-02-18,Cairo Paper Co,Salaries,1642.45,Paid
+INV-90432,2025-02-18,Tech Supplies,Marketing,2052.27,Paid
+INV-90001,2025-02-18,Delta Packaging,IT,3670.41,Paid
+INV-90335,2025-02-19,Smart Ads,Maintenance,666.0,Due
+INV-90165,2025-02-19,Tech Supplies,Maintenance,741.06,Paid
+INV-90044,2025-02-20,Delta Packaging,Rent,1845.6,Due
+INV-90498,2025-02-21,Fresh Foods,Marketing,2227.94,Due
+INV-90431,2025-02-22,Smart Ads,Utilities,814.44,Paid
+INV-90022,2025-02-22,Tech Supplies,Packaging,697.59,Due
+INV-90500,2025-02-24,Fresh Foods,Marketing,2298.11,Paid
+INV-90169,2025-02-24,Cairo Paper Co,Rent,3629.25,Paid
+INV-90288,2025-02-25,Clean Pro,Salaries,1760.55,Paid
+INV-90105,2025-02-26,Fresh Foods,Packaging,2203.32,Due
+INV-90116,2025-02-28,Delta Packaging,IT,1188.46,Paid
+INV-90094,2025-03-01,Clean Pro,Salaries,2398.37,Paid
+INV-90440,2025-03-01,Smart Ads,Logistics,4874.19,Paid
+INV-90060,2025-03-03,Clean Pro,Packaging,1517.98,Paid
+INV-90115,2025-03-03,Print House,Rent,2182.93,Paid
+INV-90453,2025-03-06,Smart Ads,Logistics,1456.08,Due
+INV-90291,2025-03-06,Nile Logistics,IT,3172.02,Paid
+INV-90136,2025-03-06,Smart Ads,Logistics,1109.95,Paid
+INV-90264,2025-03-09,Smart Ads,Utilities,1734.33,Paid
+INV-90090,2025-03-10,City Rent,Utilities,1883.81,Paid
+INV-90279,2025-03-11,Delta Packaging,Rent,3322.69,Overdue
+INV-90458,2025-03-11,Power Utility,IT,3555.13,Paid
+INV-90016,2025-03-11,Print House,Salaries,4942.03,Paid
+INV-90512,2025-03-12,Fresh Foods,Marketing,1228.54,Paid
+INV-90155,2025-03-12,Smart Ads,IT,1409.41,Paid
+INV-90074,2025-03-14,City Rent,Utilities,1661.61,Paid
+INV-90290,2025-03-14,Tech Supplies,Logistics,728.14,Paid
+INV-90103,2025-03-15,Power Utility,Marketing,3224.07,Paid
+INV-90010,2025-03-15,Power Utility,Logistics,1901.75,Due
+INV-90006,2025-03-16,Print House,Utilities,1269.66,Due
+INV-90435,2025-03-16,Clean Pro,Packaging,868.05,Due
+INV-90133,2025-03-19,Delta Packaging,Salaries,4553.19,Paid
+INV-90469,2025-03-20,Cairo Paper Co,Rent,3599.37,Due
+INV-90394,2025-03-20,Print House,Salaries,3756.33,Paid
+INV-90396,2025-03-21,Fresh Foods,Salaries,2202.56,Paid
+INV-90276,2025-03-23,Clean Pro,Packaging,1613.27,Paid
+INV-90027,2025-03-23,Smart Ads,Maintenance,2164.01,Paid
+INV-90373,2025-03-24,Print House,Packaging,831.34,Paid
+INV-90359,2025-03-24,Cairo Paper Co,Packaging,907.62,Paid
+INV-90098,2025-03-25,Power Utility,Packaging,2516.46,Paid
+INV-90362,2025-03-26,Print House,Rent,973.5,Paid
+INV-90162,2025-03-26,Power Utility,Salaries,1169.2,Paid
+INV-90414,2025-03-26,Delta Packaging,Marketing,1382.49,Paid
+INV-90158,2025-03-27,Print House,Rent,1053.31,Paid
+INV-90303,2025-03-30,Delta Packaging,Packaging,2858.36,Paid
+INV-90017,2025-03-31,Smart Ads,Rent,858.03,Paid
+INV-90404,2025-03-31,Power Utility,Logistics,1912.14,Paid
+INV-90099,2025-03-31,Fresh Foods,Rent,2752.05,Paid
+INV-90064,2025-03-31,Tech Supplies,Rent,560.78,Paid
+INV-90250,2025-03-31,Clean Pro,Utilities,3061.6,Paid
+INV-90076,2025-04-01,Delta Packaging,Logistics,3323.1,Paid
+INV-90508,2025-04-01,Fresh Foods,IT,4440.16,Paid
+INV-90297,2025-04-01,Cairo Paper Co,Marketing,1270.75,Overdue
+INV-90367,2025-04-03,Nile Logistics,Salaries,650.57,Paid
+INV-90282,2025-04-03,Fresh Foods,Maintenance,2551.44,Overdue
+INV-90170,2025-04-03,Smart Ads,Logistics,5953.92,Paid
+INV-90518,2025-04-04,City Rent,Packaging,999.04,Paid
+INV-90400,2025-04-04,Cairo Paper Co,IT,3108.76,Paid
+INV-90212,2025-04-04,Delta Packaging,Utilities,1670.33,Paid
+INV-90018,2025-04-05,Print House,Rent,3828.06,Paid
+INV-90043,2025-04-05,Clean Pro,IT,3232.52,Paid
+INV-90036,2025-04-05,Cairo Paper Co,Utilities,1901.32,Overdue
+INV-90223,2025-04-07,Cairo Paper Co,Utilities,1613.59,Paid
+INV-90218,2025-04-07,Cairo Paper Co,Logistics,4099.57,Overdue
+INV-90148,2025-04-07,Clean Pro,Rent,1875.44,Due
+INV-90089,2025-04-09,Print House,Maintenance,1626.12,Paid
+INV-90298,2025-04-10,Smart Ads,Utilities,3071.38,Paid
+INV-90464,2025-04-11,Clean Pro,Rent,1401.66,Due
+INV-90391,2025-04-11,Nile Logistics,Utilities,2555.04,Paid
+INV-90328,2025-04-12,Tech Supplies,IT,2398.69,Paid
+INV-90455,2025-04-12,Fresh Foods,Marketing,1718.66,Due
+INV-90008,2025-04-12,Nile Logistics,Marketing,2476.02,Due
+INV-90466,2025-04-13,Delta Packaging,IT,3103.3,Overdue
+INV-90235,2025-04-13,City Rent,Maintenance,1783.62,Paid
+INV-90363,2025-04-13,Nile Logistics,Marketing,1756.79,Overdue
+INV-90302,2025-04-13,Smart Ads,Maintenance,1299.75,Due
+INV-90234,2025-04-16,Smart Ads,Packaging,1305.64,Due
+INV-90300,2025-04-16,Nile Logistics,Marketing,729.03,Paid
+INV-90216,2025-04-17,Nile Logistics,Logistics,1403.84,Paid
+INV-90474,2025-04-17,Power Utility,Marketing,5310.59,Due
+INV-90454,2025-04-18,Smart Ads,Utilities,4167.34,Paid
+INV-90387,2025-04-18,Tech Supplies,IT,1336.8,Due
+INV-90037,2025-04-18,City Rent,Salaries,1860.61,Paid
+INV-90517,2025-04-19,Print House,Packaging,1370.8,Due
+INV-90244,2025-04-19,Print House,IT,2434.36,Paid
+INV-90428,2025-04-20,Fresh Foods,Salaries,3574.04,Paid
+INV-90241,2025-04-21,Power Utility,Marketing,2559.91,Due
+INV-90069,2025-04-22,Tech Supplies,Salaries,1698.82,Paid
+INV-90503,2025-04-25,Nile Logistics,Salaries,2515.44,Paid
+INV-90352,2025-04-26,Smart Ads,Utilities,3079.19,Paid
+INV-90057,2025-04-27,City Rent,Salaries,746.62,Paid
+INV-90349,2025-04-29,Smart Ads,Packaging,4172.47,Paid
+INV-90449,2025-04-29,Clean Pro,Utilities,1373.05,Overdue
+INV-90081,2025-04-29,Smart Ads,IT,2411.76,Paid
+INV-90179,2025-04-29,Smart Ads,Marketing,5366.57,Paid
+INV-90211,2025-05-01,Fresh Foods,IT,754.12,Paid
+INV-90093,2025-05-01,Print House,Salaries,1246.04,Paid
+INV-90339,2025-05-01,Tech Supplies,Packaging,1333.56,Paid
+INV-90248,2025-05-04,Tech Supplies,Rent,1000.9,Due
+INV-90171,2025-05-04,Tech Supplies,Logistics,393.41,Paid
+INV-90085,2025-05-05,Fresh Foods,Salaries,2309.11,Paid
+INV-90274,2025-05-06,Fresh Foods,IT,1689.83,Paid
+INV-90338,2025-05-06,Cairo Paper Co,Logistics,808.83,Paid
+INV-90220,2025-05-08,Tech Supplies,Salaries,760.25,Due
+INV-90401,2025-05-10,City Rent,Maintenance,3345.46,Due
+INV-90127,2025-05-10,Fresh Foods,Utilities,6287.83,Paid
+INV-90113,2025-05-10,Fresh Foods,Salaries,904.97,Paid
+INV-90415,2025-05-10,Nile Logistics,Utilities,1817.13,Paid
+INV-90239,2025-05-10,Smart Ads,Salaries,1486.69,Paid
+INV-90381,2025-05-11,Tech Supplies,Salaries,1278.78,Paid
+INV-90409,2025-05-11,Clean Pro,Salaries,5610.59,Paid
+INV-90024,2025-05-11,Nile Logistics,Marketing,618.36,Paid
+INV-90206,2025-05-11,Delta Packaging,Packaging,1741.78,Overdue
+INV-90025,2025-05-13,Nile Logistics,Packaging,2554.81,Paid
+INV-90163,2025-05-14,Cairo Paper Co,IT,3955.85,Paid
+INV-90054,2025-05-14,Cairo Paper Co,Salaries,3325.91,Paid
+INV-90268,2025-05-16,City Rent,Packaging,970.76,Paid
+INV-90238,2025-05-16,Fresh Foods,Salaries,1408.75,Paid
+INV-90150,2025-05-18,Cairo Paper Co,Logistics,1607.48,Paid
+INV-90321,2025-05-19,Delta Packaging,Salaries,3657.61,Paid
+INV-90353,2025-05-20,City Rent,IT,669.22,Paid
+INV-90311,2025-05-22,Fresh Foods,Marketing,1065.0,Paid
+INV-90080,2025-05-23,Nile Logistics,Logistics,2349.6,Paid
+INV-90393,2025-05-23,Cairo Paper Co,Utilities,2295.18,Paid
+INV-90347,2025-05-23,Smart Ads,Packaging,1679.1,Paid
+INV-90514,2025-05-23,Power Utility,Packaging,931.57,Due
+INV-90397,2025-05-24,Clean Pro,Salaries,2347.58,Overdue
+INV-90174,2025-05-24,Print House,IT,916.81,Paid
+INV-90028,2025-05-25,Print House,Utilities,1163.48,Paid
+INV-90388,2025-05-26,Cairo Paper Co,Rent,3941.77,Due
+INV-90195,2025-05-26,Smart Ads,Maintenance,3061.7,Paid
+INV-90020,2025-05-28,Cairo Paper Co,Salaries,4435.11,Due
+INV-90178,2025-05-29,Cairo Paper Co,Logistics,2400.27,Paid
+INV-90229,2025-05-29,Clean Pro,Logistics,1066.3,Paid
+INV-90181,2025-05-30,City Rent,Maintenance,1475.33,Paid
+INV-90227,2025-05-30,City Rent,Marketing,3748.8,Paid
+INV-90194,2025-05-30,Nile Logistics,Maintenance,2187.07,Paid
+INV-90452,2025-05-30,Fresh Foods,Rent,1996.6,Paid
+INV-90438,2025-06-01,Print House,Marketing,3050.06,Overdue
+INV-90015,2025-06-02,Clean Pro,Utilities,2568.79,Paid
+INV-90175,2025-06-03,Tech Supplies,IT,2363.56,Paid
+INV-90217,2025-06-04,Clean Pro,Maintenance,6603.54,Paid
+INV-90182,2025-06-06,Clean Pro,Maintenance,859.29,Paid
+INV-90185,2025-06-07,Print House,Maintenance,2454.28,Due
+INV-90213,2025-06-08,Smart Ads,Rent,1373.19,Due
+INV-90513,2025-06-08,Fresh Foods,Packaging,4900.69,Paid
+INV-90460,2025-06-09,Delta Packaging,Salaries,4431.91,Paid
+INV-90315,2025-06-09,Power Utility,Utilities,1704.05,Overdue
+INV-90224,2025-06-09,Power Utility,Marketing,3104.16,Paid
+INV-90087,2025-06-09,Fresh Foods,Packaging,990.73,Paid
+INV-90197,2025-06-12,Clean Pro,Packaging,2621.91,Due
+INV-90316,2025-06-13,Fresh Foods,Logistics,758.13,Overdue
+INV-90437,2025-06-14,Tech Supplies,Utilities,633.48,Paid
+INV-90427,2025-06-14,Delta Packaging,IT,1954.27,Paid
+INV-90368,2025-06-15,Smart Ads,Rent,1478.75,Paid
+INV-90275,2025-06-17,Delta Packaging,Packaging,1217.59,Paid
+INV-90306,2025-06-18,Print House,IT,2001.53,Paid
+INV-90426,2025-06-18,Clean Pro,Logistics,2252.3,Paid
+INV-90173,2025-06-18,City Rent,IT,898.57,Paid
+INV-90465,2025-06-19,Print House,Maintenance,3996.38,Paid
+INV-90091,2025-06-19,Smart Ads,Maintenance,741.0,Paid
+INV-90470,2025-06-19,Smart Ads,Marketing,2272.61,Due
+INV-90346,2025-06-21,Cairo Paper Co,Packaging,752.29,Due
+INV-90271,2025-06-22,City Rent,Utilities,1379.24,Due
+INV-90164,2025-06-24,Power Utility,Salaries,1750.08,Paid
+INV-90287,2025-06-25,Smart Ads,IT,1119.87,Paid
+INV-90376,2025-06-25,Power Utility,Logistics,1075.62,Paid
+INV-90114,2025-06-25,Clean Pro,Maintenance,2390.76,Paid
+INV-90395,2025-06-26,Nile Logistics,Logistics,1615.13,Paid
+INV-90207,2025-06-29,Delta Packaging,IT,2058.15,Due
+INV-90042,2025-07-01,Clean Pro,Packaging,584.45,Paid
+INV-90245,2025-07-01,Clean Pro,Utilities,796.83,Paid
+INV-90451,2025-07-02,Smart Ads,IT,2015.94,Paid
+INV-90422,2025-07-02,Delta Packaging,Marketing,678.33,Paid
+INV-90327,2025-07-02,Nile Logistics,Rent,1275.79,Paid
+INV-90120,2025-07-02,Delta Packaging,Utilities,553.37,Paid
+INV-90002,2025-07-02,Fresh Foods,Maintenance,2514.11,Overdue
+INV-90013,2025-07-02,Cairo Paper Co,Packaging,1295.5,Due
+INV-90058,2025-07-03,Nile Logistics,Rent,2563.39,Paid
+INV-90375,2025-07-04,Smart Ads,Utilities,1875.9,Paid
+INV-90371,2025-07-05,Nile Logistics,Rent,544.41,Paid
+INV-90004,2025-07-06,Smart Ads,IT,2926.42,Due
+INV-90110,2025-07-06,Delta Packaging,Maintenance,2874.43,Overdue
+INV-90478,2025-07-07,Clean Pro,Salaries,1350.18,Paid
+INV-90456,2025-07-07,Delta Packaging,Logistics,1230.94,Due
+INV-90101,2025-07-07,Smart Ads,Utilities,574.45,Due
+INV-90132,2025-07-08,Smart Ads,Utilities,3475.79,Overdue
+INV-90502,2025-07-08,Delta Packaging,Rent,5258.0,Due
+INV-90310,2025-07-08,Clean Pro,Packaging,2964.41,Paid
+INV-90088,2025-07-08,Power Utility,Utilities,1700.77,Due
+INV-90343,2025-07-09,Clean Pro,Salaries,1644.68,Due
+INV-90386,2025-07-09,Print House,Marketing,305.01,Paid
+INV-90459,2025-07-11,Nile Logistics,Packaging,4514.04,Paid
+INV-90049,2025-07-12,Power Utility,Rent,899.28,Paid
+INV-90108,2025-07-13,Print House,Packaging,2120.67,Paid
+INV-90289,2025-07-13,Smart Ads,Rent,4732.53,Due
+INV-90423,2025-07-14,Cairo Paper Co,Maintenance,649.52,Overdue
+INV-90326,2025-07-15,Fresh Foods,Utilities,497.83,Paid
+INV-90479,2025-07-15,Clean Pro,IT,730.06,Paid
+INV-90504,2025-07-15,Power Utility,Utilities,2591.28,Paid
+INV-90507,2025-07-15,Clean Pro,Marketing,1673.81,Overdue
+INV-90392,2025-07-15,Clean Pro,Marketing,840.56,Paid
+INV-90331,2025-07-16,City Rent,IT,1734.83,Paid
+INV-90480,2025-07-17,Clean Pro,Packaging,1134.94,Paid
+INV-90138,2025-07-17,Smart Ads,Salaries,749.41,Paid
+INV-90419,2025-07-18,Fresh Foods,IT,1610.38,Paid
+INV-90463,2025-07-19,Print House,Marketing,3790.01,Paid
+INV-90097,2025-07-20,Delta Packaging,Packaging,3387.64,Paid
+INV-90366,2025-07-20,Smart Ads,Salaries,843.97,Paid
+INV-90188,2025-07-21,Print House,Salaries,1775.39,Paid
+INV-90021,2025-07-22,City Rent,Marketing,1048.23,Overdue
+INV-90496,2025-07-22,Smart Ads,Rent,850.41,Due
+INV-90322,2025-07-23,Fresh Foods,Logistics,2988.34,Overdue
+INV-90382,2025-07-23,Power Utility,Salaries,564.03,Paid
+INV-90059,2025-07-23,Smart Ads,Utilities,2616.49,Paid
+INV-90191,2025-07-24,City Rent,Packaging,5898.59,Paid
+INV-90040,2025-07-24,Nile Logistics,Packaging,2114.32,Paid
+INV-90237,2025-07-24,Fresh Foods,Salaries,2123.42,Paid
+INV-90399,2025-07-24,City Rent,Logistics,5820.82,Paid
+INV-90269,2025-07-24,Tech Supplies,Packaging,970.21,Paid
+INV-90177,2025-07-26,City Rent,Packaging,789.47,Paid
+INV-90109,2025-07-26,Print House,Marketing,3308.88,Due
+INV-90294,2025-07-26,Fresh Foods,Utilities,793.96,Due
+INV-90160,2025-07-27,Print House,Utilities,1469.88,Paid
+INV-90407,2025-07-27,City Rent,Packaging,560.45,Paid
+INV-90205,2025-07-27,City Rent,Marketing,3781.69,Paid
+INV-90358,2025-07-28,Tech Supplies,IT,3669.08,Paid
+INV-90152,2025-07-28,City Rent,Logistics,3856.9,Paid
+INV-90324,2025-07-29,Fresh Foods,Marketing,2298.5,Paid
+INV-90254,2025-07-29,Smart Ads,IT,1126.94,Paid
+INV-90196,2025-07-29,Smart Ads,Maintenance,1817.5,Paid
+INV-90412,2025-07-29,Cairo Paper Co,Rent,3518.2,Paid
+INV-90102,2025-07-29,Fresh Foods,Packaging,2864.43,Paid
+INV-90077,2025-07-30,Nile Logistics,Rent,2457.21,Due
+INV-90492,2025-08-01,Delta Packaging,Rent,518.32,Paid
+INV-90201,2025-08-01,Tech Supplies,Marketing,3651.67,Paid
+INV-90313,2025-08-01,City Rent,Maintenance,910.95,Paid
+INV-90228,2025-08-02,Clean Pro,IT,2030.0,Overdue
+INV-90488,2025-08-03,Clean Pro,Packaging,1960.99,Due
+INV-90122,2025-08-03,Print House,IT,4710.0,Paid
+INV-90445,2025-08-04,Power Utility,Rent,1655.01,Due
+INV-90151,2025-08-05,Clean Pro,Salaries,1058.55,Due
+INV-90066,2025-08-05,Power Utility,IT,1417.17,Paid
+INV-90168,2025-08-06,Cairo Paper Co,Utilities,862.24,Paid
+INV-90448,2025-08-06,City Rent,Logistics,2445.37,Due
+INV-90061,2025-08-07,Print House,Utilities,826.46,Paid
+INV-90450,2025-08-07,Clean Pro,Rent,1960.52,Due
+INV-90481,2025-08-08,Cairo Paper Co,Salaries,1978.66,Overdue
+INV-90134,2025-08-08,Cairo Paper Co,Packaging,3633.06,Due
+INV-90304,2025-08-09,Tech Supplies,IT,1458.1,Due
+INV-90281,2025-08-12,Delta Packaging,Utilities,2316.64,Paid
+INV-90203,2025-08-12,Cairo Paper Co,Rent,3080.23,Paid
+INV-90009,2025-08-12,Cairo Paper Co,Marketing,3423.18,Overdue
+INV-90314,2025-08-13,Smart Ads,IT,1963.78,Paid
+INV-90320,2025-08-13,Tech Supplies,Salaries,1279.38,Paid
+INV-90296,2025-08-14,Delta Packaging,Utilities,2559.54,Paid
+INV-90231,2025-08-14,Delta Packaging,Marketing,1759.59,Overdue
+INV-90293,2025-08-15,Delta Packaging,Packaging,2165.03,Paid
+INV-90475,2025-08-16,Power Utility,Logistics,2262.77,Due
+INV-90425,2025-08-16,Cairo Paper Co,Maintenance,2164.1,Paid
+INV-90246,2025-08-16,Power Utility,Logistics,1948.23,Paid
+INV-90034,2025-08-16,Delta Packaging,IT,2347.8,Paid
+INV-90519,2025-08-17,Nile Logistics,Maintenance,2000.46,Paid
+INV-90308,2025-08-17,Power Utility,Salaries,2239.28,Paid
+INV-90337,2025-08-18,Nile Logistics,Rent,3378.95,Paid
+INV-90079,2025-08-19,Delta Packaging,Salaries,2020.09,Due
+INV-90159,2025-08-19,Power Utility,IT,1268.02,Due
+INV-90405,2025-08-20,Cairo Paper Co,Packaging,408.85,Due
+INV-90209,2025-08-20,Tech Supplies,Maintenance,466.04,Due
+INV-90119,2025-08-20,Smart Ads,Packaging,2558.2,Paid
+INV-90402,2025-08-21,City Rent,Maintenance,1623.34,Due
+INV-90065,2025-08-21,Cairo Paper Co,Maintenance,2260.83,Paid
+INV-90145,2025-08-25,Smart Ads,Rent,4005.6,Paid
+INV-90128,2025-08-25,Fresh Foods,Logistics,1404.64,Overdue
+INV-90041,2025-08-26,Clean Pro,Rent,1802.01,Due
+INV-90193,2025-08-27,Smart Ads,Salaries,1934.86,Paid
+INV-90072,2025-08-28,Nile Logistics,Maintenance,3040.63,Paid
+INV-90265,2025-08-28,Cairo Paper Co,IT,2454.78,Due
+INV-90355,2025-08-29,Clean Pro,Maintenance,1122.14,Paid
+INV-90031,2025-08-30,Nile Logistics,Packaging,441.25,Paid
+INV-90494,2025-08-31,Tech Supplies,Utilities,1519.03,Paid
+INV-90341,2025-08-31,Cairo Paper Co,Logistics,1321.53,Paid
+INV-90202,2025-09-03,Delta Packaging,IT,3271.47,Due
+INV-90485,2025-09-03,Fresh Foods,Maintenance,1192.18,Paid
+INV-90262,2025-09-03,Clean Pro,Utilities,2408.27,Paid
+INV-90125,2025-09-04,Print House,Maintenance,1006.22,Paid
+INV-90370,2025-09-04,Power Utility,Packaging,2087.18,Paid
+INV-90444,2025-09-04,Tech Supplies,Marketing,2087.5,Overdue
+INV-90390,2025-09-05,Print House,Salaries,679.75,Paid
+INV-90230,2025-09-05,Clean Pro,Utilities,3289.29,Due
+INV-90384,2025-09-05,Nile Logistics,Utilities,1388.79,Paid
+INV-90436,2025-09-06,Delta Packaging,Logistics,650.14,Paid
+INV-90408,2025-09-06,Smart Ads,IT,1598.54,Paid
+INV-90418,2025-09-07,Fresh Foods,Utilities,3479.36,Paid
+INV-90443,2025-09-08,Power Utility,Marketing,925.04,Paid
+INV-90307,2025-09-08,Nile Logistics,Utilities,2752.8,Paid
+INV-90252,2025-09-08,Tech Supplies,Marketing,1887.85,Paid
+INV-90172,2025-09-09,Clean Pro,Maintenance,1071.14,Paid
+INV-90385,2025-09-09,Nile Logistics,Rent,4290.41,Due
+INV-90467,2025-09-10,Smart Ads,Salaries,1999.58,Overdue
+INV-90421,2025-09-10,Fresh Foods,Utilities,4434.95,Paid
+INV-90039,2025-09-11,Power Utility,Salaries,1026.88,Paid
+INV-90383,2025-09-12,Tech Supplies,Salaries,1311.38,Paid
+INV-90257,2025-09-12,Fresh Foods,IT,1748.25,Overdue
+INV-90258,2025-09-13,City Rent,Logistics,2303.71,Overdue
+INV-90361,2025-09-14,Power Utility,Packaging,1551.13,Due
+INV-90351,2025-09-15,Tech Supplies,Logistics,2474.42,Paid
+INV-90417,2025-09-15,Cairo Paper Co,IT,1021.19,Paid
+INV-90142,2025-09-16,Cairo Paper Co,Packaging,745.75,Paid
+INV-90344,2025-09-16,Print House,Salaries,2211.13,Overdue
+INV-90086,2025-09-16,Smart Ads,Logistics,2200.32,Due
+INV-90482,2025-09-17,Smart Ads,Logistics,614.45,Due
+INV-90147,2025-09-17,Fresh Foods,Marketing,2189.02,Due
+INV-90082,2025-09-18,City Rent,Marketing,1635.03,Overdue
+INV-90048,2025-09-18,Cairo Paper Co,IT,1983.83,Paid
+INV-90309,2025-09-19,Power Utility,IT,2223.22,Overdue
+INV-90357,2025-09-19,Print House,Packaging,519.78,Paid
+INV-90299,2025-09-21,City Rent,Rent,1257.17,Paid
+INV-90292,2025-09-22,Nile Logistics,Marketing,3761.19,Paid
+INV-90433,2025-09-23,City Rent,Utilities,808.87,Paid
+INV-90354,2025-09-24,Delta Packaging,IT,581.37,Due
+INV-90215,2025-09-25,Clean Pro,IT,1685.01,Due
+INV-90247,2025-09-25,Smart Ads,Maintenance,1661.89,Paid
+INV-90430,2025-09-27,Fresh Foods,Utilities,2719.35,Due
+INV-90052,2025-09-27,City Rent,Rent,605.22,Due
+INV-90260,2025-09-28,Clean Pro,Marketing,928.71,Overdue
+INV-90118,2025-09-28,Print House,Maintenance,1357.35,Due
+INV-90476,2025-09-29,Tech Supplies,Packaging,3954.67,Paid
+INV-90100,2025-09-29,Fresh Foods,Packaging,2739.98,Paid
+INV-90253,2025-09-30,City Rent,IT,491.99,Paid
+INV-90515,2025-09-30,Fresh Foods,Rent,1282.86,Paid
+INV-90198,2025-10-04,Fresh Foods,Logistics,1140.58,Paid
+INV-90509,2025-10-05,Nile Logistics,Salaries,1720.33,Paid
+INV-90511,2025-10-05,Clean Pro,Utilities,2460.42,Paid
+INV-90256,2025-10-06,Power Utility,Maintenance,1192.76,Due
+INV-90071,2025-10-06,Smart Ads,IT,945.67,Overdue
+INV-90035,2025-10-07,Tech Supplies,Rent,593.93,Paid
+INV-90330,2025-10-07,Clean Pro,Rent,1465.01,Overdue
+INV-90398,2025-10-08,Cairo Paper Co,Maintenance,2738.35,Due
+INV-90255,2025-10-08,Smart Ads,Salaries,807.71,Paid
+INV-90520,2025-10-08,Print House,IT,2813.44,Overdue
+INV-90273,2025-10-11,Print House,Salaries,889.18,Paid
+INV-90007,2025-10-12,Fresh Foods,Salaries,1041.28,Paid
+INV-90055,2025-10-12,Delta Packaging,Marketing,1138.88,Paid
+INV-90413,2025-10-12,Power Utility,Maintenance,8065.99,Overdue
+INV-90477,2025-10-14,Print House,Utilities,1420.35,Paid
+INV-90221,2025-10-15,Nile Logistics,IT,1770.7,Paid
+INV-90472,2025-10-15,Tech Supplies,IT,1370.45,Due
+INV-90032,2025-10-16,Nile Logistics,Rent,2526.58,Paid
+INV-90416,2025-10-16,Tech Supplies,IT,564.06,Paid
+INV-90131,2025-10-19,Tech Supplies,Marketing,2157.7,Paid
+INV-90283,2025-10-19,Power Utility,Packaging,412.17,Due
+INV-90199,2025-10-20,Tech Supplies,Salaries,913.15,Overdue
+INV-90317,2025-10-20,City Rent,Packaging,1917.87,Paid
+INV-90186,2025-10-21,Cairo Paper Co,IT,1855.41,Paid
+INV-90280,2025-10-21,Cairo Paper Co,Maintenance,1583.48,Paid
+INV-90030,2025-10-22,Clean Pro,Packaging,1251.4,Overdue
+INV-90468,2025-10-22,Tech Supplies,IT,2705.86,Paid
+INV-90190,2025-10-23,Power Utility,Utilities,4070.38,Due
+INV-90183,2025-10-23,Print House,Packaging,2084.94,Overdue
+INV-90497,2025-10-24,City Rent,Utilities,793.09,Due
+INV-90242,2025-10-24,City Rent,Logistics,1611.15,Paid
+INV-90471,2025-10-24,Smart Ads,Maintenance,2405.84,Due
+INV-90441,2025-10-25,City Rent,Maintenance,1529.63,Paid
+INV-90434,2025-10-26,Delta Packaging,IT,1345.31,Paid
+INV-90261,2025-10-26,Power Utility,IT,5647.46,Paid
+INV-90267,2025-10-27,Fresh Foods,IT,2164.41,Paid
+INV-90372,2025-10-27,Delta Packaging,Marketing,2917.06,Overdue
+INV-90369,2025-10-27,City Rent,Rent,1216.93,Due
+INV-90011,2025-10-27,City Rent,IT,2266.83,Paid
+INV-90348,2025-10-28,Cairo Paper Co,Packaging,8092.97,Paid
+INV-90251,2025-10-28,Delta Packaging,Marketing,294.75,Paid
+INV-90249,2025-10-28,Fresh Foods,Marketing,1211.64,Due
+INV-90318,2025-10-28,Nile Logistics,Salaries,2195.02,Paid
+INV-90365,2025-10-29,Tech Supplies,IT,1582.65,Due
+INV-90210,2025-10-29,Print House,Rent,1141.84,Paid
+INV-90029,2025-10-29,Cairo Paper Co,Salaries,3269.08,Paid
+INV-90277,2025-10-31,Print House,Marketing,1823.35,Paid
+INV-90225,2025-11-01,Smart Ads,Maintenance,1288.33,Paid
+INV-90141,2025-11-01,Power Utility,Utilities,795.73,Paid
+INV-90051,2025-11-01,Smart Ads,IT,1305.07,Paid
+INV-90439,2025-11-02,Tech Supplies,Maintenance,904.16,Paid
+INV-90014,2025-11-03,Print House,Packaging,2558.54,Paid
+INV-90312,2025-11-04,Clean Pro,Salaries,1024.53,Paid
+INV-90144,2025-11-04,Print House,Logistics,2684.29,Paid
+INV-90140,2025-11-06,Power Utility,Logistics,690.58,Due
+INV-90506,2025-11-06,Tech Supplies,Salaries,536.48,Paid
+INV-90240,2025-11-07,Delta Packaging,IT,6902.42,Overdue
+INV-90146,2025-11-07,Fresh Foods,IT,1768.73,Overdue
+INV-90499,2025-11-09,Delta Packaging,Maintenance,4483.4,Paid
+INV-90319,2025-11-09,Smart Ads,Utilities,1700.76,Paid
+INV-90374,2025-11-10,Print House,Packaging,318.84,Paid
+INV-90157,2025-11-10,Power Utility,Logistics,2990.39,Paid
+INV-90286,2025-11-11,Clean Pro,Rent,3825.85,Paid
+INV-90003,2025-11-13,Smart Ads,Marketing,2687.53,Paid
+INV-90360,2025-11-13,Smart Ads,Marketing,3137.69,Due
+INV-90495,2025-11-16,Fresh Foods,Rent,4403.44,Paid
+INV-90442,2025-11-17,City Rent,Salaries,1531.49,Paid
+INV-90429,2025-11-20,Delta Packaging,Rent,832.43,Paid
+INV-90389,2025-11-21,Delta Packaging,Salaries,1751.14,Paid
+INV-90345,2025-11-21,Power Utility,Rent,1543.54,Paid
+INV-90446,2025-11-22,Print House,Rent,982.06,Due
+INV-90333,2025-11-22,Clean Pro,Maintenance,1218.82,Paid
+INV-90092,2025-11-22,Print House,Logistics,529.16,Due
+INV-90045,2025-11-25,Cairo Paper Co,Maintenance,900.53,Paid
+INV-90490,2025-11-25,Power Utility,Marketing,3924.96,Paid
+INV-90038,2025-11-26,Clean Pro,Logistics,2247.47,Paid
+INV-90056,2025-11-26,Smart Ads,Marketing,1186.0,Paid
+INV-90505,2025-11-27,City Rent,Rent,3243.86,Due
+INV-90340,2025-11-29,Smart Ads,Marketing,4042.4,Paid
+INV-90062,2025-11-29,Print House,Utilities,1445.01,Paid
+INV-90107,2025-11-29,Delta Packaging,Rent,843.57,Paid
+INV-90491,2025-11-29,City Rent,Rent,3459.73,Paid
+INV-90284,2025-11-30,Delta Packaging,Maintenance,2052.24,Paid
+INV-90356,2025-11-30,Delta Packaging,Logistics,4660.28,Due
+INV-90083,2025-12-01,Fresh Foods,Maintenance,2068.4,Paid
+INV-90236,2025-12-01,Tech Supplies,IT,2384.21,Paid
+INV-90200,2025-12-06,Nile Logistics,Salaries,1873.33,Paid
+INV-90053,2025-12-06,Power Utility,Salaries,1316.11,Paid
+INV-90137,2025-12-07,Delta Packaging,IT,2135.26,Paid
+INV-90243,2025-12-08,Power Utility,Marketing,520.57,Paid
+INV-90364,2025-12-08,Tech Supplies,Salaries,2031.48,Paid
+INV-90462,2025-12-09,Delta Packaging,Utilities,2547.43,Due
+INV-90180,2025-12-10,Cairo Paper Co,Maintenance,4689.46,Overdue
+INV-90232,2025-12-11,Clean Pro,Rent,2713.14,Due
+INV-90259,2025-12-12,Cairo Paper Co,Maintenance,1415.53,Paid
+INV-90278,2025-12-12,Fresh Foods,Salaries,2240.37,Paid
+INV-90117,2025-12-12,Delta Packaging,Packaging,3430.52,Overdue
+INV-90266,2025-12-12,Nile Logistics,Salaries,5384.51,Paid
+INV-90139,2025-12-14,Nile Logistics,Logistics,1506.52,Due
+INV-90486,2025-12-14,Fresh Foods,Salaries,678.52,Paid
+INV-90104,2025-12-16,Print House,Utilities,880.43,Paid
+INV-90214,2025-12-17,Smart Ads,Marketing,1816.71,Paid
+INV-90483,2025-12-17,Smart Ads,Utilities,2602.95,Paid
+INV-90336,2025-12-18,Nile Logistics,Logistics,3548.79,Paid
+INV-90023,2025-12-19,Nile Logistics,IT,2454.32,Paid
+INV-90112,2025-12-21,Fresh Foods,Maintenance,3370.31,Paid
+INV-90050,2025-12-21,Clean Pro,Utilities,3409.75,Paid
+INV-90270,2025-12-22,Delta Packaging,Marketing,2285.1,Paid
+INV-90161,2025-12-24,Print House,Logistics,1181.83,Paid
+INV-90176,2025-12-24,Fresh Foods,IT,2352.42,Paid
+INV-90219,2025-12-25,Delta Packaging,Salaries,4410.61,Paid
+INV-90005,2025-12-25,Print House,Marketing,2257.32,Paid
+INV-90121,2025-12-28,Power Utility,Salaries,738.79,Due
+INV-90329,2025-12-28,Clean Pro,IT,1912.3,Due
+INV-90342,2025-12-30,Power Utility,Packaging,3353.38,Paid
+INV-90184,2025-12-30,Clean Pro,Salaries,1855.41,Paid
+INV-90143,2025-12-31,Nile Logistics,Logistics,2043.32,Paid

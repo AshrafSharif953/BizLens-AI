@@ -440,3 +440,15 @@ ES.update({
     "det_encoding": "Codificación del archivo: {enc}",
     "det_currency": "Moneda encontrada en el archivo: {cur}",
 })
+
+ES.update({
+    "demo_expenses": "Demo: archivo de gastos",
+    "tpl_kind_line": "Esta página está hecha para este tipo de archivo: {kind}.",
+    "tpl_money": "Importe total", "tpl_records": "Registros", "tpl_avg": "Promedio por registro",
+    "tpl_change": "Cambio vs mes anterior",
+    "tpl_monthly": "Importe por mes",
+    "tpl_top": "Mayores grupos por {field}",
+    "tpl_group": "Grupo", "tpl_amount": "Importe", "tpl_share": "Parte",
+    "tpl_generic_note": "Cada cifra se calcula desde su archivo. Nada se estima ni se envía.",
+    "tpl_sales_only": "Esta página analiza ventas. Su archivo parece {kind}, así que las secciones de ventas están ocultas.",
+})
