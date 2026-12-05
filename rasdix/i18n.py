@@ -223,6 +223,15 @@ EN.update({
     "br_check_diff": "The steps leave {diff} unexplained. Treat this bridge as approximate until the data is checked.",
 })
 
+EN.update({
+    "date_order": "Date order",
+    "date_order_dmy": "Day/month (31/12/2025)",
+    "date_order_mdy": "Month/day (12/31/2025)",
+    "date_order_warn": "The dates in this file can be read two ways, for example {sample}. Pick the right order so the months do not swap.",
+    "det_encoding": "File encoding: {enc}",
+    "det_currency": "Currency found in the file: {cur}",
+})
+
 AR = {
     "app_name": "Rasdix | رصدكس", "tagline": "شوف شغلك بوضوح",
     "nav_home": "الرئيسية", "nav_upload": "رفع البيانات", "nav_preview": "معاينة البيانات", "nav_cleaning": "تنظيف البيانات",
@@ -442,6 +451,15 @@ AR.update({
     "br_check": "الخطوات الأربع بتجمع بالظبط على التغيير ({total}). مفيش جزء مخفي في بند مش مفسر.",
     "br_check_diff": "فيه {diff} مش متفسر في الجسر. اعتبره تقريبي لحد ما تراجع البيانات.",
     "peak_caption": "أكتر ساعة فيها شغل: {hour}، وده {share} من الإيرادات. أهدى ساعة: {quiet}.",
+})
+
+AR.update({
+    "date_order": "ترتيب التاريخ",
+    "date_order_dmy": "يوم/شهر (31/12/2025)",
+    "date_order_mdy": "شهر/يوم (12/31/2025)",
+    "date_order_warn": "التواريخ في الملف ده تنفع تتقرا بطريقتين، زي {sample}. اختار الترتيب الصح عشان الشهور ما تتقلبش.",
+    "det_encoding": "ترميز الملف: {enc}",
+    "det_currency": "العملة اللي في الملف: {cur}",
 })
 
 from .locales.es import ES  # noqa: E402

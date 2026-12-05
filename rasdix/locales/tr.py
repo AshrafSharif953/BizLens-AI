@@ -428,3 +428,12 @@ TR.update({
     "br_check": "Dört adımın toplamı değişime tam olarak eşit ({total}). Açıklanmayan bir kalemde gizli tutar yok.",
     "br_check_diff": "Adımlar {diff} tutarını açıklamıyor. Veriler kontrol edilene kadar bu köprüyü yaklaşık sayın.",
 })
+
+TR.update({
+    "date_order": "Tarih sırası",
+    "date_order_dmy": "Gün/ay (31/12/2025)",
+    "date_order_mdy": "Ay/gün (12/31/2025)",
+    "date_order_warn": "Bu dosyadaki tarihler iki şekilde okunabilir, örneğin {sample}. Ayların karışmaması için doğru sırayı seçin.",
+    "det_encoding": "Dosya kodlaması: {enc}",
+    "det_currency": "Dosyada bulunan para birimi: {cur}",
+})

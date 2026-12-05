@@ -95,8 +95,11 @@ def detect_mapping(df: pd.DataFrame) -> dict[str, str | None]:
 
 
 
-def parse_dates(series: pd.Series) -> pd.Series:
-    """Parse dates robustly: Excel serials, ISO, day-first and month-first text."""
+def parse_dates(series: pd.Series, dayfirst: bool | None = None) -> pd.Series:
+    """Parse dates robustly: Excel serials, ISO, day-first and month-first text.
+
+    Pass dayfirst=True/False to force one reading when the file is ambiguous.
+    """
     if pd.api.types.is_datetime64_any_dtype(series):
         return series
     s = series.copy()
@@ -104,6 +107,8 @@ def parse_dates(series: pd.Series) -> pd.Series:
     if num.notna().mean() > 0.9 and num.dropna().between(20000, 80000).all():
         return pd.to_datetime(num, unit="D", origin="1899-12-30", errors="coerce")
     txt = s.astype("string").str.strip()
+    if dayfirst is not None:
+        return pd.to_datetime(txt, errors="coerce", format="mixed", dayfirst=dayfirst)
     iso = pd.to_datetime(txt, errors="coerce", format="mixed", dayfirst=False)
     dayfirst = pd.to_datetime(txt, errors="coerce", format="mixed", dayfirst=True)
     # choose the interpretation that parses more rows; ties go to ISO when text looks like YYYY-MM-DD
@@ -111,6 +116,72 @@ def parse_dates(series: pd.Series) -> pd.Series:
     if looks_iso:
         return iso
     return dayfirst if dayfirst.notna().sum() > iso.notna().sum() else iso
+
+
+DATE_PART = re.compile(r"^\s*(\d{1,4})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{1,4})")
+
+
+def date_order(df: pd.DataFrame, mapping: dict) -> dict:
+    """Can the date column be read two ways? Returns {state, dmy, mdy, sample}."""
+    col = mapping.get("date") if mapping else None
+    if not col or col not in df.columns:
+        return {"state": "none", "dmy": 0, "mdy": 0, "sample": ""}
+    vals = df[col].dropna().astype("string").str.strip()
+    if pd.api.types.is_numeric_dtype(df[col]) or vals.empty:
+        return {"state": "none", "dmy": 0, "mdy": 0, "sample": ""}
+    firsts, seconds, iso = [], [], 0
+    sample = ""
+    for v in vals.head(500):
+        m = DATE_PART.match(str(v))
+        if not m:
+            continue
+        a, b = m.group(1), m.group(2)
+        if len(a) == 4:
+            iso += 1
+            continue
+        if not sample:
+            sample = str(v)
+        firsts.append(int(a))
+        seconds.append(int(b))
+    if not firsts:
+        return {"state": "iso" if iso else "none", "dmy": 0, "mdy": 0, "sample": sample}
+    if iso >= len(firsts):
+        return {"state": "iso", "dmy": 0, "mdy": 0, "sample": sample}
+    clear_dmy = sum(1 for a in firsts if a > 12)
+    clear_mdy = sum(1 for b in seconds if b > 12)
+    if clear_dmy and not clear_mdy:
+        return {"state": "dmy", "dmy": clear_dmy, "mdy": 0, "sample": sample}
+    if clear_mdy and not clear_dmy:
+        return {"state": "mdy", "dmy": 0, "mdy": clear_mdy, "sample": sample}
+    if clear_dmy and clear_mdy:
+        return {"state": "mixed", "dmy": clear_dmy, "mdy": clear_mdy, "sample": sample}
+    return {"state": "ambiguous", "dmy": 0, "mdy": 0, "sample": sample}
+
+
+CURRENCY_HINTS = (
+    ("EGP", ("ج.م", "ج م", "egp", "le ")), ("SAR", ("ر.س", "sar", "﷼")), ("AED", ("د.إ", "aed")),
+    ("USD", ("$", "usd")), ("EUR", ("€", "eur")), ("GBP", ("£", "gbp")), ("TRY", ("₺", "try", "tl")),
+    ("KWD", ("د.ك", "kwd")), ("QAR", ("ر.ق", "qar")),
+)
+
+
+def detect_currency(df: pd.DataFrame) -> str:
+    """Guess the money unit from the file itself (column names, then the first text values). Never from the UI language."""
+    if df is None or df.empty:
+        return ""
+    hay = " ".join(str(c) for c in df.columns).lower()
+    for code, hints in CURRENCY_HINTS:
+        if any(h.strip() and h in hay for h in hints):
+            return code
+    for c in df.columns:
+        col = df[c].dropna()
+        if col.empty or pd.api.types.is_numeric_dtype(col):
+            continue
+        sample = " ".join(str(v) for v in col.head(50)).lower()
+        for code, hints in CURRENCY_HINTS:
+            if any(h.strip() and h in sample for h in hints):
+                return code
+    return ""
 
 
 def parse_hours(series: pd.Series) -> pd.Series:
@@ -165,7 +236,7 @@ def to_number(series: pd.Series) -> pd.Series:
     return pd.to_numeric(s.map(fix), errors="coerce")
 
 
-def standardize(df: pd.DataFrame, mapping: dict[str, str | None]) -> pd.DataFrame:
+def standardize(df: pd.DataFrame, mapping: dict[str, str | None], dayfirst: bool | None = None) -> pd.DataFrame:
     """Build the canonical frame. Derives revenue, cost and profit when possible. Never mutates input."""
     out = pd.DataFrame(index=df.index)
     for key in CANONICAL:
@@ -174,7 +245,7 @@ def standardize(df: pd.DataFrame, mapping: dict[str, str | None]) -> pd.DataFram
             continue
         col = df[src]
         if key == "date":
-            out[key] = parse_dates(col)
+            out[key] = parse_dates(col, dayfirst)
         elif key == "time":
             out["hour"] = parse_hours(col)
         elif key in ("quantity", "price", "revenue", "cost", "profit"):
@@ -183,7 +254,7 @@ def standardize(df: pd.DataFrame, mapping: dict[str, str | None]) -> pd.DataFram
             out[key] = col.astype("string").str.strip().replace({"": pd.NA, "nan": pd.NA, "None": pd.NA})
     if "date" not in out and mapping.get("time") and mapping["time"] in df.columns:
         # a single timestamp column carries both the day and the hour
-        out["date"] = parse_dates(df[mapping["time"]])
+        out["date"] = parse_dates(df[mapping["time"]], dayfirst)
     if "quantity" not in out and ("price" in out or "revenue" in out):
         out["quantity"] = 1.0
     if "revenue" not in out and "price" in out:

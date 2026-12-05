@@ -426,3 +426,12 @@ FR.update({
     "br_check": "Les quatre étapes totalisent exactement la variation ({total}). Rien n'est caché dans un poste inexpliqué.",
     "br_check_diff": "Les étapes laissent {diff} inexpliqué. Considérez ce pont comme approximatif jusqu'à la vérification des données.",
 })
+
+FR.update({
+    "date_order": "Ordre des dates",
+    "date_order_dmy": "Jour/mois (31/12/2025)",
+    "date_order_mdy": "Mois/jour (12/31/2025)",
+    "date_order_warn": "Les dates de ce fichier peuvent se lire de deux façons, par exemple {sample}. Choisissez le bon ordre pour ne pas inverser les mois.",
+    "det_encoding": "Encodage du fichier : {enc}",
+    "det_currency": "Devise trouvée dans le fichier : {cur}",
+})

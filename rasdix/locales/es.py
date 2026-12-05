@@ -431,3 +431,12 @@ ES.update({
     "br_check": "Los cuatro pasos suman exactamente la variación ({total}). No queda nada oculto en un concepto sin explicar.",
     "br_check_diff": "Los pasos dejan {diff} sin explicar. Trate este puente como aproximado hasta revisar los datos.",
 })
+
+ES.update({
+    "date_order": "Orden de las fechas",
+    "date_order_dmy": "Día/mes (31/12/2025)",
+    "date_order_mdy": "Mes/día (12/31/2025)",
+    "date_order_warn": "Las fechas de este archivo se pueden leer de dos formas, por ejemplo {sample}. Elija el orden correcto para que los meses no se intercambien.",
+    "det_encoding": "Codificación del archivo: {enc}",
+    "det_currency": "Moneda encontrada en el archivo: {cur}",
+})

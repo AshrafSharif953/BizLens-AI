@@ -10,7 +10,7 @@ Arabic (Egyptian tone), English, French, Spanish and Turkish UI, dark and light 
 
 ## Features
 
-- **Upload & mapping** — CSV/Excel upload with automatic column detection and a manual mapping fallback for unusual headers.
+- **Upload & mapping** — CSV/Excel upload with automatic column detection and a manual mapping fallback for unusual headers. Arabic Windows-1256 files, Arabic-Indic digits, decimal commas and day-first dates are read correctly; when a file's dates could be read two ways the app says so and lets you pick day/month or month/day.
 - **Cleaning studio** — duplicates, bad dates, negative/zero values, text-number coercion, formula-injection neutralization, full audit log, and an undoable pipeline.
 - **Overview dashboard** — revenue, orders, average basket, growth, top categories, and trend charts with date/store/category filters.
 - **Sales analytics** — by period, weekday, category, and store; contribution and Pareto views.

@@ -87,10 +87,15 @@ def cached_load(name: str, data: bytes, sheet: str | None):
 
 def set_dataset(raw: pd.DataFrame, names: list[str], mapping: dict | None = None):
     mapping = mapping or schema.detect_mapping(raw)
+    dayfirst = {"dmy": True, "mdy": False}.get(st.session_state.get("date_order"))
     st.session_state.update(raw=raw, mapping=mapping, file_names=names, clean_frame=None, clean_log=[], chat=[])
     problems = schema.validate(mapping)
-    st.session_state["frame_orig"] = schema.standardize(raw, mapping) if not problems else None
+    st.session_state["frame_orig"] = schema.standardize(raw, mapping, dayfirst) if not problems else None
     st.session_state["problems"] = problems
+    cur = schema.detect_currency(raw)          # the file decides the money unit, not the interface language
+    st.session_state["currency_detected"] = cur
+    if cur:
+        st.session_state["currency"] = cur
 
 
 def _bdi_dir() -> str:
@@ -256,6 +261,7 @@ def page_upload():
                     continue
             try:
                 lf = cached_load(f.name, data, sheet)
+                st.session_state["encoding"] = lf.encoding or ""
                 loaded.append(lf)
             except loader.LoadError as e:
                 errors.append(f"{f.name}: " + t(f"err_{e.key}", **e.kw))
@@ -295,6 +301,15 @@ def page_upload():
             idx = opts.index(cur) if cur in opts else 0
             with cols[i % 4]:
                 new[key] = st.selectbox(t(f"f_{key}"), opts, index=idx, format_func=lambda v: t("not_mapped") if v is None else str(v), key=f"map_{key}")
+        order = schema.date_order(raw, new)
+        if order["state"] in ("ambiguous", "mixed"):
+            st.warning(t("date_order_warn", sample=order["sample"]))
+            st.session_state.setdefault("date_order", "dmy")
+            st.radio(t("date_order"), ["dmy", "mdy"], horizontal=True, key="date_order",
+                     format_func=lambda v: t("date_order_" + v))
+        if S("date_order_applied") != S("date_order"):
+            st.session_state["date_order_applied"] = S("date_order")
+            set_dataset(raw, S("file_names", []), new)
         if new != mapping:
             set_dataset(raw, S("file_names", []), new)
             st.rerun()
@@ -329,6 +344,13 @@ def page_preview():
     with st.expander(t("health"), expanded=False):
         for k, v in parts.items():
             st.progress(min(max(v / 100, 0.0), 1.0), text=f"{t('health_' + k)}: {v:.0f}%")
+    meta = []
+    if S("encoding"):
+        meta.append(t("det_encoding", enc=S("encoding")))
+    if S("currency_detected"):
+        meta.append(t("det_currency", cur=S("currency_detected")))
+    if meta:
+        st.caption(" · ".join(meta))
     _trust_panel(frame(), raw)
     st.subheader(t("what_we_can"))
     caps = schema.capabilities(frame())

@@ -434,3 +434,28 @@ def test_bridge_decomposition_with_new_and_lost_products():
     assert round(b["new"], 2) == 40.0
     assert round(b["lost"], 2) == -50.0
     assert abs(b["check"]) < 1e-6
+
+
+# ---- import: date order and currency come from the file
+def test_date_order_detection():
+    m = {"date": "date"}
+    assert schema.date_order(pd.DataFrame({"date": ["01/02/2025", "03/04/2025"]}), m)["state"] == "ambiguous"
+    assert schema.date_order(pd.DataFrame({"date": ["25/12/2025"]}), m)["state"] == "dmy"
+    assert schema.date_order(pd.DataFrame({"date": ["12/25/2025"]}), m)["state"] == "mdy"
+    assert schema.date_order(pd.DataFrame({"date": ["2025-12-25"]}), m)["state"] == "iso"
+    assert schema.date_order(pd.DataFrame({"date": ["01/02/2025", "25/12/2025"]}), m)["state"] == "dmy"
+
+
+def test_date_order_choice_changes_the_month():
+    d = pd.DataFrame({"date": ["01/02/2025", "01/03/2025"], "revenue": ["10", "20"]})
+    m = {"date": "date", "revenue": "revenue"}
+    a = schema.standardize(d, m, dayfirst=True)["date"]
+    b = schema.standardize(d, m, dayfirst=False)["date"]
+    assert a.iloc[0].month == 2
+    assert b.iloc[0].month == 1
+
+
+def test_detect_currency_from_the_file():
+    assert schema.detect_currency(pd.DataFrame({"الإجمالي (ج.م)": [1, 2]})) == "EGP"
+    assert schema.detect_currency(pd.DataFrame({"amount": ["$12", "$14"]})) == "USD"
+    assert schema.detect_currency(pd.DataFrame({"amount": [1, 2]})) == ""
