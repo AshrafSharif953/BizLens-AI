@@ -204,6 +204,20 @@ EN = {
     "lapsed_msg_title": "Ready message (copy and send on WhatsApp)", "lapsed_msg": "Hi! We miss you. Here is a small offer for your next order. Thank you for being our customer.",
 }
 
+EN.update({
+    "peak_title": "Peak hours",
+    "peak_chart": "Revenue by hour of day",
+    "peak_caption": "Busiest hour: {hour} ({share} of revenue). Quietest: {quiet}.",
+    "peak_dayparts": "Daypart",
+    "peak_best": "Busiest slot: {day} at {hour}",
+    "peak_none": "This file has no order time column, so peak hours cannot be shown. Add a column like order_time (HH:MM) and upload again.",
+    "peak_share_col": "Share of revenue",
+    "dp_morning": "Morning (5-11)",
+    "dp_afternoon": "Afternoon (12-16)",
+    "dp_evening": "Evening (17-22)",
+    "dp_night": "Night (23-4)",
+})
+
 AR = {
     "app_name": "Rasdix | رصدكس", "tagline": "شوف شغلك بوضوح",
     "nav_home": "الرئيسية", "nav_upload": "رفع البيانات", "nav_preview": "معاينة البيانات", "nav_cleaning": "تنظيف البيانات",
@@ -404,6 +418,20 @@ AR = {
     "lapsed_title": "عملاء بطلوا يشتروا", "lapsed_sub": "عملاء كويسين من غير طلب بقالهم {days}+ يوم. كلمهم الأول.",
     "lapsed_msg_title": "رسالة جاهزة (انسخها وابعتها واتساب)", "lapsed_msg": "أهلًا! وحشتنا. جهزنالك عرض بسيط على طلبك الجاي. شكرًا إنك عميلنا.",
 }
+
+AR.update({
+    "peak_title": "ساعات الذروة",
+    "peak_chart": "الإيرادات حسب الساعة",
+    "peak_caption": "أكتر ساعة فيها شغل: {hour} ({share} من الإيرادات). أهدى ساعة: {quiet}.",
+    "peak_dayparts": "فترة اليوم",
+    "peak_best": "أفضل توقيت: {day} الساعة {hour}",
+    "peak_none": "الملف ده ملهوش عمود وقت الطلب، فمش ممكن نعرض ساعات الذروة. ضيف عمود وقت الطلب (HH:MM) وارفع الملف تاني.",
+    "peak_share_col": "نسبة الإيرادات",
+    "dp_morning": "صباح (من 5 لـ 11)",
+    "dp_afternoon": "بعد الظهر (من 12 لـ 16)",
+    "dp_evening": "مسا (من 17 لـ 22)",
+    "dp_night": "ليل (من 23 لـ 4)",
+})
 
 from .locales.es import ES  # noqa: E402
 from .locales.fr import FR  # noqa: E402

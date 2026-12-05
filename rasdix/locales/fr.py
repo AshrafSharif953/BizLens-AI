@@ -407,3 +407,17 @@ FR.update({"c_severity": "Gravité"})
 
 
 FR.update({"br_offset": "La plus grosse perte sur un produit ({big}) dépasse la variation nette ({net}) : d'autres produits en ont compensé une partie."})
+
+FR.update({
+    "peak_title": "Heures de pointe",
+    "peak_chart": "Chiffre d'affaires par heure",
+    "peak_caption": "Heure la plus chargée : {hour} ({share} du chiffre d'affaires). La plus calme : {quiet}.",
+    "peak_dayparts": "Moment de la journée",
+    "peak_best": "Meilleur créneau : {day} à {hour}",
+    "peak_none": "Ce fichier n'a pas de colonne d'heure de commande : les heures de pointe ne peuvent pas s'afficher. Ajoutez une colonne order_time (HH:MM) puis rechargez.",
+    "peak_share_col": "Part du chiffre d'affaires",
+    "dp_morning": "Matin (5-11)",
+    "dp_afternoon": "Après-midi (12-16)",
+    "dp_evening": "Soir (17-22)",
+    "dp_night": "Nuit (23-4)",
+})

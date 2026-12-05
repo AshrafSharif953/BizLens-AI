@@ -14,6 +14,7 @@ Arabic (Egyptian tone), English, French, Spanish and Turkish UI, dark and light 
 - **Cleaning studio** — duplicates, bad dates, negative/zero values, text-number coercion, formula-injection neutralization, full audit log, and an undoable pipeline.
 - **Overview dashboard** — revenue, orders, average basket, growth, top categories, and trend charts with date/store/category filters.
 - **Sales analytics** — by period, weekday, category, and store; contribution and Pareto views.
+- **Peak hours** — busiest hour, quietest hour and four dayparts from an order-time column, plus the single best weekday-and-hour slot.
 - **Products** — margins, loss-makers, thin margins, price changes, fading sellers, and dead stock.
 - **Customers** — segments (RFM-style), top customers, churn risk, and repeat-rate stats.
 - **Insights** — automatic anomaly detection (outages, spikes, cancellations) with plain-language explanations and severity levels.

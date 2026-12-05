@@ -412,3 +412,17 @@ ES.update({
 
 
 ES.update({"br_offset": "La mayor pérdida de un solo producto ({big}) supera el cambio neto ({net}): otros productos compensaron parte."})
+
+ES.update({
+    "peak_title": "Horas punta",
+    "peak_chart": "Ingresos por hora",
+    "peak_caption": "Hora más ocupada: {hour} ({share} de los ingresos). La más tranquila: {quiet}.",
+    "peak_dayparts": "Momento del día",
+    "peak_best": "Mejor franja: {day} a las {hour}",
+    "peak_none": "Este archivo no tiene columna de hora del pedido, así que no se pueden mostrar las horas punta. Añada una columna order_time (HH:MM) y vuelva a subirlo.",
+    "peak_share_col": "Parte de los ingresos",
+    "dp_morning": "Mañana (5-11)",
+    "dp_afternoon": "Tarde (12-16)",
+    "dp_evening": "Noche (17-22)",
+    "dp_night": "Madrugada (23-4)",
+})

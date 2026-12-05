@@ -6,14 +6,18 @@ import numpy as np
 import pandas as pd
 
 CANONICAL = [
-    "date", "order_id", "product", "category", "quantity", "price",
+    "date", "time", "order_id", "product", "category", "quantity", "price",
     "revenue", "cost", "profit", "customer", "city", "payment", "status",
 ]
 REQUIRED_ANY = ["date", "revenue"]  # revenue can be derived from quantity*price
 
 ALIASES = {
-    "date": ["date", "order date", "orderdate", "order_date", "sale date", "created at", "created_at", "day", "time",
+    "date": ["date", "order date", "orderdate", "order_date", "sale date", "created at", "created_at", "day",
              "التاريخ", "تاريخ", "تاريخ الطلب", "تاريخ البيع"],
+    "time": ["order time", "order_time", "ordertime", "time of order", "transaction time", "checkout time", "time", "hour",
+             "timestamp", "datetime", "date time",
+             "وقت الطلب", "وقت", "الوقت", "الساعة", "ساعة الطلب", "التوقيت",
+             "heure", "hora", "saat", "ساعت"],
     "order_id": ["order id", "orderid", "order_id", "order no", "order number", "invoice", "invoice no", "id", "transaction id",
                  "رقم الطلب", "رقم الفاتورة", "الفاتورة", "الطلب"],
     "product": ["product", "product name", "item", "item name", "sku", "المنتج", "اسم المنتج", "المنتجات", "الصنف", "صنف"],
@@ -109,6 +113,31 @@ def parse_dates(series: pd.Series) -> pd.Series:
     return dayfirst if dayfirst.notna().sum() > iso.notna().sum() else iso
 
 
+def parse_hours(series: pd.Series) -> pd.Series:
+    """Hour of day (0-23) from a time column: "13:45", "1:45 PM", "١٣:٤٥", 14, 0.5 or a full timestamp."""
+    if pd.api.types.is_datetime64_any_dtype(series):
+        return series.dt.hour
+    trans = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+    s = series.astype("string").str.strip().map(lambda v: v.translate(trans) if isinstance(v, str) else v)
+    num = pd.to_numeric(s, errors="coerce")
+    if num.notna().mean() > 0.9:
+        vals = num.dropna()
+        if vals.max() <= 1 and vals.min() >= 0:            # fraction of a day, as Excel sometimes stores times
+            return (num * 24).round().clip(0, 23).astype("Int64")
+        return num.round().clip(0, 23).astype("Int64")
+    # pandas understands "1:45 PM" and full timestamps; only the bare "HH:MM" fallback needs the AM/PM fix-up
+    hour = pd.to_datetime(s, errors="coerce", format="mixed", dayfirst=True).dt.hour
+    hh = pd.to_numeric(s.str.extract(r"^\s*(\d{1,2})\s*[:.]", expand=False), errors="coerce")
+    low = s.str.lower()
+    pm = low.str.contains("pm", regex=False, na=False)
+    am = low.str.contains("am", regex=False, na=False)
+    fallback = hh.where(hh < 24)
+    fallback = fallback.mask(pm & (fallback < 12), fallback + 12)
+    fallback = fallback.mask(am & (fallback == 12), 0)
+    hour = hour.fillna(fallback)
+    return hour.round().clip(0, 23).astype("Int64")
+
+
 def to_number(series: pd.Series) -> pd.Series:
     """Parse numbers that may include currency symbols, thousands separators or Arabic-Indic digits."""
     if pd.api.types.is_numeric_dtype(series):
@@ -146,10 +175,15 @@ def standardize(df: pd.DataFrame, mapping: dict[str, str | None]) -> pd.DataFram
         col = df[src]
         if key == "date":
             out[key] = parse_dates(col)
+        elif key == "time":
+            out["hour"] = parse_hours(col)
         elif key in ("quantity", "price", "revenue", "cost", "profit"):
             out[key] = to_number(col)
         else:
             out[key] = col.astype("string").str.strip().replace({"": pd.NA, "nan": pd.NA, "None": pd.NA})
+    if "date" not in out and mapping.get("time") and mapping["time"] in df.columns:
+        # a single timestamp column carries both the day and the hour
+        out["date"] = parse_dates(df[mapping["time"]])
     if "quantity" not in out and ("price" in out or "revenue" in out):
         out["quantity"] = 1.0
     if "revenue" not in out and "price" in out:

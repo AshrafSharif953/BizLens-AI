@@ -36,6 +36,7 @@ def trend(ts: pd.DataFrame, value: str, title: str, dark=False, rtl=False, compa
     fig.add_trace(go.Scatter(x=ts["period"], y=ts[value], name=title, mode="lines", line=dict(color=BLUE, width=3),
                              fill="tozeroy", fillcolor="rgba(47,128,237,.10)"))
     fig.update_layout(title=title, showlegend=compare is not None)
+    fig.update_yaxes(tickformat=",.0f")     # full numbers, never 200k, so Arabic readers see the real amount
     return _style(fig, dark, 340, rtl)
 
 

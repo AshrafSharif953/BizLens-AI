@@ -15,7 +15,7 @@ from rasdix import __version__
 from rasdix import anomaly as anom
 from rasdix import assistant as asst
 from rasdix import charts, cleaning, customers as cust, forecast as fc, i18n, brief, insights, llm, loader, metrics as mt, shop
-from rasdix import bridge, debt, health, trust
+from rasdix import bridge, debt, health, peak, trust
 from rasdix import products as prod
 from rasdix import reports, schema, theme
 from rasdix.filters import Filters, apply_filters, previous_period
@@ -559,6 +559,24 @@ def page_sales():
         wd = mt.weekday_pattern(df)
         if not wd.empty:
             chart(charts.weekday_fig(wd, t("weekdays").split(","), t("chart_weekday"), dark(), rtl()), "s_wd")
+    if peak.has_time(df):
+        st.subheader(t("peak_title"))
+        ph = peak.by_hour(df)
+        chart(charts.bars(ph, "hour", "revenue", t("peak_chart"), dark(), rtl(), horizontal=False, top=24), "s_peak")
+        s = peak.summary(df)
+        if s is not None:
+            st.caption(t("peak_caption", hour=f"{s['peak_hour']:02d}:00", share=i18n.fmt_pct(s["peak_share"] * 100),
+                         quiet=f"{s['quiet_hour']:02d}:00"))
+        best = peak.best_slot(df)
+        if best is not None:
+            days = t("weekdays").split(",")
+            st.caption(t("peak_best", day=days[best["weekday"]], hour=f"{best['hour']:02d}:00"))
+        dpf = peak.dayparts_frame(df)
+        if not dpf.empty:
+            tbl(pd.DataFrame({t("peak_dayparts"): [t(k) for k in dpf["dp"]],
+                              t("peak_share_col"): [i18n.fmt_pct(v * 100) for v in dpf["share"]]}))
+    else:
+        st.caption(t("peak_none"))
     if "city" in df and "month" in df:
         heat = df[~df["cancelled"]].groupby(["city", "month"])["revenue"].sum().reset_index()
         heat["month"] = heat["month"].dt.strftime("%Y-%m")

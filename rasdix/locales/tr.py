@@ -409,3 +409,17 @@ TR.update({
 
 
 TR.update({"br_offset": "Tek bir üründeki en büyük kayıp ({big}) net değişimden ({net}) büyük; diğer ürünler bunun bir kısmını kapattı."})
+
+TR.update({
+    "peak_title": "Yoğun saatler",
+    "peak_chart": "Saate göre gelir",
+    "peak_caption": "En yoğun saat: {hour} (gelirin {share} kadarı). En sakin: {quiet}.",
+    "peak_dayparts": "Günün dilimi",
+    "peak_best": "En iyi dilim: {day} {hour}",
+    "peak_none": "Bu dosyada sipariş saati sütunu yok, yoğun saatler gösterilemiyor. order_time (SS:DD) sütunu ekleyip yeniden yükleyin.",
+    "peak_share_col": "Gelir payı",
+    "dp_morning": "Sabah (5-11)",
+    "dp_afternoon": "Öğleden sonra (12-16)",
+    "dp_evening": "Akşam (17-22)",
+    "dp_night": "Gece (23-4)",
+})

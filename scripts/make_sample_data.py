@@ -69,6 +69,13 @@ def build() -> pd.DataFrame:
                              round(price * q, 2), round(p["cost"] * q, 2), cust, city, pay, status))
     df = pd.DataFrame(rows, columns=["order_id", "date", "product", "category", "quantity", "unit_price", "revenue", "cost",
                                      "customer_id", "city", "payment_method", "status"])
+    # order times: quiet at dawn, a lunch bump and a clear evening peak, like a real store
+    trng = np.random.default_rng(7)
+    hour_w = np.array([0.4, 0.25, 0.15, 0.12, 0.12, 0.2, 0.5, 1.2, 2.2, 3.2, 4.2, 5.2,
+                       6.2, 7.8, 7.2, 6.2, 5.6, 6.2, 7.8, 9.8, 10.4, 8.6, 4.6, 1.6])
+    hrs = trng.choice(24, size=len(df), p=hour_w / hour_w.sum())
+    mins = trng.integers(0, 60, len(df))
+    df.insert(2, "order_time", [f"{h:02d}:{m:02d}" for h, m in zip(hrs, mins)])
     return df
 
 
@@ -89,7 +96,7 @@ if __name__ == "__main__":
     (ROOT / "data").mkdir(exist_ok=True)
     d.to_csv(ROOT / "data" / "sample_store.csv", index=False)
     messy(d).to_csv(ROOT / "data" / "sample_messy.csv", index=False)
-    ar = d.rename(columns={"order_id": "رقم الطلب", "date": "التاريخ", "product": "المنتج", "category": "الفئة", "quantity": "الكمية",
+    ar = d.rename(columns={"order_id": "رقم الطلب", "date": "التاريخ", "order_time": "وقت الطلب", "product": "المنتج", "category": "الفئة", "quantity": "الكمية",
                            "unit_price": "السعر", "revenue": "الإجمالي", "cost": "التكلفة", "customer_id": "العميل",
                            "city": "المدينة", "payment_method": "طريقة الدفع", "status": "الحالة"})
     ar["الحالة"] = ar["الحالة"].map({"Cancelled": "ملغي", "Completed": "مكتمل"})
