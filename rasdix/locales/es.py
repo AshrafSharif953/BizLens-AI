@@ -902,3 +902,8 @@ ES.update({
     "rep_excluded_label": "Filas excluidas",
     "privacy_text": "Rasdix | رصدكس funciona en su ordenador. Los archivos se leen solo como datos: nunca se ejecutan macros ni fórmulas. En la aplicación de escritorio el archivo cargado se guarda como proyecto local en este equipo, así que cerrar la página no pierde el trabajo, y puede borrarlo desde Ajustes. La versión en línea mantiene los datos en memoria solo durante la sesión. No se envía nada a ningún sitio salvo que active el modelo de IA opcional de arriba y lo acepte. Los nombres de clientes se pueden ocultar en los informes. Límites: archivos de hasta {mb} MB, {rows} filas. Las previsiones y recomendaciones son estimaciones estadísticas, no garantías."
 })
+
+ES.update({
+    "rep_cost_cov": "Solo el {pct}% de las filas tienen coste. Las filas sin coste se cuentan con coste cero, así que el beneficio y el margen son más altos que la realidad. Añade una columna de coste y vuelve a cargar.",
+    "rep_cost_cov_label": "Filas con coste"
+})

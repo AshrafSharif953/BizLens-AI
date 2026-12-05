@@ -902,3 +902,8 @@ TR.update({
     "rep_excluded_label": "Dışlanan satırlar",
     "privacy_text": "Rasdix | رصدكس bilgisayarınızda çalışır. Dosyalar yalnızca veri olarak okunur: makro veya formül asla çalıştırılmaz. Masaüstü uygulamasında yüklediğiniz dosya bu makinede yerel proje dosyası olarak tutulur; sayfayı kapatsanız da çalışmanız kaybolmaz ve Ayarlar'dan silebilirsiniz. Çevrimiçi sürüm verilerinizi yalnızca oturum boyunca bellekte tutar. Yukarıdaki isteğe bağlı yapay zekâ modelini açıp kabul etmediğiniz sürece hiçbir yere veri gönderilmez. Müşteri adları raporlarda gizlenebilir. Sınırlar: {mb} MB'a kadar dosya, {rows} satır. Tahminler ve öneriler istatistiksel tahminlerdir, garanti değildir."
 })
+
+TR.update({
+    "rep_cost_cov": "Satırların yalnızca %{pct} kadarında maliyet var. Maliyeti olmayan satırlar sıfır maliyetle sayılır, bu yüzden kâr ve marj gerçekte olduğundan yüksek görünür. Maliyet sütununu ekleyip yeniden yükleyin.",
+    "rep_cost_cov_label": "Maliyeti olan satırlar"
+})

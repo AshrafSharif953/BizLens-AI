@@ -46,6 +46,8 @@ def _collect(df: pd.DataFrame, lang: str, currency: str, mask: bool) -> dict:
         "monthly": mt.time_series(d, "MS", "revenue"), "monthly_profit": mt.time_series(d, "MS", "profit") if "profit" in d else pd.DataFrame(),
         "anomalies": anom.detect_all(d)[:12], "recs": insights.recommendations(d), "forecast": res,
         "review": prod.products_to_review(d), "rfm": cust.rfm(d),
+        # no cost column at all is coverage zero, not "unknown": profit would be counted at zero cost
+        "cost_cov": (float(d["cost"].notna().mean()) if "cost" in d else 0.0) if len(d) else None,
     }
 
 
@@ -214,6 +216,8 @@ def build_pdf(df: pd.DataFrame, lang: str = "en", currency: str = "", business: 
     story.append(Paragraph((f"{i18n.tr(lang, 'rep_period')}: {period or (start + ' - ' + end)}"), st_small))
     if excluded:                      # never let a dropped row look like a row that was counted
         story.append(Paragraph(excluded, st_warn))
+    if c.get("cost_cov") is not None and c["cost_cov"] < 0.999:
+        story.append(Paragraph(T("rep_cost_cov", pct=f"{c['cost_cov'] * 100:.0f}"), st_warn))
     story.append(Spacer(1, 8))
 
     st_cell = ParagraphStyle("cell", fontName=font, fontSize=8.5, textColor=colors.HexColor("#1D2B44"), alignment=align, leading=11)
@@ -369,6 +373,9 @@ def build_excel(df: pd.DataFrame, lang: str = "en", currency: str = "", mask: bo
     if excluded:                      # the workbook says which rows are not in it
         _kpi = sheets[T("rep_kpis")[:31]]
         _kpi.loc[len(_kpi)] = [T("rep_excluded_label"), excluded]
+    if c.get("cost_cov") is not None and c["cost_cov"] < 0.999:
+        _kpi = sheets[T("rep_kpis")[:31]]
+        _kpi.loc[len(_kpi)] = [T("rep_cost_cov_label"), i18n.tr(lang, "rep_cost_cov", pct=f"{c['cost_cov'] * 100:.0f}")]
     m = c["monthly"]
     if not m.empty:
         sheets[T("rep_sales")[:31]] = m.rename(columns={"period": T("c_month"), "revenue": T("c_revenue")}).assign(**{T("c_month"): m["period"].dt.strftime("%Y-%m")})

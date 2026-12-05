@@ -897,3 +897,8 @@ FR.update({
     "rep_excluded_label": "Lignes exclues",
     "privacy_text": "Rasdix | رصدكس fonctionne sur votre ordinateur. Les fichiers sont lus comme données seulement : aucune macro ni formule n'est exécutée. Dans l'application de bureau, le fichier importé est conservé comme projet local sur cette machine, donc fermer la page ne fait pas perdre le travail, et vous pouvez le supprimer depuis les Paramètres. La version en ligne garde vos données en mémoire pour la session seulement. Rien n'est envoyé nulle part, sauf si vous activez le modèle d'IA optionnel ci-dessus et que vous l'acceptez. Les noms des clients peuvent être masqués dans les rapports. Limites : fichiers jusqu'à {mb} Mo, {rows} lignes. Les prévisions et recommandations sont des estimations statistiques, pas des garanties."
 })
+
+FR.update({
+    "rep_cost_cov": "Seulement {pct}% des lignes ont un coût. Les lignes sans coût sont comptées à coût zéro, donc le bénéfice et la marge affichés sont plus élevés que la réalité. Ajoutez une colonne de coût et importez à nouveau.",
+    "rep_cost_cov_label": "Lignes avec un coût"
+})

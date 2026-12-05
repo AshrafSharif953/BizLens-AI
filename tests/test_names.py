@@ -88,3 +88,15 @@ def test_excel_report_says_which_rows_were_left_out(frame):
 def test_pdf_report_accepts_the_note(frame):
     blob = reports.build_pdf(frame, "ar", "EGP", "", False, "", excluded="40 صف بعملات تانية")
     assert blob[:4] == b"%PDF" and len(blob) > 5000
+
+
+def test_report_warns_when_cost_is_missing(frame):
+    """Profit computed with no cost looks real: the report has to say so."""
+    import io
+    bare = frame.drop(columns=[c for c in ("cost", "profit") if c in frame.columns])
+    blob = reports.build_excel(bare, "en", "EGP")
+    txt = " ".join(" ".join(map(str, r)) for r in pd.read_excel(io.BytesIO(blob), sheet_name=0, header=None).astype(str).values.tolist())
+    assert "have a cost" in txt
+    full = reports.build_excel(frame, "en", "EGP")
+    txt2 = " ".join(" ".join(map(str, r)) for r in pd.read_excel(io.BytesIO(full), sheet_name=0, header=None).astype(str).values.tolist())
+    assert "have a cost" not in txt2
