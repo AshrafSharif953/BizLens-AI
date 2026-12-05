@@ -404,3 +404,33 @@ def test_peak_absent_without_time(frame):
     assert not peak.has_time(bare)
     assert peak.by_hour(bare).empty
     assert peak.summary(bare) is None
+
+# ---- variance bridge must reconcile
+def _mini(rows):
+    d = pd.DataFrame(rows, columns=["date", "product", "quantity", "revenue"])
+    d["date"] = pd.to_datetime(d["date"])
+    d["cancelled"] = False
+    return d
+
+
+def test_bridge_steps_reconcile_on_sample(frame):
+    from rasdix import bridge
+    b = bridge.bridge(frame)
+    assert b is not None
+    steps = b["volume"] + b["price"] + b["new"] + b["lost"]
+    assert abs(steps - b["total"]) < 1.0
+    assert abs(b["check"]) < 1.0
+
+
+def test_bridge_decomposition_with_new_and_lost_products():
+    from rasdix import bridge
+    d = _mini([("2025-01-05", "A", 10, 100.0), ("2025-01-06", "B", 5, 50.0),
+               ("2025-02-27", "A", 12, 132.0), ("2025-02-28", "C", 4, 40.0)])
+    b = bridge.bridge(d)
+    assert b is not None
+    assert b["total"] == 22.0
+    assert round(b["volume"], 2) == 20.0
+    assert round(b["price"], 2) == 12.0
+    assert round(b["new"], 2) == 40.0
+    assert round(b["lost"], 2) == -50.0
+    assert abs(b["check"]) < 1e-6

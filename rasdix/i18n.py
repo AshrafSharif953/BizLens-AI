@@ -218,6 +218,11 @@ EN.update({
     "dp_night": "Night (23-4)",
 })
 
+EN.update({
+    "br_check": "The four steps add up exactly to the change ({total}). No leftover is hidden in an unexplained term.",
+    "br_check_diff": "The steps leave {diff} unexplained. Treat this bridge as approximate until the data is checked.",
+})
+
 AR = {
     "app_name": "Rasdix | رصدكس", "tagline": "شوف شغلك بوضوح",
     "nav_home": "الرئيسية", "nav_upload": "رفع البيانات", "nav_preview": "معاينة البيانات", "nav_cleaning": "تنظيف البيانات",
@@ -431,6 +436,12 @@ AR.update({
     "dp_afternoon": "بعد الظهر (من 12 لـ 16)",
     "dp_evening": "مسا (من 17 لـ 22)",
     "dp_night": "ليل (من 23 لـ 4)",
+})
+
+AR.update({
+    "br_check": "الخطوات الأربع بتجمع بالظبط على التغيير ({total}). مفيش جزء مخفي في بند مش مفسر.",
+    "br_check_diff": "فيه {diff} مش متفسر في الجسر. اعتبره تقريبي لحد ما تراجع البيانات.",
+    "peak_caption": "أكتر ساعة فيها شغل: {hour}، وده {share} من الإيرادات. أهدى ساعة: {quiet}.",
 })
 
 from .locales.es import ES  # noqa: E402

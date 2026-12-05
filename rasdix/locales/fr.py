@@ -421,3 +421,8 @@ FR.update({
     "dp_evening": "Soir (17-22)",
     "dp_night": "Nuit (23-4)",
 })
+
+FR.update({
+    "br_check": "Les quatre étapes totalisent exactement la variation ({total}). Rien n'est caché dans un poste inexpliqué.",
+    "br_check_diff": "Les étapes laissent {diff} inexpliqué. Considérez ce pont comme approximatif jusqu'à la vérification des données.",
+})

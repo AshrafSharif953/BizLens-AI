@@ -426,3 +426,8 @@ ES.update({
     "dp_evening": "Noche (17-22)",
     "dp_night": "Madrugada (23-4)",
 })
+
+ES.update({
+    "br_check": "Los cuatro pasos suman exactamente la variación ({total}). No queda nada oculto en un concepto sin explicar.",
+    "br_check_diff": "Los pasos dejan {diff} sin explicar. Trate este puente como aproximado hasta revisar los datos.",
+})

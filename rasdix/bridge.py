@@ -47,6 +47,8 @@ def bridge(df: pd.DataFrame) -> dict | None:
     downs = j.sort_values("delta").head(3)
     out = {"prev": str(prev_p), "cur": str(cur_p), "prev_rev": float(prev["revenue"].sum()), "cur_rev": float(cur["revenue"].sum()),
            "volume": volume, "price": price, "new": new, "lost": lost, "total": total,
+           # the four steps must add up to the change exactly; anything left over is a bug, so we surface it
+           "check": float(total - (volume + price + new + lost)),
            "top_up": [(k, float(v)) for k, v in ups["delta"].items() if v > 0],
            "top_down": [(k, float(v)) for k, v in downs["delta"].items() if v < 0]}
     if "customer" in live and live["customer"].notna().any():

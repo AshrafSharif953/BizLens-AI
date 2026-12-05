@@ -423,3 +423,8 @@ TR.update({
     "dp_evening": "Akşam (17-22)",
     "dp_night": "Gece (23-4)",
 })
+
+TR.update({
+    "br_check": "Dört adımın toplamı değişime tam olarak eşit ({total}). Açıklanmayan bir kalemde gizli tutar yok.",
+    "br_check_diff": "Adımlar {diff} tutarını açıklamıyor. Veriler kontrol edilene kadar bu köprüyü yaklaşık sayın.",
+})

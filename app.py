@@ -873,6 +873,10 @@ def bridge_section(df):
     chart(fig, "br_waterfall")
     if b["top_down"] and abs(b["top_down"][0][1]) > abs(b["total"]):
         st.caption(t("br_offset", big=_iso(M(abs(b["top_down"][0][1]))), net=_iso(M(abs(b["total"])))))
+    if abs(b.get("check", 0.0)) <= max(1.0, abs(b["total"]) * 0.001):
+        st.caption(t("br_check", total=_iso(M(abs(b["total"])))))
+    else:
+        st.caption(t("br_check_diff", diff=_iso(M(abs(b.get("check", 0.0))))))
     c1, c2 = st.columns(2)
     with c1:
         st.caption(t("br_up"))
