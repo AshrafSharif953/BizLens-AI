@@ -470,3 +470,12 @@ TR.update({
     "currency_pick": "Tutarları şu para biriminde göster",
     "currency_excluded": "Diğer para birimindeki {n} satır aşağıdaki rakamlara dahil değil.",
 })
+
+TR.update({
+    "fx_title": "Her şeyi tek para birimine çevir",
+    "fx_help": "Her para birimi için bir satır: kodu ve bir birimin {base} cinsinden değeri. Bunlar sizin kurlarınız, hiçbir şey indirilmez.",
+    "fx_rates": "Döviz kurlarınız",
+    "fx_bad": "Bu satırlar anlaşılmadı ve atlandı: {lines}. Her satıra bir para birimi yazın, örneğin USD 48.5",
+    "fx_missing": "Şunlar için kur yok: {codes}. Ekleyene kadar tutarlar para birimine göre ayrı kalır.",
+    "fx_note": "Girdiğiniz kurlarla ({rates}) {base} cinsine çevrildi. Sizin kurlarınız, resmî bir kur değil.",
+})

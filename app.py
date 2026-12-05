@@ -15,7 +15,7 @@ from rasdix import __version__
 from rasdix import anomaly as anom
 from rasdix import assistant as asst
 from rasdix import charts, cleaning, customers as cust, forecast as fc, i18n, brief, insights, llm, loader, metrics as mt, shop
-from rasdix import bridge, debt, decisions, health, peak, trust
+from rasdix import bridge, debt, decisions, fx, health, peak, trust
 from rasdix import products as prod
 from rasdix import templates as tpl
 from rasdix import reports, schema, theme
@@ -75,8 +75,11 @@ def go(page: str):
 
 
 def frame() -> pd.DataFrame | None:
-    cf = S("clean_frame")
-    df = cf if cf is not None else S("frame_orig")
+    df = frame_all()
+    if S("fx_on"):
+        conv = fx.convert(df, S("fx_base", ""), S("fx_rates") or {})
+        if conv is not None:
+            return conv
     return one_currency(df)
 
 
@@ -110,8 +113,31 @@ def currency_notice():
              horizontal=True, key="currency_pick_radio", on_change=_pick_currency,
              format_func=lambda c: f"{c} ({curmap[c]:,})")
     others = sum(v for k, v in curmap.items() if k != S("currency"))
-    if others:
+    if others and not S("fx_on"):          # nothing is left out once everything is converted
         st.caption(t("currency_excluded", n=others))
+    fx_panel(curmap)
+
+
+def fx_panel(curmap: dict):
+    """Let the user turn the whole file into one currency with rates they type. No rate is ever guessed."""
+    base = S("currency", "")
+    with st.expander(t("fx_title"), expanded=bool(S("fx_on"))):
+        st.caption(t("fx_help", base=base))
+        default = "\n".join(f"{c} " for c in curmap if c != base)
+        text = st.text_area(t("fx_rates"), value=S("fx_rates_text", default), height=110, key="fx_rates_text")
+        rates, bad = fx.parse_rates(text)
+        st.session_state["fx_rates"] = rates
+        st.session_state["fx_base"] = base
+        if bad:
+            st.warning(t("fx_bad", lines=" · ".join("\u2066" + b + "\u2069" for b in bad[:3])))
+        missing = fx.missing_rates(frame_all(), base, rates)
+        if missing:
+            st.caption(t("fx_missing", codes="\u2066" + ", ".join(missing) + "\u2069"))
+            st.session_state["fx_on"] = False
+        else:
+            st.session_state["fx_on"] = True
+            detail = " · ".join(f"{c} {rates[c]:g}" for c in sorted(rates))
+            st.caption(t("fx_note", base=base, rates="\u2066" + detail + "\u2069"))
 
 
 def _pick_currency():
@@ -146,6 +172,7 @@ def set_dataset(raw: pd.DataFrame, names: list[str], mapping: dict | None = None
         st.session_state["currency"] = cur
     curmap = schema.frame_currencies(st.session_state.get("frame_orig"))
     st.session_state["currencies"] = curmap
+    st.session_state["fx_on"] = False          # a new file starts unconverted
     if len(curmap) > 1:                        # several currencies: start on the one most rows use
         st.session_state["currency"] = max(curmap, key=curmap.get)
 

@@ -259,6 +259,14 @@ EN.update({
 
 EN.update({"nav_data": "Data"})
 EN.update({
+    "fx_title": "Convert everything into one currency",
+    "fx_help": "One line per currency: the code and what one unit is worth in {base}. These are your own rates; nothing is downloaded.",
+    "fx_rates": "Your exchange rates",
+    "fx_bad": "These lines made no sense and were skipped: {lines}. Use one currency per line, like USD 48.5",
+    "fx_missing": "No rate yet for: {codes}. Until you add them the numbers stay separate per currency.",
+    "fx_note": "Converted at the rates you entered ({rates}) into {base}. Your rates, not an official one.",
+})
+EN.update({
     "multi_currency_warn": "This file holds {n} currencies ({detail}). They are not added together, so pick the one to analyse below.",
     "currency_pick": "Show the numbers in",
     "currency_excluded": "{n} rows in another currency are left out of the numbers below.",
@@ -520,6 +528,14 @@ AR.update({
 })
 
 AR.update({"nav_data": "البيانات"})
+AR.update({
+    "fx_title": "حوّل كل حاجة لعملة واحدة",
+    "fx_help": "سطر لكل عملة: الكود وقيمة الوحدة بالعملة اللي بتحسب بيها ({base}). دي أسعارك انت، مفيش حاجة بتتنزل من النت.",
+    "fx_rates": "أسعار الصرف بتاعتك",
+    "fx_bad": "السطور دي مفهمتهاش واتخطت: {lines}. عملة واحدة في كل سطر، زي USD 48.5",
+    "fx_missing": "ناقص سعر لـ: {codes}. لحد ما تضيفهم الأرقام هتفضل منفصلة لكل عملة.",
+    "fx_note": "محسوب بأسعار الصرف اللي كتبتها ({rates}) لـ {base}. دي أسعارك مش سعر رسمي.",
+})
 AR.update({
     "multi_currency_warn": "الملف فيه {n} عملات ({detail}). مش بيتجمعوا مع بعض، فاختار تحت العملة اللي تحسب بيها.",
     "currency_pick": "اعرض الأرقام بأي عملة",

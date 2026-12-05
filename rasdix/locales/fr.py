@@ -468,3 +468,12 @@ FR.update({
     "currency_pick": "Afficher les montants en",
     "currency_excluded": "{n} lignes dans une autre devise sont exclues des chiffres ci-dessous.",
 })
+
+FR.update({
+    "fx_title": "Tout convertir en une seule devise",
+    "fx_help": "Une ligne par devise : le code et la valeur d'une unité dans {base}. Ce sont vos taux, rien n'est téléchargé.",
+    "fx_rates": "Vos taux de change",
+    "fx_bad": "Ces lignes n'ont pas été comprises et ont été ignorées : {lines}. Une devise par ligne, par exemple USD 48.5",
+    "fx_missing": "Pas encore de taux pour : {codes}. Tant qu'ils manquent, les montants restent séparés par devise.",
+    "fx_note": "Converti avec vos taux ({rates}) en {base}. Vos taux, pas un taux officiel.",
+})

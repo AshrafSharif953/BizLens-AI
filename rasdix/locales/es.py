@@ -473,3 +473,12 @@ ES.update({
     "currency_pick": "Mostrar los importes en",
     "currency_excluded": "{n} filas en otra moneda quedan fuera de las cifras de abajo.",
 })
+
+ES.update({
+    "fx_title": "Convertir todo a una sola moneda",
+    "fx_help": "Una línea por moneda: el código y cuánto vale una unidad en {base}. Son tus tipos de cambio, no se descarga nada.",
+    "fx_rates": "Tus tipos de cambio",
+    "fx_bad": "Estas líneas no se entendieron y se omitieron: {lines}. Una moneda por línea, por ejemplo USD 48.5",
+    "fx_missing": "Falta el tipo de cambio de: {codes}. Mientras falte, los importes siguen separados por moneda.",
+    "fx_note": "Convertido con tus tipos ({rates}) a {base}. Son tus tipos, no uno oficial.",
+})
