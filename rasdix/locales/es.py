@@ -878,3 +878,27 @@ ES.update({
     'clean_changes_sheet': 'Cambios',
     'fix_kept': 'Devoluciones tal como están',
 })
+
+ES.update({
+    "issues_head": "Problema",
+    "issues_column": "Columna",
+    "issues_count": "Filas",
+    "issues_status": "Estado",
+    "issues_examples": "Ejemplos",
+    "other_saved_title": "Trabajo guardado en este equipo: {user}",
+    "other_saved_sub": "{rows} filas · guardado {when} · {names}. Ábrelo para ver el mismo análisis.",
+    "names_title": "Un producto, un nombre",
+    "names_intro": "El mismo producto escrito de dos formas se cuenta dos veces y provoca falsas alertas. Los nombres que solo difieren en la forma de las letras árabes, los espacios o las mayúsculas se unen automáticamente; usa el cuadro de abajo para juntar nombres que son el mismo producto en otro idioma.",
+    "names_found": "{n} nombre(s) parecen la misma palabra escrita de otra forma:",
+    "names_forms": "Formas",
+    "names_count": "Cuántas",
+    "names_aliases": "Unir nombres: escribe «otra forma = el nombre a usar», uno por línea",
+    "names_ph": "شامبو = Shampoo",
+    "names_apply": "Unir estos nombres",
+    "names_done": "Se renombraron {n} fila(s).",
+    "names_none": "No hay nada que unir.",
+    "names_step": "Unión de nombres",
+    "rep_excluded": "{n} fila(s) en otra moneda ({detail}) no están en estas cifras. Conviértelas en la página de Limpieza para incluirlas.",
+    "rep_excluded_label": "Filas excluidas",
+    "privacy_text": "Rasdix | رصدكس funciona en su ordenador. Los archivos se leen solo como datos: nunca se ejecutan macros ni fórmulas. En la aplicación de escritorio el archivo cargado se guarda como proyecto local en este equipo, así que cerrar la página no pierde el trabajo, y puede borrarlo desde Ajustes. La versión en línea mantiene los datos en memoria solo durante la sesión. No se envía nada a ningún sitio salvo que active el modelo de IA opcional de arriba y lo acepte. Los nombres de clientes se pueden ocultar en los informes. Límites: archivos de hasta {mb} MB, {rows} filas. Las previsiones y recomendaciones son estimaciones estadísticas, no garantías."
+})

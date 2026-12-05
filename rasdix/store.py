@@ -52,13 +52,17 @@ def _write_private(path: Path, data: bytes) -> None:
 def save_project(user: str | None, *, raw: pd.DataFrame | None, mapping: dict | None = None,
                  names: list[str] | None = None, clean: pd.DataFrame | None = None,
                  clean_log: list | None = None, currency: str | None = None,
-                 date_order: str | None = None) -> Path:
-    """Write the current work. Returns where it went; raises ValueError when it is too big."""
+                 date_order: str | None = None, extras: dict | None = None) -> Path:
+    """Write the current work. Returns where it went; raises ValueError when it is too big.
+
+    extras keeps the settings the numbers depend on (currency conversion, blank-currency choice) so a
+    restored project is analysed exactly like the session it came from.
+    """
     if raw is None:
         raise ValueError("nothing_to_save")
     blob = pickle.dumps({"format": FORMAT, "raw": raw, "mapping": mapping or {}, "names": list(names or []),
                          "clean": clean, "clean_log": list(clean_log or []), "currency": currency,
-                         "date_order": date_order}, protocol=4)
+                         "date_order": date_order, "extras": dict(extras or {})}, protocol=4)
     if len(blob) > MAX_BYTES:
         raise ValueError("too_big")
     path = path_for(user)
@@ -102,6 +106,35 @@ def info(user: str | None) -> dict | None:
                 "clean_rows": int(len(data["clean"])) if data.get("clean") is not None else None}
     meta["path"] = str(path)
     return meta
+
+
+def latest_project(exclude: str | None = None) -> tuple[str, dict] | None:
+    """The newest saved project on this machine, other than this user's own.
+
+    Lets a viewer open work an admin already did here, instead of an empty screen.
+    """
+    d = _dir()
+    if not d.exists():
+        return None
+    skip = _key(exclude) if exclude else ""
+    best: tuple[float, str] | None = None
+    for p in d.glob("*.pickle"):
+        if p.stem == skip:
+            continue
+        try:
+            mtime = p.stat().st_mtime
+        except OSError:
+            continue
+        if best is None or mtime > best[0]:
+            best = (mtime, p.stem)
+    if best is None:
+        return None
+    key = best[1]
+    try:
+        meta = json.loads((d / (key + ".json")).read_text(encoding="utf-8"))
+    except Exception:
+        meta = {}
+    return key, meta
 
 
 def delete_project(user: str | None) -> bool:

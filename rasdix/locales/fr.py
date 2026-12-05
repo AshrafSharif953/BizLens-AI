@@ -873,3 +873,27 @@ FR.update({
     'clean_changes_sheet': 'Modifications',
     'fix_kept': 'Retours conservés tels quels',
 })
+
+FR.update({
+    "issues_head": "Problème",
+    "issues_column": "Colonne",
+    "issues_count": "Lignes",
+    "issues_status": "Statut",
+    "issues_examples": "Exemples",
+    "other_saved_title": "Travail enregistré sur cette machine : {user}",
+    "other_saved_sub": "{rows} lignes · enregistré {when} · {names}. Ouvrez-le pour retrouver la même analyse.",
+    "names_title": "Un produit, un nom",
+    "names_intro": "Le même produit écrit de deux façons est compté deux fois, ce qui déclenche de fausses alertes. Les noms qui ne diffèrent que par la forme des lettres arabes, les espaces ou les majuscules sont fusionnés automatiquement ; utilisez la zone ci-dessous pour joindre des noms qui désignent le même produit dans une autre langue.",
+    "names_found": "{n} nom(s) semblent être le même mot écrit différemment :",
+    "names_forms": "Écritures",
+    "names_count": "Combien",
+    "names_aliases": "Joindre des noms : écrivez « autre écriture = nom à garder », une par ligne",
+    "names_ph": "شامبو = Shampoo",
+    "names_apply": "Fusionner ces noms",
+    "names_done": "{n} ligne(s) renommée(s).",
+    "names_none": "Rien à fusionner.",
+    "names_step": "Fusion des noms",
+    "rep_excluded": "{n} ligne(s) dans une autre devise ({detail}) ne sont pas dans ces chiffres. Convertissez-les dans la page Nettoyage pour les inclure.",
+    "rep_excluded_label": "Lignes exclues",
+    "privacy_text": "Rasdix | رصدكس fonctionne sur votre ordinateur. Les fichiers sont lus comme données seulement : aucune macro ni formule n'est exécutée. Dans l'application de bureau, le fichier importé est conservé comme projet local sur cette machine, donc fermer la page ne fait pas perdre le travail, et vous pouvez le supprimer depuis les Paramètres. La version en ligne garde vos données en mémoire pour la session seulement. Rien n'est envoyé nulle part, sauf si vous activez le modèle d'IA optionnel ci-dessus et que vous l'acceptez. Les noms des clients peuvent être masqués dans les rapports. Limites : fichiers jusqu'à {mb} Mo, {rows} lignes. Les prévisions et recommandations sont des estimations statistiques, pas des garanties."
+})

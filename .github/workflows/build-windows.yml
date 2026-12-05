@@ -36,6 +36,8 @@ jobs:
           python scripts/apptest_all_pages.py ar en
       - name: Build
         run: pyinstaller rasdix.spec --noconfirm --clean
+      - name: Bundle check (every rasdix module is inside the exe)
+        run: python scripts/check_bundle.py dist/Rasdix/Rasdix.exe
       - name: Version
         id: ver
         shell: pwsh

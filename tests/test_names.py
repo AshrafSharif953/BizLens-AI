@@ -1,0 +1,90 @@
+"""One product, one name: spellings that are the same word must not split a product in two."""
+import pandas as pd
+
+from rasdix import cleaning, names, reports, store
+
+
+def test_norm_makes_arabic_spellings_equal():
+    assert names.norm("أحمد") == names.norm("احمد") == names.norm("أحمـد")
+    assert names.norm("شامبو ") == names.norm("  شامبو") == "شامبو"
+    assert names.norm("Panadol  Extra") == names.norm("panadol extra")
+    assert names.norm("مستشفى") == names.norm("مستشفي")
+    assert names.norm(None) == "" and names.norm(float("nan")) == ""
+
+
+def test_norm_keeps_different_words_apart():
+    assert names.norm("شامبو") != names.norm("بلسم")
+    assert names.norm("شامبو") != names.norm("Shampoo")      # two languages need a human decision
+
+
+def test_unify_merges_variants_and_counts_rows():
+    df = pd.DataFrame({"product": ["شامبو", "شامبو ", "أحمد", "احمد", "بلسم"]})
+    out, n = names.unify(df, "product")
+    assert n == 2
+    assert sorted(out["product"].unique()) == sorted(["شامبو", "أحمد", "بلسم"])
+
+
+def test_unify_uses_the_most_used_spelling():
+    df = pd.DataFrame({"product": ["أحمد", "احمد", "احمد", "احمد"]})
+    out, _ = names.unify(df, "product")
+    assert out["product"].unique().tolist() == ["احمد"]
+
+
+def test_aliases_join_two_languages():
+    df = pd.DataFrame({"product": ["شامبو", "Shampoo", "بلسم"]})
+    aliases = names.parse_aliases("# تعليق\nShampoo = شامبو\n\n")
+    out, n = names.apply_aliases(df, "product", aliases)
+    assert n == 1
+    assert out["product"].value_counts()["شامبو"] == 2
+
+
+def test_parse_aliases_ignores_junk():
+    assert names.parse_aliases("no equals sign\n= nothing\nx = \n") == {}
+
+
+def test_auto_clean_actually_unifies_names(messy):
+    """The automatic pass used to list the step with no columns, so it never ran."""
+    out, _rep, log = cleaning.auto_clean(messy)
+    assert "product" in out
+    assert out["product"].map(names.norm).nunique() == out["product"].nunique()
+
+
+def test_auto_clean_merges_a_split_product(messy):
+    before = messy.copy()
+    before["product"] = before["product"].astype("string")
+    idx = before.index[:5]
+    before.loc[idx, "product"] = "بانادول"
+    before.loc[before.index[5:9], "product"] = "بانادول "
+    out, _rep, _log = cleaning.auto_clean(before)
+    assert (out["product"] == "بانادول").sum() >= 9
+
+
+def test_store_keeps_currency_settings(tmp_path, monkeypatch, frame):
+    monkeypatch.setenv("RASDIX_PROJECTS", str(tmp_path))
+    extras = {"fx_on": True, "fx_base": "EGP", "fx_rates": {"USD": 48.5}, "blank_currency_as": "EGP"}
+    store.save_project("sara", raw=frame, currency="EGP", extras=extras)
+    back = store.load_project("sara")
+    assert back["currency"] == "EGP"
+    assert back["extras"]["fx_on"] is True and back["extras"]["fx_rates"] == {"USD": 48.5}
+
+
+def test_store_finds_the_newest_other_project(tmp_path, monkeypatch, frame):
+    monkeypatch.setenv("RASDIX_PROJECTS", str(tmp_path))
+    store.save_project("admin", raw=frame)
+    store.save_project("viewer", raw=frame)
+    other = store.latest_project(exclude="viewer")
+    assert other is not None and other[0] == "admin"
+
+
+def test_excel_report_says_which_rows_were_left_out(frame):
+    note = "40 rows in another currency (USD 40) are not in these numbers."
+    blob = reports.build_excel(frame, "en", "EGP", False, excluded=note)
+    import io
+    got = pd.read_excel(io.BytesIO(blob), sheet_name=0, header=None).astype(str).values.tolist()
+    flat = " ".join(" ".join(r) for r in got)
+    assert "40 rows in another currency" in flat
+
+
+def test_pdf_report_accepts_the_note(frame):
+    blob = reports.build_pdf(frame, "ar", "EGP", "", False, "", excluded="40 صف بعملات تانية")
+    assert blob[:4] == b"%PDF" and len(blob) > 5000

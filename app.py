@@ -16,7 +16,7 @@ from rasdix import __version__
 from rasdix import anomaly as anom
 from rasdix import assistant as asst
 from rasdix import charts, cleaning, compare, customers as cust, forecast as fc, i18n, brief, insights, llm, loader, metrics as mt, shop
-from rasdix import accounts, audit, bridge, debt, decisions, fx, health, outliers, peak, sources, store, trust, webmode
+from rasdix import accounts, audit, bridge, debt, decisions, fx, health, names, outliers, peak, sources, store, trust, webmode
 from rasdix import autodash
 from rasdix import dashboards as dash
 from rasdix import products as prod
@@ -112,6 +112,27 @@ def one_currency(df: pd.DataFrame | None) -> pd.DataFrame | None:
     assume = S("blank_currency_as", "")
     keep = codes.eq(cur) | (codes.eq("") & bool(assume) & (assume == cur))
     return df[keep] if keep.any() else df
+
+
+def excluded_note() -> str:
+    """One line naming the rows the currency choice leaves out, for the report and the workbook.
+
+    A report that silently drops rows reads as the whole truth. This says how many, and in which currency.
+    """
+    fa = frame_all()
+    if fa is None or "currency" not in fa or S("fx_on"):
+        return ""
+    cur = S("currency", "")
+    if not cur:
+        return ""
+    codes = fa["currency"].fillna("").astype(str)
+    keep = codes.eq(cur) | (codes.eq("") & (S("blank_currency_as", "") == cur))
+    out = fa[~keep]
+    if out.empty:
+        return ""
+    counts = out["currency"].fillna("").astype(str).replace("", "?").value_counts()
+    detail = " · ".join(f"{c} {int(n):,}" for c, n in counts.items())
+    return t("rep_excluded", n=f"{len(out):,}", detail="\u2066" + detail + "\u2069")
 
 
 def currency_notice():
@@ -236,7 +257,7 @@ def save_now() -> None:
     try:
         store.save_project(project_user(), raw=S("raw"), mapping=S("mapping"), names=S("file_names") or [],
                            clean=S("clean_frame"), clean_log=S("clean_log") or [],
-                           currency=S("currency"), date_order=S("date_order"))
+                           currency=S("currency"), date_order=S("date_order"), extras=_fx_extras())
         st.session_state["_saved_at"] = store.info(project_user()).get("saved_at")
         st.session_state.pop("_save_error", None)
     except ValueError as e:
@@ -245,12 +266,36 @@ def save_now() -> None:
         st.session_state["_save_error"] = str(e)
 
 
+def _fx_extras() -> dict:
+    """The currency settings a restored project must come back with, or its numbers change."""
+    return {k: S(k) for k in ("currencies", "fx_on", "fx_base", "fx_rates", "fx_rates_text", "blank_currency_as")
+            if S(k) is not None}
+
+
+def _open_saved(data: dict) -> None:
+    """Put a saved project back in the session, settings included."""
+    st.session_state["date_order"] = data.get("date_order")
+    set_dataset(data["raw"], data.get("names") or [], data.get("mapping") or None)
+    if data.get("clean") is not None:
+        st.session_state["clean_frame"] = data["clean"]
+        st.session_state["clean_log"] = data.get("clean_log") or []
+    if data.get("currency"):
+        st.session_state["currency"] = data["currency"]
+    for k, v in (data.get("extras") or {}).items():
+        if k in ("currencies", "fx_on", "fx_base", "fx_rates", "fx_rates_text", "blank_currency_as") and v is not None:
+            st.session_state[k] = v
+    st.session_state["_restored"] = True
+
+
 def restore_offer() -> None:
     """A returning user should not have to find the same file again."""
     if S("frame_orig") is not None or S("_restore_skipped") or webmode.is_web():
         return
     meta = store.info(project_user())
     if not meta or meta.get("corrupt"):
+        other = store.latest_project(exclude=project_user()) if current_user() else None
+        if other and other[1].get("rows"):
+            _offer_other(*other)
         return
     c1, c2, c3 = st.columns([4, 1, 1], vertical_alignment="center")
     with c1:
@@ -260,18 +305,26 @@ def restore_offer() -> None:
     if c2.button(t("restore_go"), type="primary", width="stretch"):
         data = store.load_project(project_user())
         if data:
-            st.session_state["date_order"] = data.get("date_order")
-            set_dataset(data["raw"], data.get("names") or [], data.get("mapping") or None)
-            if data.get("clean") is not None:
-                st.session_state["clean_frame"] = data["clean"]
-                st.session_state["clean_log"] = data.get("clean_log") or []
-            if data.get("currency"):
-                st.session_state["currency"] = data["currency"]
-            st.session_state["_restored"] = True
+            _open_saved(data)
             st.rerun()
     if c3.button(t("restore_skip"), width="stretch"):
         st.session_state["_restore_skipped"] = True
         st.rerun()
+
+
+def _offer_other(user: str, meta: dict) -> None:
+    """This user has no saved work, but the machine has someone else's: offer it instead of a blank page."""
+    c1, c2 = st.columns([4, 1], vertical_alignment="center")
+    with c1:
+        st.markdown(f"**{t('other_saved_title', user=user)}**")
+        st.caption(t("other_saved_sub", rows=f"{meta.get('rows', 0):,}", when=meta.get("saved_at", "-"),
+                     names=", ".join(meta.get("names") or []) or "-"))
+    with c2:
+        if st.button(t("restore_go"), type="primary", width="stretch", key="other_restore"):
+            data = store.load_project(user)
+            if data:
+                _open_saved(data)
+                st.rerun()
 
 
 def _sign_out():
@@ -324,9 +377,21 @@ def auth_gate():
 
 
 def users_panel():
-    """Admin only: who can sign in, and what they may do."""
+    """Admin only: who can sign in, and what they may do. Also where the very first account is made."""
     if not accounts.has_users():
-        st.caption(t("users_none"))
+        st.subheader(t("users_title"))
+        st.caption(t("auth_first"))
+        with st.form("first_admin"):
+            name = st.text_input(t("auth_user"), key="first_name")
+            pw = st.text_input(t("auth_pass"), type="password", key="first_pass")
+            if st.form_submit_button(t("auth_create"), type="primary"):
+                try:
+                    accounts.create_user(name, pw, "admin")
+                    log("user_add", f"{name.strip()} · admin")
+                    st.success(t("users_created"))
+                    st.rerun()
+                except ValueError as e:
+                    st.error(t("auth_err_" + str(e)))
         return
     st.subheader(t("users_title"))
     st.caption(t("users_note"))
@@ -940,7 +1005,8 @@ def page_data():
 
 _STEP_KEYS = {"trim_text": "fix_trim", "drop_duplicates": "fix_dups", "drop_missing_dates": "fix_dates",
               "drop_missing_revenue": "fix_norev", "fix_negative": "fix_neg_abs", "unify_names": "fix_names",
-              "fill_missing_text": "fix_fill", "kept_returns": "fix_kept", "outlier": "out_title"}
+              "fill_missing_text": "fix_fill", "kept_returns": "fix_kept", "outlier": "out_title",
+              "names": "names_step"}
 
 
 def _step_label(name: str) -> str:
@@ -983,8 +1049,9 @@ def page_cleaning():
     else:
         rows = []
         for i in issues:
-            rows.append({"issue": t(f"issue_{i.key}"), "column": t(f"f_{i.column}") if i.column else "-", "count": i.count,
-                         "status": t("issue_fixable") if i.fixable else t("issue_review"), "examples": "; ".join(i.examples)})
+            rows.append({t("issues_head"): t(f"issue_{i.key}"), t("issues_column"): t(f"f_{i.column}") if i.column else "-",
+                         t("issues_count"): i.count, t("issues_status"): t("issue_fixable") if i.fixable else t("issue_review"),
+                         t("issues_examples"): "; ".join(i.examples)})
         st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
 
     # 1) the rules that need no decision, in one click, reported step by step
@@ -1008,6 +1075,30 @@ def page_cleaning():
                      width="stretch", hide_index=True)
     elif S("auto_ran"):
         st.caption(t("auto_none"))
+
+    # 1b) the same product written two ways is one product, and two names in two languages need a human
+    nb = S("clean_frame") if S("clean_frame") is not None else orig
+    if "product" in nb:
+        st.subheader(t("names_title"))
+        st.caption(t("names_intro"))
+        sus = names.suspects(nb["product"].dropna())
+        if sus:
+            st.caption(t("names_found", n=f"{len(sus):,}"))
+            st.dataframe(pd.DataFrame([{t("names_forms"): " · ".join(s["names"]), t("names_count"): len(s["names"])}
+                                       for s in sus]), width="stretch", hide_index=True)
+        st.text_area(t("names_aliases"), key="names_alias_text", height=90, placeholder=t("names_ph"))
+        if st.button(t("names_apply"), key="names_apply"):
+            merged, n_auto = names.unify(nb, "product")
+            merged, n_alias = names.apply_aliases(merged, "product", names.parse_aliases(S("names_alias_text")))
+            total = n_auto + n_alias
+            if total:
+                st.session_state["clean_frame"] = merged
+                st.session_state["clean_log"] = (S("clean_log") or []) + [f"names:product:{total}"]
+                save_now()
+                audit.record("clean_names", project_user(), f"{total}")
+                st.success(t("names_done", n=f"{total:,}"))
+            else:
+                st.info(t("names_none"))
 
     # 2) outliers: show them, then let the user decide per column
     base = S("clean_frame") if S("clean_frame") is not None else orig
@@ -1919,11 +2010,11 @@ def page_reports():
     b1, b2, b3 = st.columns(3)
     if b1.button(t("gen_pdf"), type="primary", width="stretch"):
         with st.spinner(t("creating")):
-            st.session_state["rep_pdf"] = reports.build_pdf(df, rl, cur, biz, mask, period)
+            st.session_state["rep_pdf"] = reports.build_pdf(df, rl, cur, biz, mask, period, excluded=excluded_note())
             log("export_pdf", f"{len(df):,} · {rl}")
     if b2.button(t("gen_xlsx"), width="stretch"):
         with st.spinner(t("creating")):
-            st.session_state["rep_xlsx"] = reports.build_excel(df, rl, cur, mask)
+            st.session_state["rep_xlsx"] = reports.build_excel(df, rl, cur, mask, excluded=excluded_note())
             log("export_xlsx", f"{len(df):,} · {rl}")
     if b3.button(t("gen_csv"), width="stretch"):
         st.session_state["rep_csv"] = reports.build_csv(df, mask)

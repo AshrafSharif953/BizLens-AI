@@ -1575,3 +1575,51 @@ def render_answer(lang: str, ans, currency: str = "") -> str:
         what = tr(lang, f"met_{p['what']}") if f"met_{p['what']}" in EN else (tr(lang, f"ent_{p['what']}") if f"ent_{p['what']}" in EN else p["what"])
         return tr(lang, "ans_unavailable", need=need, what=what)
     return tr(lang, "ans_not_understood")
+
+EN.update({
+    "issues_head": "Issue",
+    "issues_column": "Column",
+    "issues_count": "Rows",
+    "issues_status": "Status",
+    "issues_examples": "Examples",
+    "other_saved_title": "Saved work on this machine: {user}",
+    "other_saved_sub": "{rows} rows · last saved {when} · {names}. Open it to see the same analysis.",
+    "names_title": "One product, one name",
+    "names_intro": "The same product written two ways is counted twice, and that sets off false alarms. Names that differ only in Arabic letter forms, spaces or capital letters are merged automatically; use the box below to join names that mean the same product in another language.",
+    "names_found": "{n} name(s) look like the same word written differently:",
+    "names_forms": "Spellings",
+    "names_count": "How many",
+    "names_aliases": "Join names: write 'other spelling = the name to use', one per line",
+    "names_ph": "شامبو = Shampoo",
+    "names_apply": "Merge these names",
+    "names_done": "{n} row(s) renamed.",
+    "names_none": "Nothing to merge.",
+    "names_step": "Name merge",
+    "rep_excluded": "{n} row(s) in another currency ({detail}) are not in these numbers. Convert them on the Data Cleaning page to include them.",
+    "rep_excluded_label": "Rows left out",
+    "privacy_text": "Rasdix | رصدكس runs on your own computer. Files are read as data only: no macros or formulas are ever run. In the desktop app the file you load is kept as a local project file on this machine, so closing the page does not lose your work, and you can delete it from Settings. The online version keeps your data in memory for the session only. Nothing is sent anywhere unless you enable the optional AI model above and agree to it. Customer names can be hidden in reports. Limits: files up to {mb} MB, {rows} rows. Forecasts and recommendations are statistical estimates, not guarantees."
+})
+
+AR.update({
+    "issues_head": "المشكلة",
+    "issues_column": "العمود",
+    "issues_count": "عدد الصفوف",
+    "issues_status": "الحالة",
+    "issues_examples": "أمثلة",
+    "other_saved_title": "شغل محفوظ على الجهاز ده: {user}",
+    "other_saved_sub": "{rows} صف · آخر حفظ {when} · {names}. افتحه تشوف نفس التحليل.",
+    "names_title": "منتج واحد باسم واحد",
+    "names_intro": "نفس المنتج مكتوب بطريقتين بيتحسب منتجين، وده بيطلّع إنذارات كاذبة. الأسماء اللي بتختلف بس في شكل الحرف العربي أو المسافات أو حالة الحروف بتتوحد لوحدها؛ استخدم الصندوق ده عشان تجمع أسماء نفس المنتج بلغتين.",
+    "names_found": "{n} اسم شكلهم نفس الكلمة مكتوبة بطرق مختلفة:",
+    "names_forms": "الكتابات",
+    "names_count": "عدد الكتابات",
+    "names_aliases": "اجمع الأسماء: اكتب 'الكتابة التانية = الاسم اللي عايزه'، سطر لكل واحد",
+    "names_ph": "شامبو = Shampoo",
+    "names_apply": "وحّد الأسماء دي",
+    "names_done": "اتغير اسم {n} صف.",
+    "names_none": "مفيش حاجة تتوحد.",
+    "names_step": "توحيد الأسماء",
+    "rep_excluded": "{n} صف بعملات تانية ({detail}) مش داخلين في الأرقام دي. حوّلهم من صفحة تنضيف البيانات لو عايزهم يتحسبوا.",
+    "rep_excluded_label": "صفوف مستبعدة",
+    "privacy_text": "Rasdix | رصدكس بيشتغل على جهازك. الملفات بتتقرا كبيانات بس: مفيش ماكرو أو معادلات بتتنفذ. في نسخة الويندوز الملف اللي بترفعه بيتحفظ كملف مشروع على الجهاز ده، فمش هتفقد شغلك لو قفلت الصفحة، وتقدر تمسحه من الإعدادات. النسخة الأونلاين بتحتفظ بالبيانات في الذاكرة طول الجلسة بس. مفيش بيانات بتتبعت لأي مكان إلا لو فعّلت نموذج الذكاء الاصطناعي الاختياري ووافقت. أسماء العملاء ممكن تتخفى في التقارير. الحدود: ملفات حتى {mb} ميجا و{rows} صف. التوقعات والتوصيات تقديرات إحصائية مش ضمانات."
+})

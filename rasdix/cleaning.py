@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
-from . import loader
+from . import loader, names
 
 
 @dataclass
@@ -23,7 +23,8 @@ class Issue:
 
 
 def _canon_text(s: pd.Series) -> pd.Series:
-    return s.astype("string").str.strip().str.lower().str.replace(r"\s+", " ", regex=True)
+    """One key per name: spaces, case and Arabic letter forms are not a difference."""
+    return s.map(names.norm).astype("string")
 
 
 _RETURN_WORDS = ("return", "refund", "مرتجع", "مرتجعات", "مسترجع", "استرجاع", "ارجاع", "إرجاع", "رد")
@@ -184,7 +185,7 @@ AUTO_STEPS = (
     ("drop_missing_dates", {"drop_missing_dates": True}),
     ("drop_missing_revenue", {"drop_missing_revenue": True}),
     ("fix_negative", {"fix_negative": "abs"}),
-    ("unify_names", {}),
+    ("unify_names", {"unify_names": ["category", "product", "city", "payment", "status"]}),
 )
 NAME_COLUMNS = ("category", "product", "city", "payment", "status")
 

@@ -878,3 +878,27 @@ TR.update({
     'clean_changes_sheet': 'Değişiklikler',
     'fix_kept': 'İadeler olduğu gibi bırakıldı',
 })
+
+TR.update({
+    "issues_head": "Sorun",
+    "issues_column": "Sütun",
+    "issues_count": "Satır",
+    "issues_status": "Durum",
+    "issues_examples": "Örnekler",
+    "other_saved_title": "Bu makinede kayıtlı çalışma: {user}",
+    "other_saved_sub": "{rows} satır · son kayıt {when} · {names}. Aynı analizi görmek için açın.",
+    "names_title": "Bir ürün, bir ad",
+    "names_intro": "Aynı ürünün iki farklı yazımı iki ürün sayılır ve yanlış uyarılar çıkar. Yalnızca Arapça harf biçimi, boşluk veya büyük-küçük harf farkı olan adlar otomatik birleştirilir; başka dilde aynı ürünü anlatan adları aşağıdaki kutuya yazarak birleştirin.",
+    "names_found": "{n} ad aynı kelimenin farklı yazımı gibi görünüyor:",
+    "names_forms": "Yazımlar",
+    "names_count": "Kaç tane",
+    "names_aliases": "Adları birleştir: satır başına «diğer yazım = kullanılacak ad»",
+    "names_ph": "شامبو = Shampoo",
+    "names_apply": "Bu adları birleştir",
+    "names_done": "{n} satır yeniden adlandırıldı.",
+    "names_none": "Birleştirilecek bir şey yok.",
+    "names_step": "Ad birleştirme",
+    "rep_excluded": "Başka para birimindeki {n} satır ({detail}) bu sayılara dahil değil. Dahil etmek için Veri Temizleme sayfasında dönüştürün.",
+    "rep_excluded_label": "Dışlanan satırlar",
+    "privacy_text": "Rasdix | رصدكس bilgisayarınızda çalışır. Dosyalar yalnızca veri olarak okunur: makro veya formül asla çalıştırılmaz. Masaüstü uygulamasında yüklediğiniz dosya bu makinede yerel proje dosyası olarak tutulur; sayfayı kapatsanız da çalışmanız kaybolmaz ve Ayarlar'dan silebilirsiniz. Çevrimiçi sürüm verilerinizi yalnızca oturum boyunca bellekte tutar. Yukarıdaki isteğe bağlı yapay zekâ modelini açıp kabul etmediğiniz sürece hiçbir yere veri gönderilmez. Müşteri adları raporlarda gizlenebilir. Sınırlar: {mb} MB'a kadar dosya, {rows} satır. Tahminler ve öneriler istatistiksel tahminlerdir, garanti değildir."
+})

@@ -150,7 +150,8 @@ def _rtl_wrap(text: str, style, width: float) -> str:
     return "<br/>".join(shaped)
 
 
-def build_pdf(df: pd.DataFrame, lang: str = "en", currency: str = "", business: str = "", mask: bool = False, period: str = "") -> bytes:
+def build_pdf(df: pd.DataFrame, lang: str = "en", currency: str = "", business: str = "", mask: bool = False, period: str = "",
+              excluded: str = "") -> bytes:
     from reportlab.graphics.charts.barcharts import VerticalBarChart
     from reportlab.graphics.charts.lineplots import LinePlot
     from reportlab.graphics.shapes import Drawing, String
@@ -197,6 +198,7 @@ def build_pdf(df: pd.DataFrame, lang: str = "en", currency: str = "", business: 
     st_h2 = ParagraphStyle("h2", fontName=bold, fontSize=14, textColor=BLUE, alignment=align, spaceBefore=12, spaceAfter=6, leading=20)
     st_p = ParagraphStyle("p", fontName=font, fontSize=10.5, textColor=colors.HexColor("#1D2B44"), alignment=align, leading=16)
     st_small = ParagraphStyle("s", fontName=font, fontSize=8.5, textColor=colors.HexColor("#5B6B85"), alignment=align, leading=12)
+    st_warn = ParagraphStyle("w", fontName=bold, fontSize=9, textColor=colors.HexColor("#B3261E"), alignment=align, leading=13, spaceBefore=6)
 
     W = A4[0] - 3.6 * cm
     c = _collect(df, lang, currency, mask)
@@ -210,6 +212,8 @@ def build_pdf(df: pd.DataFrame, lang: str = "en", currency: str = "", business: 
     start = df["date"].min().strftime("%Y-%m-%d") if "date" in df and df["date"].notna().any() else ""
     end = df["date"].max().strftime("%Y-%m-%d") if "date" in df and df["date"].notna().any() else ""
     story.append(Paragraph((f"{i18n.tr(lang, 'rep_period')}: {period or (start + ' - ' + end)}"), st_small))
+    if excluded:                      # never let a dropped row look like a row that was counted
+        story.append(Paragraph(excluded, st_warn))
     story.append(Spacer(1, 8))
 
     st_cell = ParagraphStyle("cell", fontName=font, fontSize=8.5, textColor=colors.HexColor("#1D2B44"), alignment=align, leading=11)
@@ -351,7 +355,7 @@ def build_pdf(df: pd.DataFrame, lang: str = "en", currency: str = "", business: 
 
 
 # ------------------------------------------------------------------ Excel
-def build_excel(df: pd.DataFrame, lang: str = "en", currency: str = "", mask: bool = False) -> bytes:
+def build_excel(df: pd.DataFrame, lang: str = "en", currency: str = "", mask: bool = False, excluded: str = "") -> bytes:
     from openpyxl.styles import Alignment, Font, PatternFill
     from openpyxl.utils import get_column_letter
 
@@ -362,6 +366,9 @@ def build_excel(df: pd.DataFrame, lang: str = "en", currency: str = "", mask: bo
     sheets[T("rep_kpis")[:31]] = pd.DataFrame({
         T("c_name"): [T("k_revenue"), T("k_profit"), T("k_orders"), T("k_aov"), T("k_margin"), T("k_customers"), T("k_cancel")],
         T("c_value"): [k["revenue"], k["profit"], k["orders"], k["aov"], k["margin"], k["customers"], k["cancel_rate"]]})
+    if excluded:                      # the workbook says which rows are not in it
+        _kpi = sheets[T("rep_kpis")[:31]]
+        _kpi.loc[len(_kpi)] = [T("rep_excluded_label"), excluded]
     m = c["monthly"]
     if not m.empty:
         sheets[T("rep_sales")[:31]] = m.rename(columns={"period": T("c_month"), "revenue": T("c_revenue")}).assign(**{T("c_month"): m["period"].dt.strftime("%Y-%m")})
