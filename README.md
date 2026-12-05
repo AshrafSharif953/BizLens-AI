@@ -1,6 +1,6 @@
 # Rasdix | رصدكس
 
-**Local-first business analytics for small stores. Your data never leaves your machine.**
+**Local-first business analytics for companies of any size. Your data never leaves your machine.**
 
 Rasdix | رصدكس turns a messy sales export (CSV or Excel) into clear answers: what sells, what loses money, which customers matter, what looks wrong, and what next month may look like. No accounts, no cloud, no paid APIs. Everything runs on your own computer.
 
@@ -52,7 +52,7 @@ pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-41 tests cover schema detection, cleaning, metrics, anomalies, forecasting, assistant guardrails, report generation, i18n completeness, and formula-injection safety.
+59 tests cover schema detection, cleaning, metrics, anomalies, forecasting, assistant guardrails, report generation, i18n completeness, and formula-injection safety.
 
 ## Project structure
 
