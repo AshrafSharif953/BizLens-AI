@@ -18,7 +18,7 @@ from . import loader
 
 KINDS = ("file", "folder", "sqlite", "sheets", "sql", "shopify")
 REMOTE = ("sheets", "sql", "shopify")
-EXTS = (".csv", ".xlsx", ".xlsm", ".tsv", ".txt")
+EXTS = (".csv", ".xlsx", ".xlsm", ".tsv", ".txt", ".json", ".xml", ".parquet")
 MAX_BYTES = loader.MAX_BYTES
 _WRITE_WORDS = ("insert", "update", "delete", "drop", "alter", "attach", "detach", "pragma",
                 "vacuum", "truncate")

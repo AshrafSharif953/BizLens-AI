@@ -3,14 +3,15 @@ from __future__ import annotations
 
 import csv
 import io
+import json
 from dataclasses import dataclass
 
 import pandas as pd
 
 MAX_BYTES = 25 * 1024 * 1024
 MAX_ROWS = 500_000
-ALLOWED = {".csv", ".xlsx", ".xlsm", ".tsv", ".txt"}
-BLOCKED_HINT = {".xls": "xls_old", ".xlsb": "xlsb", ".ods": "ods", ".json": "other", ".pdf": "other", ".exe": "other",
+ALLOWED = {".csv", ".xlsx", ".xlsm", ".tsv", ".txt", ".json", ".xml", ".parquet"}
+BLOCKED_HINT = {".xls": "xls_old", ".xlsb": "xlsb", ".ods": "ods", ".pdf": "other", ".exe": "other",
                 ".zip": "other", ".py": "other", ".js": "other"}
 
 
@@ -48,6 +49,8 @@ def check_file(name: str, data: bytes) -> str:
         raise LoadError("bad_excel")
     if ext in (".csv", ".tsv", ".txt") and data[:2] == b"PK":
         raise LoadError("bad_csv")
+    if ext == ".parquet" and data[:4] != b"PAR1":
+        raise LoadError("bad_parquet")
     return ext
 
 
@@ -72,6 +75,58 @@ def excel_sheets(data: bytes) -> list[str]:
     return names
 
 
+def _read_json(data: bytes) -> pd.DataFrame:
+    """JSON as a table: a list of records, or an object holding one list of records."""
+    try:
+        obj = json.loads(data.decode("utf-8-sig", errors="replace"))
+    except ValueError as exc:
+        raise LoadError("bad_json") from exc
+    rows = obj
+    if isinstance(obj, dict):
+        for key in ("data", "rows", "records", "items", "results", "orders", "products"):
+            if isinstance(obj.get(key), list):
+                rows = obj[key]
+                break
+        else:
+            lists = [v for v in obj.values() if isinstance(v, list) and v and isinstance(v[0], dict)]
+            if lists:
+                rows = lists[0]
+            elif all(not isinstance(v, (dict, list)) for v in obj.values()):
+                rows = [obj]           # one flat object: a single row
+    if isinstance(rows, dict):
+        rows = [rows]
+    if not isinstance(rows, list) or not rows or not isinstance(rows[0], dict):
+        raise LoadError("bad_json")
+    flat = []
+    for r in rows[:MAX_ROWS + 1]:
+        if isinstance(r, dict):
+            flat.append({k: (v if not isinstance(v, (dict, list)) else json.dumps(v, ensure_ascii=False)) for k, v in r.items()})
+    return pd.DataFrame(flat)
+
+
+def _read_xml(data: bytes) -> pd.DataFrame:
+    """XML as a table: the repeating child elements become the rows."""
+    import xml.etree.ElementTree as ET
+    try:
+        root = ET.fromstring(data)
+    except ET.ParseError as exc:
+        raise LoadError("bad_xml") from exc
+    children = list(root)
+    if len(children) == 1 and len(list(children[0])) > 1:
+        children = list(children[0])       # unwrap a single <rows> wrapper
+    rows = []
+    for el in children[:MAX_ROWS + 1]:
+        row = {child.tag: (child.text or "").strip() for child in el}
+        if not row:
+            row = {el.tag: (el.text or "").strip()}
+        for k, v in (el.attrib or {}).items():
+            row.setdefault(k, v)
+        rows.append(row)
+    if not rows:
+        raise LoadError("bad_xml")
+    return pd.DataFrame(rows)
+
+
 def load_bytes(name: str, data: bytes, sheet: str | None = None) -> LoadedFile:
     ext = check_file(name, data)
     if ext in (".xlsx", ".xlsm"):
@@ -83,6 +138,20 @@ def load_bytes(name: str, data: bytes, sheet: str | None = None) -> LoadedFile:
         except Exception as exc:
             raise LoadError("bad_excel") from exc
         lf = LoadedFile(name, df, use, sheets)
+    elif ext == ".json":
+        df = _read_json(data)
+        lf = LoadedFile(name, df, None, None, "utf-8")
+    elif ext == ".xml":
+        df = _read_xml(data)
+        lf = LoadedFile(name, df, None, None, "utf-8")
+    elif ext == ".parquet":
+        try:
+            df = pd.read_parquet(io.BytesIO(data))
+        except Exception as exc:
+            raise LoadError("bad_parquet") from exc
+        if len(df) > MAX_ROWS + 1:
+            df = df.head(MAX_ROWS + 1)
+        lf = LoadedFile(name, df, None, None, "utf-8")
     else:
         enc = detect_encoding(data)
         text = data.decode(enc, errors="replace")

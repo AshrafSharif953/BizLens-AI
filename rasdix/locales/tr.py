@@ -788,3 +788,9 @@ TR.update({
     'auto_role_city': 'Şehir sütunu',
     'auto_rebuild': 'Panoyu yeniden kur',
 })
+
+TR.update({
+    'err_bad_json': 'Bu JSON tablo olarak okunamadı. Kayıt listesi içermeli.',
+    'err_bad_xml': 'Bu XML tablo olarak okunamadı. Her yinelenen öğe bir satır olmalı.',
+    'err_bad_parquet': 'Bu Parquet dosyası okunamadı. Bozuk olabilir.',
+})

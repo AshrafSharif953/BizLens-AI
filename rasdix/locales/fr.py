@@ -786,3 +786,9 @@ FR.update({
     'auto_role_city': 'Colonne de ville',
     'auto_rebuild': 'Reconstruire le tableau',
 })
+
+FR.update({
+    'err_bad_json': "Ce JSON n'a pas pu être lu comme tableau. Il doit contenir une liste d'enregistrements.",
+    'err_bad_xml': "Ce XML n'a pas pu être lu comme tableau. Chaque élément répété doit être une ligne.",
+    'err_bad_parquet': "Ce fichier Parquet n'a pas pu être lu. Il est peut-être endommagé.",
+})

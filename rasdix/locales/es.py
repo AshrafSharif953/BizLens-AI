@@ -791,3 +791,9 @@ ES.update({
     'auto_role_city': 'Columna de ciudad',
     'auto_rebuild': 'Reconstruir el panel',
 })
+
+ES.update({
+    'err_bad_json': 'No se pudo leer este JSON como tabla. Debe ser una lista de registros.',
+    'err_bad_xml': 'No se pudo leer este XML como tabla. Cada elemento repetido debe ser una fila.',
+    'err_bad_parquet': 'No se pudo leer este archivo Parquet. Puede estar dañado.',
+})

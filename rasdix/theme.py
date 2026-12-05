@@ -32,7 +32,7 @@ def css(dark: bool, rtl: bool, menu: str = "Menu", up_drop: str = "", up_browse:
               f'[data-testid="stFileUploaderDropzoneInstructions"]::after {{ content: "{up_limit}"; font-size: .78rem; opacity: .8; }} '
               f'[data-testid="stFileUploaderDropzone"] button {{ font-size: 0 !important; }} '
               f'[data-testid="stFileUploaderDropzone"] button * {{ font-size: 0 !important; }} '
-              f'[data-testid="stFileUploaderDropzone"] button::after {{ content: "{up_browse}"; font-size: .9rem; font-weight: 700; }} ')
+              f'[data-testid="stFileUploaderDropzone"] button::after {{ content: "{up_browse}"; font-size: .9rem; font-weight: 700; white-space: nowrap; }} ')
     return f"""
 <style>
 @font-face {{ font-family: 'Cairo'; src: url('app/static/Cairo.ttf') format('truetype'); font-weight: 200 900; }}

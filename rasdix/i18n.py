@@ -66,11 +66,11 @@ EN = {
     "home_cap4_t": "Ask your data", "home_cap4_d": "Ask in Arabic or English. Answers come from your numbers, with the evidence shown.",
     "home_cap5_t": "Report", "home_cap5_d": "One click to a PDF, Excel or CSV you can share.",
     "home_privacy": "Your file stays in this session on your machine. Nothing is sent to an outside service unless you turn it on yourself.",
-    "upload_title": "Upload your data", "upload_help": "XLSX or CSV, up to {mb} MB. One or several files.",
+    "upload_title": "Upload your data", "upload_help": "XLSX, CSV, JSON, XML or Parquet, up to {mb} MB. One or several files.",
     "upload_drop": "Drop files here or browse", "sheet_pick": "Worksheet", "file_loaded": "Loaded {name}: {rows} rows, {cols} columns.",
     "demo_loaded": "Demo data loaded.", "demo_store": "Demo online store (6,000 rows)", "demo_messy": "Messy sample (to try cleaning)",
     "demo_arabic": "Arabic Excel sample",
-    "err_unsupported_type": "This file type ({ext}) is not supported. Use XLSX or CSV.", "err_empty_file": "The file is empty.",
+    "err_unsupported_type": "This file type ({ext}) is not supported. Use XLSX, CSV, JSON, XML or Parquet.", "err_empty_file": "The file is empty.",
     "err_file_too_big": "The file is larger than {mb} MB.", "err_bad_excel": "This Excel file could not be read. It may be damaged or password protected.",
     "err_bad_csv": "This CSV could not be read. Check that it is a plain text file.", "err_too_many_rows": "The file has more than {rows} rows.",
     "err_missing_date": "No date column found. Pick one in the column mapping.", "err_missing_revenue": "No revenue or price column found. Pick one in the column mapping.",
@@ -380,11 +380,11 @@ AR = {
     "home_cap4_t": "اسأل بياناتك", "home_cap4_d": "اسأل بالعربي أو الإنجليزي. الإجابة من أرقامك مع عرض الدليل.",
     "home_cap5_t": "تقرير", "home_cap5_d": "بضغطة واحدة تطلع PDF أو Excel أو CSV تقدر تشاركه.",
     "home_privacy": "ملفك يفضل داخل الجلسة على جهازك. مفيش حاجة بتتبعت لأي خدمة خارجية إلا لو فعّلتها بنفسك.",
-    "upload_title": "ارفع بياناتك", "upload_help": "XLSX أو CSV حتى {mb} ميجا. ملف واحد أو أكثر.",
+    "upload_title": "ارفع بياناتك", "upload_help": "XLSX أو CSV أو JSON أو XML أو Parquet حتى {mb} ميجا. ملف واحد أو أكثر.",
     "upload_drop": "اسحب الملفات هنا أو تصفح", "sheet_pick": "ورقة العمل", "file_loaded": "تم تحميل {name}: {rows} صف و{cols} عمود.",
     "demo_loaded": "تم تحميل البيانات التجريبية.", "demo_store": "متجر إلكتروني تجريبي (6,000 صف)", "demo_messy": "عينة فيها أخطاء (لتجربة التنظيف)",
     "demo_arabic": "عينة Excel بالعربي",
-    "err_unsupported_type": "نوع الملف ({ext}) غير مدعوم. استخدم XLSX أو CSV.", "err_empty_file": "الملف فارغ.",
+    "err_unsupported_type": "نوع الملف ({ext}) غير مدعوم. استخدم XLSX أو CSV أو JSON أو XML أو Parquet.", "err_empty_file": "الملف فارغ.",
     "err_file_too_big": "حجم الملف أكبر من {mb} ميجا.", "err_bad_excel": "تعذر قراءة ملف Excel. ممكن يكون تالف أو محمي بكلمة مرور.",
     "err_bad_csv": "تعذر قراءة ملف CSV. تأكد إنه ملف نصي عادي.", "err_too_many_rows": "الملف فيه أكتر من {rows} صف.",
     "err_missing_date": "مفيش عمود تاريخ. اختاره من ربط الأعمدة.", "err_missing_revenue": "مفيش عمود إيرادات أو سعر. اختاره من ربط الأعمدة.",
@@ -673,7 +673,7 @@ EN.update({
     "src_kind_file": "A file",
     "src_kind_folder": "A folder",
     "src_kind_sqlite": "Local SQLite database",
-    "src_need_file": "CSV, XLSX, TSV or TXT on this machine. Read again whenever you want, so a new export is picked up.",
+    "src_need_file": "CSV, XLSX, TSV, TXT, JSON, XML or Parquet on this machine. Read again whenever you want, so a new export is picked up.",
     "src_need_folder": "A folder you drop exports into. The newest CSV or XLSX inside it is the one read.",
     "src_need_sqlite": "The .db file and a SELECT query. Opened read-only, so it cannot change your data.",
     "src_err_bad_kind": "Unknown kind.",
@@ -714,7 +714,7 @@ AR.update({
     "src_kind_file": "ملف",
     "src_kind_folder": "فولدر",
     "src_kind_sqlite": "قاعدة بيانات SQLite محلية",
-    "src_need_file": "CSV أو XLSX أو TSV أو TXT على الجهاز. تقدر تقراه تاني وقت ما تحب، فأي تصدير جديد بيتقرا.",
+    "src_need_file": "CSV أو XLSX أو TSV أو TXT أو JSON أو XML أو Parquet على الجهاز. تقدر تقراه تاني وقت ما تحب، فأي تصدير جديد بيتقرا.",
     "src_need_folder": "فولدر بتحط فيه التصديرات. أحدث ملف CSV أو XLSX جواه هو اللي بيتقرا.",
     "src_need_sqlite": "ملف .db واستعلام SELECT. بيفتح للقراءة بس، فمستحيل يغيّر بياناتك.",
     "src_err_bad_kind": "النوع ده مش معروف.",
@@ -1162,6 +1162,18 @@ AR.update({
     'auto_role_product': 'عمود المنتج',
     'auto_role_city': 'عمود المدينة',
     'auto_rebuild': 'أعد بناء اللوحة',
+})
+
+EN.update({
+    'err_bad_json': 'This JSON could not be read as a table. It should be a list of records, or hold one list inside.',
+    'err_bad_xml': 'This XML could not be read as a table. Each repeating element should be one row.',
+    'err_bad_parquet': 'This Parquet file could not be read. It may be damaged or written by another tool.',
+})
+
+AR.update({
+    'err_bad_json': 'تعذر قراءة ملف JSON كجدول. لازم يكون قايمة سجلات، أو جواه قايمة سجلات.',
+    'err_bad_xml': 'تعذر قراءة ملف XML كجدول. كل عنصر متكرر لازم يكون صف.',
+    'err_bad_parquet': 'تعذر قراءة ملف Parquet. ممكن يكون تالف أو مكتوب بأداة تانية.',
 })
 
 LANG_NAMES = {"ar": "العربية", "en": "English", "fr": "Français", "es": "Español", "tr": "Türkçe"}

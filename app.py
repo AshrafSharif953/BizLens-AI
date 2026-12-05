@@ -689,7 +689,8 @@ def page_upload():
     if not require("upload"):
         return
     st.caption(t("upload_help", mb=loader.MAX_BYTES // (1024 * 1024)))
-    files = st.file_uploader(t("upload_drop"), type=["xlsx", "xlsm", "csv", "tsv", "txt"], accept_multiple_files=True, key="uploader")
+    files = st.file_uploader(t("upload_drop"), type=["xlsx", "xlsm", "csv", "tsv", "txt", "json", "xml", "parquet"],
+                             accept_multiple_files=True, key="uploader")
     if files:
         loaded, errors = [], []
         for f in files:

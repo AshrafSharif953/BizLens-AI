@@ -47,9 +47,31 @@ def test_date_parsing_variants():
 
 # ---- loader and security
 def test_loader_rejects_bad_types():
-    for name in ("a.exe", "a.pdf", "a.xls", "a.json"):
+    for name in ("a.exe", "a.pdf", "a.xls", "a.zip", "a.js"):
         with pytest.raises(loader.LoadError):
             loader.load_bytes(name, b"x")
+
+
+def test_loader_reads_json_xml_and_bad_payloads():
+    js = b'{"data": [{"product": "A", "revenue": 10}, {"product": "B", "revenue": 20}]}'
+    df = loader.load_bytes("a.json", js).df
+    assert list(df["product"]) == ["A", "B"]
+    xm = b"<rows><row><product>A</product><revenue>10</revenue></row><row><product>B</product><revenue>20</revenue></row></rows>"
+    dx = loader.load_bytes("a.xml", xm).df
+    assert list(dx["product"]) == ["A", "B"]
+    for name, blob in (("a.json", b"{oops"), ("a.xml", b"<rows>"), ("a.parquet", b"nope")):
+        with pytest.raises(loader.LoadError):
+            loader.load_bytes(name, blob)
+
+
+def test_loader_reads_parquet_when_pyarrow_is_present():
+    pytest.importorskip("pyarrow")
+    import io as _io
+    import pandas as _pd
+    buf = _io.BytesIO()
+    _pd.DataFrame({"product": ["A", "B"], "revenue": [10, 20]}).to_parquet(buf, engine="pyarrow")
+    df = loader.load_bytes("a.parquet", buf.getvalue()).df
+    assert list(df["product"]) == ["A", "B"]
 
 
 def test_loader_size_and_fake_excel():
