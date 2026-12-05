@@ -20,7 +20,13 @@ def css(dark: bool, rtl: bool, menu: str = "Menu", up_drop: str = "", up_browse:
     border = "#223556" if dark else "#E2E8F2"
     side = "#08111F" if dark else NAVY
     direction = "rtl" if rtl else "ltr"
-    main_dir = '[data-testid="stMain"] [data-testid="stMarkdownContainer"], [data-testid="stMain"] [data-testid="stHeading"], [data-testid="stMain"] [data-testid="stCaptionContainer"], [data-testid="stMain"] [data-testid="stAlert"] { direction: rtl; text-align: right; }' if rtl else ""
+    main_dir = ('[data-testid="stMain"] [data-testid="stMarkdownContainer"], [data-testid="stMain"] [data-testid="stHeading"], '
+                '[data-testid="stMain"] [data-testid="stCaptionContainer"], [data-testid="stMain"] [data-testid="stAlert"] '
+                '{ direction: rtl; text-align: right; } '
+                '[data-testid="stMain"] ul, [data-testid="stMain"] ol { direction: rtl; text-align: right; '
+                'padding-inline-start: 1.4rem; padding-inline-end: 0; margin-inline-start: 0; margin-inline-end: 0; } '
+                '[data-testid="stMain"] li { direction: rtl; text-align: right; margin-inline-start: 0; } '
+                '[data-testid="stMain"] li::marker { unicode-bidi: isolate; }') if rtl else ""
     rtl_side = ('@media (min-width: 761px) { [data-testid="stAppViewContainer"] { flex-direction: row-reverse; } '
                 '[data-testid="stSidebar"] { direction: rtl; text-align: right; } }') if rtl else ""
     align = "right" if rtl else "left"

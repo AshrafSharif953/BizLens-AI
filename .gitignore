@@ -9,3 +9,6 @@ venv/
 
 data/projects/
 *.db
+build/
+dist/
+*.spec.bak
