@@ -1809,6 +1809,13 @@ def page_sources():
     for k in sources.KINDS:
         st.markdown(f"- **{t('src_kind_' + k)}**: {t('src_need_' + k)}")
     st.caption(t("src_cloud"))
+    st.subheader(t("sched_title"))
+    st.write(t("sched_what"))
+    st.code("python scripts\\refresh.py --user default --out data\\reports --lang ar", language="bat")
+    for _step in str(t("sched_steps")).splitlines():
+        if _step.strip():
+            st.markdown("- " + _step.strip())
+    st.caption(t("sched_out"))
 
 
 def _dash_frame(df: pd.DataFrame, w: dict) -> pd.DataFrame:

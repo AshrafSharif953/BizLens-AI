@@ -797,3 +797,10 @@ ES.update({
     'err_bad_xml': 'No se pudo leer este XML como tabla. Cada elemento repetido debe ser una fila.',
     'err_bad_parquet': 'No se pudo leer este archivo Parquet. Puede estar dañado.',
 })
+
+ES.update({
+    'sched_title': 'Actualización programada (sin conexión)',
+    'sched_what': 'Un pequeño script vuelve a leer tus fuentes guardadas, reconstruye el proyecto y escribe los informes Excel y CSV del día. El Programador de tareas de Windows puede ejecutarlo cada mañana.',
+    'sched_steps': '1. Abre el **Programador de tareas** y elige **Crear tarea básica**.\n2. Ponle *Rasdix refresh*, elige **Diariamente** y la hora.\n3. Elige **Iniciar un programa** y pon la ruta completa de `scripts\\\\refresh.bat`.\n4. Termina, haz clic derecho en la tarea y **Ejecutar** para probar.\n5. Los informes quedan en `data\\\\reports` y `refresh.log` cuenta qué pasó en cada ejecución.',
+    'sched_out': 'El equipo tiene que estar encendido a esa hora. Nada sale de la máquina: los informes son archivos locales.',
+})

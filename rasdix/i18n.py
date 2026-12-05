@@ -66,7 +66,7 @@ EN = {
     "home_cap4_t": "Ask your data", "home_cap4_d": "Ask in Arabic or English. Answers come from your numbers, with the evidence shown.",
     "home_cap5_t": "Report", "home_cap5_d": "One click to a PDF, Excel or CSV you can share.",
     "home_privacy": "Your file stays in this session on your machine. Nothing is sent to an outside service unless you turn it on yourself.",
-    "upload_title": "Upload your data", "upload_help": "XLSX, CSV, JSON, XML or Parquet, up to {mb} MB. One or several files.",
+    "upload_title": "Upload your data", "upload_help": "XLSX, CSV, JSON, XML, Parquet — up to {mb} MB.",
     "upload_drop": "Drop files here or browse", "sheet_pick": "Worksheet", "file_loaded": "Loaded {name}: {rows} rows, {cols} columns.",
     "demo_loaded": "Demo data loaded.", "demo_store": "Demo online store (6,000 rows)", "demo_messy": "Messy sample (to try cleaning)",
     "demo_arabic": "Arabic Excel sample",
@@ -380,7 +380,7 @@ AR = {
     "home_cap4_t": "اسأل بياناتك", "home_cap4_d": "اسأل بالعربي أو الإنجليزي. الإجابة من أرقامك مع عرض الدليل.",
     "home_cap5_t": "تقرير", "home_cap5_d": "بضغطة واحدة تطلع PDF أو Excel أو CSV تقدر تشاركه.",
     "home_privacy": "ملفك يفضل داخل الجلسة على جهازك. مفيش حاجة بتتبعت لأي خدمة خارجية إلا لو فعّلتها بنفسك.",
-    "upload_title": "ارفع بياناتك", "upload_help": "XLSX أو CSV أو JSON أو XML أو Parquet حتى {mb} ميجا. ملف واحد أو أكثر.",
+    "upload_title": "ارفع بياناتك", "upload_help": "XLSX، CSV، JSON، XML، Parquet — حتى {mb} ميجا.",
     "upload_drop": "اسحب الملفات هنا أو تصفح", "sheet_pick": "ورقة العمل", "file_loaded": "تم تحميل {name}: {rows} صف و{cols} عمود.",
     "demo_loaded": "تم تحميل البيانات التجريبية.", "demo_store": "متجر إلكتروني تجريبي (6,000 صف)", "demo_messy": "عينة فيها أخطاء (لتجربة التنظيف)",
     "demo_arabic": "عينة Excel بالعربي",
@@ -1174,6 +1174,20 @@ AR.update({
     'err_bad_json': 'تعذر قراءة ملف JSON كجدول. لازم يكون قايمة سجلات، أو جواه قايمة سجلات.',
     'err_bad_xml': 'تعذر قراءة ملف XML كجدول. كل عنصر متكرر لازم يكون صف.',
     'err_bad_parquet': 'تعذر قراءة ملف Parquet. ممكن يكون تالف أو مكتوب بأداة تانية.',
+})
+
+EN.update({
+    'sched_title': 'Scheduled refresh (works offline)',
+    'sched_what': "A small script re-reads your saved sources, rebuilds the project and writes today's Excel and CSV reports. Windows Task Scheduler can run it every morning while nobody is at the machine.",
+    'sched_steps': '1. Open **Task Scheduler** in Windows and choose **Create Basic Task**.\n2. Name it *Rasdix refresh*, then pick **Daily** and the time you want.\n3. Choose **Start a program**, and put the full path to `scripts\\\\refresh.bat` in the Program box.\n4. Finish, then right-click the task and choose **Run** once to test it.\n5. The reports land in `data\\\\reports`, and `refresh.log` there shows what happened each run.',
+    'sched_out': 'The computer has to be on at that time. Nothing is sent anywhere: the reports are files on the same machine.',
+})
+
+AR.update({
+    'sched_title': 'التحديث المجدول (بيشتغل أوفلاين)',
+    'sched_what': 'سكربت صغير بيقرا المصادر المحفوظة تاني، ويعيد بناء المشروع، ويكتب تقارير النهاردة Excel وCSV. تقدر تخلي Task Scheduler في ويندوز يشغله كل صباح من غير ما حد يقعد على الجهاز.',
+    'sched_steps': '١. افتح **Task Scheduler** في ويندوز واختار **Create Basic Task**.\n٢. سميه *Rasdix refresh*، واختار **Daily** والوقت اللي تحبه.\n٣. اختار **Start a program**، وحط المسار الكامل لملف `scripts\\\\refresh.bat` في خانة البرنامج.\n٤. خلص، وبعدين كليك يمين على التاسك واختار **Run** مرة للتجربة.\n٥. التقارير بتطلع في `data\\\\reports`، وملف `refresh.log` هناك بيقول حصل إيه في كل تشغيل.',
+    'sched_out': 'الجهاز لازم يكون شغال في الوقت ده. مفيش أي حاجة بتتبعت لأي مكان: التقارير ملفات على نفس الجهاز.',
 })
 
 LANG_NAMES = {"ar": "العربية", "en": "English", "fr": "Français", "es": "Español", "tr": "Türkçe"}

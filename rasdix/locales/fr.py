@@ -792,3 +792,10 @@ FR.update({
     'err_bad_xml': "Ce XML n'a pas pu être lu comme tableau. Chaque élément répété doit être une ligne.",
     'err_bad_parquet': "Ce fichier Parquet n'a pas pu être lu. Il est peut-être endommagé.",
 })
+
+FR.update({
+    'sched_title': 'Actualisation planifiée (hors ligne)',
+    'sched_what': "Un petit script relit vos sources enregistrées, reconstruit le projet et écrit les rapports Excel et CSV du jour. Le Planificateur de tâches Windows peut l'exécuter chaque matin.",
+    'sched_steps': "1. Ouvrez le **Planificateur de tâches** et choisissez **Créer une tâche de base**.\n2. Nommez-la *Rasdix refresh*, choisissez **Quotidien** et l'heure.\n3. Choisissez **Démarrer un programme** et indiquez le chemin complet de `scripts\\\\refresh.bat`.\n4. Terminez, puis clic droit sur la tâche et **Exécuter** pour tester.\n5. Les rapports arrivent dans `data\\\\reports` et `refresh.log` y raconte chaque exécution.",
+    'sched_out': "L'ordinateur doit être allumé à cette heure-là. Rien n'est envoyé ailleurs : les rapports restent sur la machine.",
+})

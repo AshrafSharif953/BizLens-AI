@@ -794,3 +794,13 @@ TR.update({
     'err_bad_xml': 'Bu XML tablo olarak okunamadı. Her yinelenen öğe bir satır olmalı.',
     'err_bad_parquet': 'Bu Parquet dosyası okunamadı. Bozuk olabilir.',
 })
+
+TR.update({
+    'sched_title': 'Zamanlanmış yenileme (çevrimdışı)',
+    'sched_what': 'Küçük bir betik kayıtlı kaynaklarınızı yeniden okur, projeyi kurar ve günün Excel ve CSV raporlarını yazar. Windows Görev Zamanlayıcı bunu her sabah çalıştırabilir.',
+    'sched_steps': "1. Windows **Görev Zamanlayıcı**'yı açın ve **Basit Görev Oluştur**'u seçin.\n2. Adı *Rasdix refresh* olsun, **Günlük** ve saati seçin.\n3. **Program başlat**'ı seçin ve `scripts\\\\refresh.bat` dosyasının tam yolunu yazın.\n4. Bitirin, göreve sağ tıklayıp **Çalıştır** ile deneyin.\n5. Raporlar `data\\\\reports` içine düşer, `refresh.log` her çalışmayı anlatır.\n6. Raporlar yerel dosya olarak kalır, hiçbir yere gönderilmez.",
+})
+
+TR.update({
+    'sched_out': 'Bilgisayarın o saatte açık olması gerekir. Hiçbir şey dışarı gitmez: raporlar aynı makinede dosya olarak kalır.',
+})
