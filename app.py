@@ -1279,7 +1279,8 @@ def bridge_section(df):
         st.caption(t("br_none"))
         return
     pct = b["total"] / b["prev_rev"] * 100 if b["prev_rev"] else 0
-    st.write(t("br_sub", prev=_iso(b["prev"]), cur=_iso(b["cur"]), total=_iso(M(b["total"])), pct=_iso(P(pct))))
+    st.write(t("br_sub", prev=i18n.month_label(b["prev"], lang()), cur=i18n.month_label(b["cur"], lang()),
+               total=_iso(M(b["total"])), pct=_iso(P(pct))))
     fig = charts.bridge_deltas([t("br_volume"), t("br_price"), t("br_new"), t("br_lost")],
                                [b["volume"], b["price"], b["new"], b["lost"]], "", M, dark=dark(), rtl=rtl())
     chart(fig, "br_deltas")

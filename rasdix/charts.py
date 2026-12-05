@@ -158,15 +158,21 @@ def bridge_deltas(labels, deltas, title: str, fmt, dark=False, rtl=False) -> go.
     A waterfall that includes the two totals has to start at zero, which flattens every step next to them;
     the totals are better said in a sentence than drawn as two walls.
     """
-    cats = [str(c) + " · " + _plain(fmt(v)) for c, v in zip(labels, deltas)]
+    # the label and its value on two lines: on one line the pair is wider than the plot and the
+    # first word of the Arabic label gets cut off at the edge
+    # the isolate characters stay in: stripping them moves the minus to the end of an Arabic amount
+    cats = [str(c) + "<br>" + str(fmt(v)) for c, v in zip(labels, deltas)]
     names = [str(i) for i in range(len(cats))]
     fig = go.Figure(go.Bar(orientation="h", x=list(deltas), y=names, cliponaxis=False,
                            marker=dict(color=[GREEN if v >= 0 else RED for v in deltas])))
-    fig.update_yaxes(tickmode="array", tickvals=names, ticktext=cats, automargin=True, autorange="reversed")
+    fig.update_yaxes(tickmode="array", tickvals=names, ticktext=cats, automargin=True, autorange="reversed",
+                     tickfont=dict(size=12))
     if rtl:
         fig.update_xaxes(autorange="reversed")
     fig.update_layout(title=title, showlegend=False)
-    return _style(fig, dark, 300, rtl)
+    _style(fig, dark, 300, rtl)
+    fig.update_layout(margin=dict(l=200, r=16, t=20, b=10))
+    return fig
 
 
 def waterfall(labels, deltas, start, end, title: str, fmt, dark=False, rtl=False) -> go.Figure:
