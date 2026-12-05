@@ -624,3 +624,7 @@ TR.update({
 TR.update({
     'saved_local': 'Yalnızca bu makinede saklanır.',
 })
+
+TR.update({
+    'guide_title': 'Rasdix nasıl kullanılır (kısa rehber)',
+})

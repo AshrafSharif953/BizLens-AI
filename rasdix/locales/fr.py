@@ -622,3 +622,7 @@ FR.update({
 FR.update({
     'saved_local': 'Conservé sur cet appareil uniquement.',
 })
+
+FR.update({
+    'guide_title': 'Comment utiliser Rasdix (guide court)',
+})

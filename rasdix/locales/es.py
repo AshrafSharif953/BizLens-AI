@@ -627,3 +627,7 @@ ES.update({
 ES.update({
     'saved_local': 'Guardado solo en este equipo.',
 })
+
+ES.update({
+    'guide_title': 'Cómo usar Rasdix (guía corta)',
+})

@@ -505,6 +505,14 @@ def filter_bar(df: pd.DataFrame, key: str = "flt", compare: bool = True):
 
 
 # ------------------------------------------------------------------ pages
+def guide_box() -> None:
+    """The user guide, inside the app. Arabic and English exist; other languages show the English one."""
+    path = ROOT / "docs" / ("USER_GUIDE.ar.md" if lang() == "ar" else "USER_GUIDE.en.md")
+    if path.exists():
+        with st.expander(t("guide_title")):
+            st.markdown(path.read_text(encoding="utf-8").split("\n", 2)[2] if path.read_text(encoding="utf-8").startswith("#") else path.read_text(encoding="utf-8"))
+
+
 def page_home():
     st.markdown(f'<div class="bl-hero"><h1>Rasdix | رصدكس</h1><p style="font-size:1.25rem;font-weight:700;margin-bottom:6px">{t("tagline")}</p>'
                 f'<p>{t("hero_sub")}</p></div>', unsafe_allow_html=True)
@@ -521,6 +529,7 @@ def page_home():
                 st.markdown(f'<div class="bl-rec"><span class="bl-pill bl-{r["level"]}">{t("h_" + r["level"]) if ("h_" + r["level"]) in i18n.EN else r["level"].upper()}</span> &nbsp; {i18n.render_decision(lang(), r, S("currency", ""))}</div>',
                             unsafe_allow_html=True)
             st.caption(t("dec_note"))
+        guide_box()
         st.caption("🔒 " + t("home_privacy"))
         return
     c1, c2, _ = st.columns([1, 1, 2])
@@ -534,6 +543,7 @@ def page_home():
         with cols[i]:
             st.markdown(f'<div class="bl-card"><b>{t(f"home_cap{n}_t")}</b><div class="bl-muted" style="margin-top:6px;font-size:.88rem">{t(f"home_cap{n}_d")}</div></div>',
                         unsafe_allow_html=True)
+    guide_box()
     st.caption("🔒 " + t("home_privacy"))
 
 

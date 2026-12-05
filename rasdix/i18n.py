@@ -836,6 +836,14 @@ AR.update({
     'saved_local': 'محفوظ على الجهاز ده بس.',
 })
 
+EN.update({
+    'guide_title': 'How to use Rasdix (short guide)',
+})
+
+AR.update({
+    'guide_title': 'إزاي تستخدم رصدكس (دليل قصير)',
+})
+
 LANG_NAMES = {"ar": "العربية", "en": "English", "fr": "Français", "es": "Español", "tr": "Türkçe"}
 
 
@@ -957,6 +965,8 @@ def render_decision(lang: str, item: dict, currency: str = "") -> str:
             p[k] = fmt_pct(p[k], lang=lang)
     if "field" in p:
         p["field"] = tr(lang, "f_" + str(p["field"]))
+        if lang in ("en", "fr", "es"):
+            p["field"] = p["field"].lower()
     return tr(lang, item["key"], **p)
 
 
