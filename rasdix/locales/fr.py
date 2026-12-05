@@ -693,3 +693,9 @@ FR.update({
     'prv_out': 'Rien ne quitte cet ordinateur sauf si vous ajoutez vous-même une source en ligne (Google Sheets, SQL, Shopify). Elles sont en lecture seule et seul le nom du réglage est stocké, jamais le mot de passe.',
     'prv_lic': 'Licence : PolyForm Internal Use 1.0.0 — usage gratuit dans votre entreprise.',
 })
+
+FR.update({
+    'drill_title': 'Les lignes derrière {name}',
+    'drill_note': '{n} lignes correspondantes. Les 200 premières sont affichées, le CSV les contient toutes.',
+    'drill_dl': 'Télécharger le CSV',
+})

@@ -695,3 +695,9 @@ TR.update({
     'prv_out': 'Siz kendiniz çevrimiçi bir kaynak eklemedikçe (Google Sheets, SQL, Shopify) hiçbir şey bu makineden çıkmaz. Bunlar salt okunurdur ve yalnızca ayarın adı saklanır, parola asla.',
     'prv_lic': 'Lisans: PolyForm Internal Use 1.0.0 — şirket içinde ücretsiz kullanım.',
 })
+
+TR.update({
+    'drill_title': '{name} arkasındaki satırlar',
+    'drill_note': '{n} eşleşen satır. İlk 200 gösteriliyor, CSV hepsini içerir.',
+    'drill_dl': 'CSV indir',
+})

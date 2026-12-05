@@ -698,3 +698,9 @@ ES.update({
     'prv_out': 'Nada sale de este equipo salvo que añadas tú una fuente en línea (Google Sheets, SQL, Shopify). Son de solo lectura y solo se guarda el nombre del ajuste, nunca la contraseña.',
     'prv_lic': 'Licencia: PolyForm Internal Use 1.0.0 — uso gratuito dentro de tu empresa.',
 })
+
+ES.update({
+    'drill_title': 'Las filas detrás de {name}',
+    'drill_note': '{n} filas coincidentes. Se muestran las primeras 200; el CSV las tiene todas.',
+    'drill_dl': 'Descargar CSV',
+})

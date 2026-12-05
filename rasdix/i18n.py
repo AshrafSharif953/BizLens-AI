@@ -978,6 +978,18 @@ AR.update({
     'prv_lic': 'الترخيص: PolyForm Internal Use 1.0.0 — مجاني للاستخدام جوه شركتك.',
 })
 
+EN.update({
+    'drill_title': 'The rows behind {name}',
+    'drill_note': '{n} matching rows. Showing the first 200; the CSV has all of them.',
+    'drill_dl': 'Download CSV',
+})
+
+AR.update({
+    'drill_title': 'الصفوف اللي ورا {name}',
+    'drill_note': '{n} صف مطابق. بنعرض أول 200، والملف فيه كلهم.',
+    'drill_dl': 'حمّل CSV',
+})
+
 LANG_NAMES = {"ar": "العربية", "en": "English", "fr": "Français", "es": "Español", "tr": "Türkçe"}
 
 
