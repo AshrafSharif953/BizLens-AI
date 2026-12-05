@@ -92,7 +92,7 @@ ES.update({
 "tk_title": "Seguimiento de decisiones", "tk_sub": "Anote cada decisión, quién la lleva, la fecha límite y la ganancia esperada. Complete el resultado real el mes siguiente.", "tk_decision": "Decisión",
 "tk_owner": "Responsable", "tk_deadline": "Fecha límite", "tk_expected": "Ganancia esperada", "tk_actual": "Ganancia real", "tk_status": "Estado", "tk_open": "abierto", "tk_done": "hecho",
 "tk_summary": "{n} decisiones, {done} hechas, {late} atrasadas. Ganancia esperada {exp}, real {act}.", "tk_dl": "Descargar CSV", "tk_empty": "Añada una fila para empezar.",
-"hero_up": "Los ingresos subieron {pct} en {cur}.", "hero_down": "Los ingresos bajaron {pct} en {cur}.", "hero_flat": "Ingresos estables en {cur}.",
+"hero_up": "Los ingresos subieron {pct} en {cur} frente a {prev}.", "hero_down": "Los ingresos bajaron {pct} en {cur} frente a {prev}.", "hero_flat": "Ingresos estables en {cur}.",
 "hero_cause": "Motivo principal: {name} ({v}).", "hero_loss": "{n} producto(s) pierden dinero.", "goal_done": "Mes terminado: {got} ({pct}% del objetivo).",
 })
 
@@ -455,6 +455,13 @@ ES.update({
 
 ES.update({
     "dec_title": "Las cinco cosas que mirar primero",
+    "dk_loss": "dinero que se va ahora", "dk_exposure": "en riesgo", "dk_past": "gasto pasado",
+    "dk_past_note": "(lo que gastaban antes, no dinero que puedas recuperar hoy)",
+    "flt_showing": "mostrando {n} de {m} filas", "flt_active": "filtro activo: {what}",
+    "flt_off": "pedidos cancelados ocultos",
+    "src_none_loaded": "No hay fuentes guardadas. Los datos que ves se cargaron directamente de un archivo.",
+    "src_adv": "Avanzado: rutas, variables de entorno y consultas",
+    "dark_where": "El modo oscuro está en la barra lateral", "src_pick": "Elegir el archivo", "src_picked": "Listo para guardar: {name}",
     "dec_sub": "Ordenadas por el dinero en juego, no por orden de regla.",
     "dec_losing": "Productos con pérdidas: {n}. El peor: {name}, {loss}. Corrija el precio o el coste, o deje de venderlo.",
     "dec_cancel": "Los pedidos cancelados valían {amount}. Busque el medio de pago o la ciudad donde se concentran.",

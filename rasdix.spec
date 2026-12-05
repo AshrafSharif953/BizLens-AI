@@ -6,7 +6,7 @@ One folder, not one file: Streamlit ships a lot of small data files and a single
 self-extracting exe is slow to start and easy to break with antivirus.
 """
 import os
-from PyInstaller.utils.hooks import collect_all, copy_metadata
+from PyInstaller.utils.hooks import collect_all, collect_submodules, copy_metadata
 
 datas = [
     ("app.py", "."),
@@ -35,12 +35,11 @@ for pkg in ("streamlit", "plotly", "altair", "pyarrow", "duckdb", "sklearn",
     hiddenimports += h
 
 hiddenimports += [
-    "rasdix", "rasdix.loader", "rasdix.sources", "rasdix.store", "rasdix.reports",
-    "rasdix.dashboards", "rasdix.autodash", "rasdix.filters", "rasdix.theme",
-    "rasdix.schema", "rasdix.clean", "rasdix.insight", "rasdix.charts", "rasdix.i18n",
     "streamlit.web.cli", "streamlit.runtime.scriptrunner.magic_funcs",
     "streamlit.web.bootstrap",
 ]
+# every module of the app, never a hand-written list (a missing one breaks the first import)
+hiddenimports += collect_submodules("rasdix")
 for meta in ("streamlit", "plotly", "pandas", "numpy", "duckdb", "altair", "pyarrow"):
     try:
         datas += copy_metadata(meta)
@@ -58,6 +57,15 @@ a = Analysis(
     excludes=["tkinter", "matplotlib.tests", "pytest", "tests"],
     noarchive=False,
 )
+# build-time guard: fail the build if any rasdix module is not in the archive
+import sys as _sys
+_sys.path.insert(0, os.path.abspath("scripts"))
+from check_bundle import required_modules
+_have = {t[0] for t in a.pure}
+_missing = [m for m in required_modules(os.path.abspath(".")) if m not in _have]
+print(f"rasdix modules in bundle: {len(required_modules(os.path.abspath('.'))) - len(_missing)} of {len(required_modules(os.path.abspath('.')))}")
+if _missing:
+    raise SystemExit("rasdix modules missing from bundle: " + ", ".join(_missing))
 pyz = PYZ(a.pure)
 exe = EXE(
     pyz,

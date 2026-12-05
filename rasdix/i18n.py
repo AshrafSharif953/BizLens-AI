@@ -17,7 +17,7 @@ EN = {
     "tk_title": "Decision tracker", "tk_sub": "Write each decision, who owns it, the deadline and what you expect to gain. Fill the real result next month.", "tk_decision": "Decision",
     "tk_owner": "Owner", "tk_deadline": "Deadline", "tk_expected": "Expected gain", "tk_actual": "Actual gain", "tk_status": "Status", "tk_open": "open", "tk_done": "done",
     "tk_summary": "{n} decisions, {done} done, {late} late. Expected gain {exp}, actual gain {act}.", "tk_dl": "Download as CSV", "tk_empty": "Add a row to start.",
-    "hero_up": "Revenue rose {pct} in {cur}.", "hero_down": "Revenue fell {pct} in {cur}.", "hero_flat": "Revenue was flat in {cur}.", "hero_cause": "Main reason: {name} — {v}.", "hero_loss": "{n} product(s) are losing money.",
+    "hero_up": "Revenue rose {pct} in {cur} from {prev}.", "hero_down": "Revenue fell {pct} in {cur} from {prev}.", "hero_flat": "Revenue was flat in {cur}.", "hero_cause": "Main reason: {name} — {v}.", "hero_loss": "{n} product(s) are losing money.",
     "kind_line": "This file looks like: {kind}.", "kind_sales": "sales data", "kind_invoices": "invoices and payments", "kind_inventory": "inventory", "kind_payroll": "payroll and staff", "kind_projects": "projects and budgets",
     "kind_note": "Rasdix gives the best analysis for sales data today. Other types still get cleaning and the data quality check; dedicated dashboards are planned.",
     "debt_title": "Receivables", "debt_sub": "Who owes the company money, and when it is due. Nothing leaves this device.", "debt_cust": "Customer", "debt_amt": "Amount", "debt_due": "Due date",
@@ -246,6 +246,13 @@ EN.update({
 
 EN.update({
     "dec_title": "The five things to look at first",
+    "dk_loss": "money leaving now", "dk_exposure": "at risk", "dk_past": "past spend",
+    "dk_past_note": "(what they used to spend, not money you can get back today)",
+    "flt_showing": "showing {n} of {m} rows", "flt_active": "filter on: {what}",
+    "flt_off": "cancelled orders hidden",
+    "src_none_loaded": "No saved sources. The data you are working on was loaded straight from a file.",
+    "src_adv": "Advanced: paths, environment variables and queries",
+    "dark_where": "The dark-mode switch is in the sidebar", "src_pick": "Pick the file", "src_picked": "Ready to save: {name}",
     "dec_sub": "Ranked by the money at stake, not by rule order.",
     "dec_losing": "Products losing money: {n}. Worst is {name} at {loss}. Fix the price or the cost, or stop selling it.",
     "dec_cancel": "Cancelled orders were worth {amount}. Find the payment method or city where cancellations cluster.",
@@ -331,7 +338,7 @@ AR = {
     "tk_title": "متابعة القرارات", "tk_sub": "اكتب كل قرار ومين مسؤول عنه وميعاده وإيه المكسب المتوقع. وكمّل النتيجة الفعلية الشهر الجاي.", "tk_decision": "القرار",
     "tk_owner": "المسؤول", "tk_deadline": "الميعاد", "tk_expected": "المكسب المتوقع", "tk_actual": "المكسب الفعلي", "tk_status": "الحالة", "tk_open": "مفتوح", "tk_done": "تم",
     "tk_summary": "{n} قرار، تم منهم {done}، متأخر {late}. المكسب المتوقع {exp} والفعلي {act}.", "tk_dl": "نزّل CSV", "tk_empty": "ضيف صف عشان تبدأ.",
-    "hero_up": "الإيراد زاد {pct} في {cur}.", "hero_down": "الإيراد نزل {pct} في {cur}.", "hero_flat": "الإيراد ثابت في {cur}.", "hero_cause": "السبب الأساسي: {name} — {v}.", "hero_loss": "{n} منتج بيخسّر.",
+    "hero_up": "الإيراد زاد {pct} في {cur} مقابل {prev}.", "hero_down": "الإيراد نزل {pct} في {cur} مقابل {prev}.", "hero_flat": "الإيراد ثابت في {cur}.", "hero_cause": "السبب الأساسي: {name} — {v}.", "hero_loss": "{n} منتج بيخسّر.",
     "kind_line": "شكل الملف ده: {kind}.", "kind_sales": "بيانات مبيعات", "kind_invoices": "فواتير ومدفوعات", "kind_inventory": "مخزون", "kind_payroll": "مرتبات وموظفين", "kind_projects": "مشروعات وميزانيات",
     "kind_note": "رصدكس بيدي أحسن تحليل لبيانات المبيعات دلوقتي. باقي الأنواع بتاخد التنظيف وفحص الجودة، ولوحات مخصصة ليها هتيجي بعدين.",
     "debt_title": "المستحقات", "debt_sub": "مين عليه فلوس للشركة وإمتى المفروض تتحصّل. مفيش حاجة بتسيب جهازك.", "debt_cust": "العميل", "debt_amt": "المبلغ", "debt_due": "تاريخ الاستحقاق",
@@ -457,12 +464,12 @@ AR = {
     "llm_help": "لو فعّلته، بيتبعت أرقام ملخصة بس (إجماليات وجداول أعلى 10)، مش صفوف خام ولا أسماء عملاء. إنت اللي بتختار المزود.",
     "llm_enable": "فاهم وموافق على إرسال أرقام ملخصة لهذا المزود", "llm_url": "رابط API الأساسي (متوافق مع OpenAI)", "llm_model": "اسم النموذج", "llm_key": "مفتاح API (بيتحفظ في الذاكرة بس)",
     "llm_polish": "أعد صياغة إجاباتي بلغة أوضح", "llm_error": "تعذر الوصول للنموذج: {err}. هعرض الإجابة المحلية.",
-    "reports_title": "التقارير", "report_intro": "أنشئ تقريراً من الفلاتر الحالية.", "report_lang": "لغة التقرير", "report_name": "اسم النشاط",
-    "report_pii": "أخفِ أسماء العملاء في التقرير (C-1, C-2...)", "gen_pdf": "إنشاء تقرير PDF", "gen_xlsx": "إنشاء تقرير Excel", "gen_csv": "إنشاء CSV (البيانات بعد التنظيف)",
+    "reports_title": "التقارير", "report_intro": "اعمل تقرير من الفلاتر اللي شغالة دلوقتي.", "report_lang": "لغة التقرير", "report_name": "اسم النشاط",
+    "report_pii": "خبّي أسماء العملاء في التقرير (C-1, C-2...)", "gen_pdf": "إنشاء تقرير PDF", "gen_xlsx": "إنشاء تقرير Excel", "gen_csv": "إنشاء CSV (البيانات بعد التنظيف)",
     "dl_pdf": "تحميل PDF", "dl_xlsx": "تحميل Excel", "dl_csv": "تحميل CSV", "creating": "جاري إنشاء الملف...", "report_ready": "ملفك جاهز.",
     "rep_title": "تقرير أداء الأعمال", "rep_exec": "الملخص التنفيذي", "rep_kpis": "مؤشرات الأداء الرئيسية", "rep_sales": "تحليل المبيعات", "rep_profit": "تحليل الأرباح",
     "rep_products": "أفضل المنتجات", "rep_customers": "تحليل العملاء", "rep_anomalies": "الأحداث غير العادية", "rep_recs": "التوصيات", "rep_forecast": "التوقعات", "rep_generated": "تم إنشاؤه بواسطة Rasdix | رصدكس",
-    "rep_period": "الفترة", "rep_note": "كل الأرقام محسوبة من الملف المرفوع. الرسوم والتوصيات تلقائية وتحتاج مراجعة قبل اتخاذ القرارات.",
+    "rep_period": "الفترة", "rep_note": "كل الأرقام محسوبة من الملف اللي على جهازك. الرسوم والتوصيات تلقائية وتحتاج مراجعة قبل اتخاذ القرارات.",
     "rep_exec_text": "بين {start} و{end} بلغت الإيرادات {rev} من {orders} طلب (متوسط الطلب {aov}).{profit} أفضل منتج من حيث الإيرادات كان {top}.{cancel}",
     "rep_exec_profit": " بلغ الربح {profit} (هامش {margin:.1f}%).", "rep_exec_cancel": " تم إلغاء {rate:.1f}% من الطلبات.",
     "settings_title": "الإعدادات", "privacy_title": "الخصوصية والحدود", "privacy_text": "Rasdix | رصدكس بيشتغل على جهازك. الملفات بتتقرا كبيانات بس: مفيش ماكرو أو معادلات بتتنفذ. البيانات المرفوعة بتفضل في الذاكرة طول الجلسة ومش بتتحفظ إلا لو نزّلت حاجة. مفيش بيانات بتتبعت لأي مكان إلا لو فعّلت نموذج الذكاء الاصطناعي الاختياري ووافقت. أسماء العملاء ممكن تتخفى في التقارير. الحدود: ملفات حتى {mb} ميجا و{rows} صف. التوقعات والتوصيات تقديرات إحصائية مش ضمانات.",
@@ -561,7 +568,14 @@ AR.update({
 
 AR.update({
     "dec_title": "أهم 5 حاجات تبص لها",
-    "dec_sub": "مرتبة بحسب الفلوس المعرضة للخطر، مش بحسب ترتيب القواعد.",
+    "dk_loss": "خسارة بتتحرك", "dk_exposure": "معرّض للخطر", "dk_past": "فلوس قديمة",
+    "dk_past_note": "(اللي كان بيصرفه، مش فلوس ترجّعها النهارده)",
+    "flt_showing": "عرض {n} من {m} صف", "flt_active": "فلتر شغال: {what}",
+    "flt_off": "من غير طلبات ملغية",
+    "src_none_loaded": "مفيش مصادر محفوظة. البيانات اللي شغالة دلوقتي متحمّلة من ملف مباشرة.",
+    "src_adv": "متقدم: مسارات ومتغيرات بيئة واستعلامات",
+    "dark_where": "زرار الوضع الليلي في القائمة الجانبية", "src_pick": "اختار الملف", "src_picked": "جاهز للحفظ: {name}",
+    "dec_sub": "الأول الخسارة اللي بتتحرك النهاردة، وبعدها اللي معرّض للخطر، وبعدها فلوس قديمة.",
     "dec_losing": "منتجات بتخسرك: {n}. أخطرهم {name} بخسارة {loss}. ظبط السعر أو التكلفة أو وقف بيعه.",
     "dec_cancel": "طلبات ملغية قيمتها {amount}. شوف أكتر طريقة دفع أو مدينة بيتلغي فيها.",
     "dec_declining": "منتجات مبيعاتها نازلة: {n}. {name} نزل {drop} وخسرك {lost}. راجع السعر والمخزون.",
@@ -936,12 +950,12 @@ AR.update({
 
 EN.update({
     'q_line': 'Numbers from {rows} rows ({cancelled} cancelled orders left out) · {start} to {end}',
-    'q_partial': ' · the last month is partial (data through {d})',
+    'q_partial': ' · the last month is partial (data through {d}), so it is left out of the month comparison',
 })
 
 AR.update({
     'q_line': 'الأرقام من {rows} صف (استبعدنا {cancelled} طلب ملغي) · من {start} لـ {end}',
-    'q_partial': ' · الشهر الأخير لسه ناقص (البيانات لحد {d})',
+    'q_partial': ' · الشهر الأخير لسه ناقص (البيانات لحد {d})، فمش داخل في مقارنة الشهور',
 })
 
 EN.update({
@@ -1255,7 +1269,7 @@ def fmt_money(v, currency: str = "", lang: str = "en") -> str:
     sign = MINUS if v < 0 else ""
     body = f"{a:,.0f}"          # one rule on every screen: grouped digits, never 1.14M or 378K
     if ar and currency.strip().upper() == "EGP":
-        currency = "ج.م"
+        currency = "جنيه"
     if ar:
         # the sign has to stay attached to the digits: inside a right-to-left isolate it jumps to the other end,
         # so the number goes in a left-to-right isolate and the Arabic unit follows it in the sentence.

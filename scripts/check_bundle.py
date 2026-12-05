@@ -1,0 +1,49 @@
+"""Compare the rasdix modules in the code with those inside a built Rasdix.exe.
+
+Usage: python scripts/check_bundle.py dist/Rasdix/Rasdix.exe
+Prints "X of Y" and exits 1 if any module is missing. Needs PyInstaller installed.
+"""
+import os
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def required_modules(root: str = ROOT) -> list[str]:
+    mods = []
+    base = os.path.join(root, "rasdix")
+    for dp, _dn, files in os.walk(base):
+        if "__pycache__" in dp:
+            continue
+        for f in files:
+            if not f.endswith(".py"):
+                continue
+            rel = os.path.relpath(os.path.join(dp, f), root)[:-3].replace(os.sep, ".")
+            mods.append(rel[:-9] if rel.endswith(".__init__") else rel)
+    return sorted(mods)
+
+
+def bundled_modules(exe: str) -> set[str]:
+    from PyInstaller.archive.readers import CArchiveReader, ZlibArchiveReader
+    car = CArchiveReader(exe)
+    for name in car.toc:
+        if name.startswith("PYZ"):
+            with tempfile.NamedTemporaryFile(delete=False, suffix=".pyz") as t:
+                t.write(car.extract(name))
+            return set(ZlibArchiveReader(t.name).toc.keys())
+    return set()
+
+
+def main() -> int:
+    need = required_modules()
+    have = bundled_modules(sys.argv[1])
+    missing = [m for m in need if m not in have]
+    print(f"rasdix modules in bundle: {len(need) - len(missing)} of {len(need)}")
+    for m in missing:
+        print("MISSING:", m)
+    return 1 if missing else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -83,6 +83,9 @@ def bars(df: pd.DataFrame, x: str, y: str, title: str, dark=False, rtl=False, ho
         fig.update_yaxes(categoryorder="array", categoryarray=d[x].tolist(), autorange=True)
         if rtl:
             fig.update_xaxes(autorange="reversed")
+            # the names have to sit on the side the bars start from, or a short bar ends up
+            # hundreds of pixels away from its own label
+            fig.update_yaxes(side="right", ticklabelposition="outside right")
     return _style(fig, dark, max(300, 28 * len(d) + 110) if horizontal else 340, rtl)
 
 
@@ -126,6 +129,11 @@ def forecast_fig(hist: pd.DataFrame, fcast: pd.DataFrame, title: str, labels: di
 def weekday_fig(wd: pd.DataFrame, names: list[str], title: str, dark=False, rtl=False) -> go.Figure:
     d = wd.copy()
     d["name"] = [names[i] for i in d["weekday"]]
+    if rtl:
+        # an Egyptian week starts on Saturday; a Monday-first axis reads backwards on an RTL page
+        seq = [5, 6, 0, 1, 2, 3, 4]
+        rank = {w: i for i, w in enumerate(seq)}
+        d = d.assign(_o=d["weekday"].map(rank)).sort_values("_o")
     return bars(d, "name", "revenue", title, dark, rtl, horizontal=False, top=7)
 
 

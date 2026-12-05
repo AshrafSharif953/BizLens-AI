@@ -356,7 +356,7 @@ def test_number_formatting_is_bidi_safe():
     from rasdix import i18n
     ar = i18n.fmt_money(-56774, "EGP", "ar")
     # the number is isolated left-to-right so the minus stays on the digits, and the unit sits outside it
-    assert ar.startswith("\u2066") and "\u2069" in ar and ar.rstrip().endswith("ج.م")
+    assert ar.startswith("\u2066") and "\u2069" in ar and ar.rstrip().endswith("جنيه")
     assert "-" not in ar and "\u2212" in ar
     assert ar.index("\u2066") < ar.index("\u2212") < ar.index("56,774")
     pct = i18n.fmt_pct(-5.4, lang="ar")
@@ -518,8 +518,14 @@ def test_decisions_are_ranked_by_money(frame, raw):
     from rasdix import decisions
     items = decisions.rank(frame, raw, 5)
     assert 1 <= len(items) <= 5
-    amounts = [i["amount"] for i in items]
-    assert amounts == sorted(amounts, reverse=True)
+    # one scale per kind: money leaving now, then exposure, then past spend; biggest first inside each
+    order = {"loss": 0, "exposure": 1, "past": 2}
+    kinds = [order[i.get("kind", "exposure")] for i in items]
+    assert kinds == sorted(kinds)
+    for k in set(kinds):
+        amounts = [i["amount"] for i in items if order[i.get("kind", "exposure")] == k]
+        assert amounts == sorted(amounts, reverse=True)
+    assert sum(1 for i in items if i["level"] == "risk") <= 2
     keys = {i["key"] for i in items}
     assert keys <= {"dec_losing", "dec_cancel", "dec_declining", "dec_at_risk", "dec_change", "dec_top_group"}
     for it in items:

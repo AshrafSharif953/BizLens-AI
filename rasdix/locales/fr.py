@@ -93,7 +93,7 @@ FR.update({
 "tk_title": "Suivi des décisions", "tk_sub": "Notez chaque décision, son responsable, l'échéance et le gain attendu. Saisissez le résultat réel le mois suivant.", "tk_decision": "Décision",
 "tk_owner": "Responsable", "tk_deadline": "Échéance", "tk_expected": "Gain attendu", "tk_actual": "Gain réel", "tk_status": "Statut", "tk_open": "ouvert", "tk_done": "terminé",
 "tk_summary": "{n} décisions, {done} terminées, {late} en retard. Gain attendu {exp}, gain réel {act}.", "tk_dl": "Télécharger en CSV", "tk_empty": "Ajoutez une ligne pour commencer.",
-"hero_up": "Le chiffre d'affaires a augmenté de {pct} en {cur}.", "hero_down": "Le chiffre d'affaires a baissé de {pct} en {cur}.", "hero_flat": "Chiffre d'affaires stable en {cur}.",
+"hero_up": "Le chiffre d'affaires a augmenté de {pct} en {cur} par rapport à {prev}.", "hero_down": "Le chiffre d'affaires a baissé de {pct} en {cur} par rapport à {prev}.", "hero_flat": "Chiffre d'affaires stable en {cur}.",
 "hero_cause": "Raison principale : {name} ({v}).", "hero_loss": "{n} produit(s) perdent de l'argent.", "goal_done": "Mois terminé : {got} ({pct} % de l'objectif).",
 })
 
@@ -450,6 +450,13 @@ FR.update({
 
 FR.update({
     "dec_title": "Les cinq points à regarder en premier",
+    "dk_loss": "argent qui part maintenant", "dk_exposure": "à risque", "dk_past": "dépenses passées",
+    "dk_past_note": "(ce qu'ils dépensaient avant, pas de l'argent récupérable aujourd'hui)",
+    "flt_showing": "affichage de {n} lignes sur {m}", "flt_active": "filtre actif : {what}",
+    "flt_off": "commandes annulées masquées",
+    "src_none_loaded": "Aucune source enregistrée. Les données affichées viennent directement d'un fichier.",
+    "src_adv": "Avancé : chemins, variables d'environnement et requêtes",
+    "dark_where": "Le mode sombre est dans la barre latérale", "src_pick": "Choisir le fichier", "src_picked": "Pret a enregistrer : {name}",
     "dec_sub": "Classés par l'argent en jeu, pas par ordre de règle.",
     "dec_losing": "Produits à perte : {n}. Le pire : {name}, {loss}. Corrigez le prix ou le coût, ou arrêtez la vente.",
     "dec_cancel": "Les commandes annulées valaient {amount}. Cherchez le moyen de paiement ou la ville où les annulations se concentrent.",

@@ -627,6 +627,23 @@ def filter_bar(df: pd.DataFrame, key: str = "flt", compare: bool = True):
             if not made:
                 st.caption(t("any_col_none"))
     out = apply_filters(df, f)
+    on = []
+    if f.products:
+        on.append("، ".join(f.products[:3]))
+    if f.cities:
+        on.append("، ".join(f.cities[:3]))
+    if f.payments:
+        on.append("، ".join(f.payments[:3]))
+    if f.categories:
+        on.append("، ".join(f.categories[:3]))
+    for col, (how, val) in f.extra.items():
+        on.append(col_label(col) if how != "range" else f"{col_label(col)} {_iso('%g - %g' % val)}")
+    if not f.include_cancelled:
+        on.append(t("flt_off"))
+    _line = t("flt_showing", n=f"{len(out):,}", m=f"{len(df):,}")
+    if on:
+        _line += " · " + t("flt_active", what="، ".join(on))
+    st.caption("\u25b8 " + _line)
     prev = None
     if compare and cmp_on:
         pr = previous_period(df, f)
@@ -1125,7 +1142,10 @@ def page_overview():
         if not _dec:
             st.caption(t("dec_empty"))
         for r in _dec:
-            st.markdown(f'<div class="bl-rec"><span class="bl-pill bl-{r["level"]}">{t("h_" + r["level"]) if ("h_" + r["level"]) in i18n.EN else r["level"].upper()}</span> &nbsp; {i18n.render_decision(lang(), r, S("currency", ""))}</div>',
+            _kind = r.get("kind", "exposure")
+            _tag = f'<span class="bl-pill bl-info" style="margin-inline-end:6px">{t("dk_" + _kind)}</span>'
+            _note = f' <span class="bl-muted">{t("dk_past_note")}</span>' if _kind == "past" else ""
+            st.markdown(f'<div class="bl-rec"><span class="bl-pill bl-{r["level"]}">{t("h_" + r["level"]) if ("h_" + r["level"]) in i18n.EN else r["level"].upper()}</span> &nbsp; {_tag}{i18n.render_decision(lang(), r, S("currency", ""))}{_note}</div>',
                         unsafe_allow_html=True)
         if _dec:
             st.caption(t("dec_note"))
@@ -1293,9 +1313,12 @@ def page_products():
         if has_profit:
             chart(charts.profit_bars(pt.sort_values("profit", ascending=False), "product", "profit", t("top_by_profit"), d, r, top=10), "p_prof")
     if has_profit:
-        for _, lr in prod.losing_money(pt).head(3).iterrows():
-            st.markdown(f'''<div class="bl-rec" style="border-inline-start:6px solid #DC2626;background:rgba(220,38,38,.06)">
-              <b style="color:#DC2626">{t("alert_loss", name=lr["product"])}</b><br>{t("alert_loss_sub", loss=M(abs(lr["profit"])))}</div>''', unsafe_allow_html=True)
+        _tot = float(df["revenue"].sum()) if "revenue" in df else 0.0
+        for _i, (_, lr) in enumerate(prod.losing_money(pt).head(3).iterrows()):
+            _lv = decisions.severity("loss", abs(float(lr["profit"])), _tot, allow_red=_i == 0)
+            _c = {"risk": "#DC2626", "warn": "#F59E0B", "info": "#2563EB"}[_lv]
+            st.markdown(f'''<div class="bl-rec" style="border-inline-start:6px solid {_c};background:rgba(220,38,38,.06)">
+              <b style="color:{_c}">{t("alert_loss", name=lr["product"])}</b><br>{t("alert_loss_sub", loss=M(abs(lr["profit"])))}</div>''', unsafe_allow_html=True)
     pa = health.product_actions(df)
     if not pa.empty:
         st.subheader(t("action_title"))
@@ -1639,7 +1662,11 @@ def hero_line(df):
         period = i18n.month_label(pd.Period(str(b["cur"])).start_time, lang())
     except Exception:
         period = str(b["cur"])
-    parts = [t(key, pct=_iso(f"{abs(pct):.1f}%"), cur=_iso(period))]
+    try:
+        prev_label = i18n.month_label(pd.Period(str(b["prev"])).start_time, lang())
+    except Exception:
+        prev_label = str(b.get("prev", ""))
+    parts = [t(key, pct=_iso(f"{abs(pct):.1f}%"), cur=_iso(period), prev=_iso(prev_label))]
     side = b["top_down"] if pct < 0 else b["top_up"]
     name = str(side[0][0]).strip() if side else ""
     if name and name.lower() not in ("nan", "none", "<na>", "nat"):
@@ -1836,7 +1863,7 @@ def page_sources():
                 sources.remove(rec["id"])
                 st.rerun()
     else:
-        st.caption(t("src_none"))
+        st.caption(t("src_none_loaded") if S("raw") is not None else t("src_none"))
     if S("_src_loaded"):
         st.success(t("src_loaded", rows=S("_src_loaded")))
         st.session_state["_src_loaded"] = None
@@ -1846,8 +1873,21 @@ def page_sources():
     st.subheader(t("src_add"))
     kind = st.selectbox(t("src_kind"), list(sources.KINDS), format_func=lambda k: t("src_kind_" + k))
     st.caption(t("src_need_" + kind))
+    _picked = ""
+    if kind == "file":
+        _up = st.file_uploader(t("src_pick"), type=["csv", "xlsx", "tsv", "txt", "json", "xml", "parquet"], key="src_pick_file")
+        if _up is not None:
+            _inbox = Path("data") / "inbox"
+            _inbox.mkdir(parents=True, exist_ok=True)
+            _dest = _inbox / _up.name
+            _dest.write_bytes(_up.getbuffer())
+            _picked = str(_dest.resolve())
+            st.caption(t("src_picked", name=_up.name))
     with st.form("add_source"):
-        path = st.text_input(t("src_path_" + kind), placeholder="\u2066/home/you/exports/sales.csv\u2069" if kind in ("file", "folder", "sqlite") else "")
+        _ph = {"file": "\u2066C:\\Users\\you\\Downloads\\sales.csv\u2069",
+               "folder": "\u2066C:\\Users\\you\\Documents\\exports\u2069",
+               "sqlite": "\u2066C:\\Users\\you\\Documents\\shop.db\u2069"}.get(kind, "")
+        path = st.text_input(t("src_path_" + kind), value=_picked, placeholder=_ph)
         if kind in ("sqlite", "sql"):
             query = st.text_input(t("src_query"), help=t("src_query_help" if kind == "sqlite" else "src_query_help_sql"))
         elif kind == "shopify":
@@ -1863,10 +1903,10 @@ def page_sources():
                 st.rerun()
             except ValueError as e:
                 st.error(t("src_err_" + str(e)))
-    st.subheader(t("src_what"))
-    for k in sources.KINDS:
-        st.markdown(f"- **{t('src_kind_' + k)}**: {t('src_need_' + k)}")
-    st.caption(t("src_cloud"))
+    with st.expander(t("src_adv")):
+        for k in sources.KINDS:
+            st.markdown(f"- **{t('src_kind_' + k)}**: {t('src_need_' + k)}")
+        st.caption(t("src_cloud"))
     st.subheader(t("sched_title"))
     st.write(t("sched_what"))
     st.code("python scripts\\refresh.py --user default --out data\\reports --lang ar", language="bat")
@@ -1972,7 +2012,7 @@ def page_dashboards():
 def page_settings():
     page_title(t("settings_title"), PAGE_ICONS.get("settings_title", "chart"))
     c1, c2, c3 = st.columns(3)
-    c1.caption("🌙 " + t("theme_dark") + " (sidebar)")
+    c1.caption("🌙 " + t("dark_where"))
     c2.text_input(t("currency"), key="currency", help=t("currency_help"))
     c3.markdown(f"{t('version')}: `{__version__}`")
     st.subheader(t("llm_title"))

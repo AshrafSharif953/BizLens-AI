@@ -26,14 +26,14 @@ def rank(df: pd.DataFrame, raw: pd.DataFrame | None = None, max_items: int = 5) 
             if not loss.empty:
                 total = float(loss["profit"].abs().sum())
                 top = loss.iloc[0]
-                items.append({"key": "dec_losing", "level": "risk", "amount": total,
+                items.append({"key": "dec_losing", "kind": "loss", "level": "risk", "amount": total,
                               "params": {"n": len(loss), "name": str(top["product"]), "loss": abs(float(top["profit"]))}})
 
     # 2. cancelled orders: money that was booked and then lost
     if "cancelled" in df and bool(df["cancelled"].any()):
         rev = float(df[df["cancelled"]]["revenue"].sum())
         if rev > 0:
-            items.append({"key": "dec_cancel", "level": "risk", "amount": rev, "params": {"amount": rev}})
+            items.append({"key": "dec_cancel", "kind": "loss", "level": "risk", "amount": rev, "params": {"amount": rev}})
 
     # 3. products whose sales are falling
     dec = prod.declining(df)
@@ -41,7 +41,7 @@ def rank(df: pd.DataFrame, raw: pd.DataFrame | None = None, max_items: int = 5) 
         lost = float((dec["before"] - dec["recent"]).clip(lower=0).sum())
         if lost > 0:
             r = dec.iloc[0]
-            items.append({"key": "dec_declining", "level": "warn", "amount": lost,
+            items.append({"key": "dec_declining", "kind": "exposure", "level": "warn", "amount": lost,
                           "params": {"n": len(dec), "name": str(r["product"]), "drop": abs(float(r["change_pct"])), "lost": lost}})
 
     # 4. customers who used to buy and stopped
@@ -52,7 +52,7 @@ def rank(df: pd.DataFrame, raw: pd.DataFrame | None = None, max_items: int = 5) 
             ar = rf[rf["segment"] == "at_risk"]
             if len(ar) >= 5:
                 v = float(ar["monetary"].sum())
-                items.append({"key": "dec_at_risk", "level": "warn", "amount": v, "params": {"n": len(ar), "value": v}})
+                items.append({"key": "dec_at_risk", "kind": "past", "level": "warn", "amount": v, "params": {"n": len(ar), "value": v}})
 
     # 5. the month-on-month change, for any kind of file
     m = tpl.monthly(df)
@@ -60,7 +60,7 @@ def rank(df: pd.DataFrame, raw: pd.DataFrame | None = None, max_items: int = 5) 
         last, prev = float(m["revenue"].iloc[-1]), float(m["revenue"].iloc[-2])
         delta = last - prev
         if prev and abs(delta) / abs(prev) >= 0.10:
-            items.append({"key": "dec_change", "level": "warn" if delta < 0 else "good", "amount": abs(delta),
+            items.append({"key": "dec_change", "kind": "exposure", "level": "warn" if delta < 0 else "good", "amount": abs(delta),
                           "params": {"delta": delta, "pct": delta / abs(prev) * 100}})
 
     # 6. one group carrying too much of the total, for any kind of file
@@ -69,18 +69,37 @@ def rank(df: pd.DataFrame, raw: pd.DataFrame | None = None, max_items: int = 5) 
         top = s["top"].iloc[0]
         share = float(top["share"]) * 100
         if share >= 10 or not items:
-            items.append({"key": "dec_top_group", "level": "info", "amount": float(top["amount"]),
+            items.append({"key": "dec_top_group", "kind": "exposure", "level": "info", "amount": float(top["amount"]),
                           "params": {"name": str(top["group"]), "amount": float(top["amount"]), "share": share,
                                      "field": s["group_field"]}})
 
-    items.sort(key=lambda x: x["amount"], reverse=True)
-    # colour follows the money: the share of total revenue at stake decides red / orange / blue,
-    # so a bigger amount is never shown milder than a smaller one
+    # one scale per kind: money leaking today, then money exposed, then money already gone.
+    # ranking them all on one number compared a lapsed customer's past spend with a live loss.
+    order = {"loss": 0, "exposure": 1, "past": 2}
+    for it in items:
+        it.setdefault("kind", "exposure")
+    items.sort(key=lambda x: (order.get(x["kind"], 1), -x["amount"]))
     total = float(live["revenue"].sum()) if "revenue" in live else 0.0
-    if total > 0:
-        for it in items:
-            if it["level"] == "good":
-                continue
-            share = it["amount"] / total
-            it["level"] = "risk" if share >= 0.05 else ("warn" if share >= 0.01 else "info")
+    reds = 0
+    for it in items:
+        if it["level"] == "good":
+            continue
+        it["level"] = severity(it["kind"], it["amount"], total, allow_red=reds < 2)
+        if it["level"] == "risk":
+            reds += 1
     return items[:max_items]
+
+
+def severity(kind: str, amount: float, total: float, allow_red: bool = True) -> str:
+    """One rule for every screen, so the same fact never wears two colours.
+
+    red   = money leaving the till now (a product sold below cost, cancelled orders)
+    orange = money exposed if something slips (a falling product, one group carrying the total)
+    blue  = history: what lapsed customers used to spend, which cannot be recovered today
+    """
+    share = (amount / total) if total else 0.0
+    if kind == "loss":
+        return "risk" if (allow_red and share >= 0.002) else "warn"
+    if kind == "exposure":
+        return "risk" if (allow_red and share >= 0.15) else "warn"
+    return "info"

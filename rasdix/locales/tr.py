@@ -92,7 +92,7 @@ TR.update({
 "tk_title": "Karar takibi", "tk_sub": "Her kararı, sorumlusunu, son tarihini ve beklenen kazancı yazın. Gerçek sonucu ertesi ay girin.", "tk_decision": "Karar",
 "tk_owner": "Sorumlu", "tk_deadline": "Son tarih", "tk_expected": "Beklenen kazanç", "tk_actual": "Gerçek kazanç", "tk_status": "Durum", "tk_open": "açık", "tk_done": "tamam",
 "tk_summary": "{n} karar, {done} tamamlandı, {late} gecikmiş. Beklenen kazanç {exp}, gerçek {act}.", "tk_dl": "CSV olarak indir", "tk_empty": "Başlamak için bir satır ekleyin.",
-"hero_up": "{cur} ayında gelir {pct} arttı.", "hero_down": "{cur} ayında gelir {pct} düştü.", "hero_flat": "{cur} ayında gelir sabit kaldı.",
+"hero_up": "{cur} ayında gelir {pct} arttı, {prev} ayına göre.", "hero_down": "{cur} ayında gelir {pct} düştü, {prev} ayına göre.", "hero_flat": "{cur} ayında gelir sabit kaldı.",
 "hero_cause": "Ana neden: {name} ({v}).", "hero_loss": "{n} ürün zarar ettiriyor.", "goal_done": "Ay tamamlandı: {got} (hedefin %{pct}).",
 })
 
@@ -452,6 +452,13 @@ TR.update({
 
 TR.update({
     "dec_title": "Önce bakılacak beş şey",
+    "dk_loss": "şu anda çıkan para", "dk_exposure": "risk altında", "dk_past": "geçmiş harcama",
+    "dk_past_note": "(eskiden harcadıkları, bugün geri alınabilecek para değil)",
+    "flt_showing": "{m} satırın {n} tanesi gösteriliyor", "flt_active": "açık filtre: {what}",
+    "flt_off": "iptal edilen siparişler gizli",
+    "src_none_loaded": "Kayıtlı kaynak yok. Gördüğünüz veriler doğrudan bir dosyadan yüklendi.",
+    "src_adv": "Gelişmiş: yollar, ortam değişkenleri ve sorgular",
+    "dark_where": "Karanlık mod kenar çubuğunda", "src_pick": "Dosyayi sec", "src_picked": "Kaydetmeye hazir: {name}",
     "dec_sub": "Kural sırasına göre değil, risk altındaki paraya göre sıralandı.",
     "dec_losing": "Zarar eden ürünler: {n}. En kötüsü {name}: {loss}. Fiyatı veya maliyeti düzeltin ya da satışı durdurun.",
     "dec_cancel": "İptal edilen siparişler {amount} tutarındaydı. İptallerin toplandığı ödeme yöntemini veya şehri bulun.",
