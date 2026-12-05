@@ -916,6 +916,14 @@ AR.update({
     'q_partial': ' · الشهر الأخير لسه ناقص (البيانات لحد {d})',
 })
 
+EN.update({
+    'cust_top10': "Top 10 customers' share of revenue",
+})
+
+AR.update({
+    'cust_top10': 'حصة أكبر 10 عملاء من الإيراد',
+})
+
 LANG_NAMES = {"ar": "العربية", "en": "English", "fr": "Français", "es": "Español", "tr": "Türkçe"}
 
 

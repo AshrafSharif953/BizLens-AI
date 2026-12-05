@@ -159,8 +159,8 @@ def _plain(s: str) -> str:
 
 def bridge_waterfall(labels, deltas, start, end, start_label, end_label, title: str, fmt, dark=False, rtl=False) -> go.Figure:
     """A real bridge: first month, the four steps, last month. The value axis is cut to the range the bars use
-    (a note under the chart says so) so the steps stay readable next to the two totals. The value axis is
-    never mirrored: numbers run left to right in Arabic too."""
+    (a note under the chart says so) so the steps stay readable next to the two totals. In Arabic the value axis is
+    mirrored so the bars grow leftwards like the rest of the RTL layout; the tick numbers themselves stay LTR."""
     deltas = list(deltas)
     run = [float(start)]
     for d in deltas:
@@ -179,7 +179,7 @@ def bridge_waterfall(labels, deltas, start, end, start_label, end_label, title: 
         totals=dict(marker=dict(color=NAVY))))
     fig.update_yaxes(tickmode="array", tickvals=names, ticktext=cats, automargin=True, autorange="reversed",
                      tickfont=dict(size=12))
-    fig.update_xaxes(range=[lo - pad, hi + pad])
+    fig.update_xaxes(range=[hi + pad, lo - pad] if rtl else [lo - pad, hi + pad])
     fig.update_layout(title=title, showlegend=False)
     _style(fig, dark, 360, rtl)
     fig.update_layout(margin=dict(l=200, r=16, t=20, b=10))

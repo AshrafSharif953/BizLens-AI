@@ -662,3 +662,7 @@ FR.update({
     'q_line': 'Chiffres sur {rows} lignes ({cancelled} commandes annulées exclues) · de {start} à {end}',
     'q_partial': " · le dernier mois est incomplet (données jusqu'au {d})",
 })
+
+FR.update({
+    'cust_top10': 'Part des 10 plus gros clients',
+})

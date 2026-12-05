@@ -184,10 +184,13 @@ def log(action: str, detail: str = "") -> None:
     audit.record(action, project_user(), detail)
 
 
-def bar(pct: float) -> None:
+def bar(pct: float, label: str = "") -> None:
     """A progress bar that fills from the right in Arabic. st.progress only ever fills from the left."""
     p = max(0.0, min(float(pct or 0), 100.0))
     side = "right" if rtl() else "left"
+    if label:
+        st.markdown(f'<div style="font-size:.82rem;font-weight:700;color:#2563EB;text-align:{side}">{label}</div>',
+                    unsafe_allow_html=True)
     st.markdown(
         f'<div style="position:relative;height:10px;border-radius:999px;background:#E7EDF7;overflow:hidden;margin:6px 0">'
         f'<div style="position:absolute;{side}:0;top:0;bottom:0;width:{p:.1f}%;background:#2563EB;border-radius:999px"></div>'
@@ -1485,9 +1488,9 @@ def page_shop():
     st.subheader(t("goal_title"))
     mrev = float(live[live["date"].dt.to_period("M") == live["date"].max().to_period("M")]["revenue"].sum())
     target = st.number_input(t("goal_input"), min_value=0.0, value=float(round(mrev * 1.1, -3)) or 1000.0, step=1000.0, format="%.0f")
-    st.caption(t("goal_fmt", v=_iso(M(target))))
+    st.caption(t("goal_fmt", v=_iso(M(target))) + " · " + _iso(f"{target:,.0f}"))
     g = shop.goal_progress(df, target)
-    bar(g["pct"])
+    bar(g["pct"], label=f'{g["pct"]:.0f}%')
     if g["days_left"] == 0:
         st.write(t("goal_done", got=_iso(M(g["got"])), pct=_iso(f'{g["pct"]:.0f}')))
     else:
@@ -1767,7 +1770,7 @@ def main():
         auth_gate()
         return
     with st.sidebar:
-        st.markdown(f"## 🔍 Rasdix | رصدكس")
+        st.markdown(f"## Rasdix | رصدكس")
         st.caption(i18n.tr(lang(), "tagline"))
         if frame() is not None:
             st.caption(_iso(f"{', '.join(S('file_names', []))} · {len(frame_all()):,} {t('rows')}"))

@@ -664,3 +664,7 @@ TR.update({
     'q_line': '{rows} satırdan ({cancelled} iptal sipariş hariç) · {start} – {end}',
     'q_partial': ' · son ay eksik (veriler {d} tarihine kadar)',
 })
+
+TR.update({
+    'cust_top10': 'En büyük 10 müşterinin payı',
+})

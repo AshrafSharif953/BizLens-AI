@@ -667,3 +667,7 @@ ES.update({
     'q_line': 'Cifras de {rows} filas ({cancelled} pedidos cancelados excluidos) · de {start} a {end}',
     'q_partial': ' · el último mes está incompleto (datos hasta {d})',
 })
+
+ES.update({
+    'cust_top10': 'Cuota de los 10 clientes principales',
+})
