@@ -697,7 +697,9 @@ TR.update({
 })
 
 TR.update({
-    'drill_title': '{name} arkasındaki satırlar',
     'drill_note': '{n} eşleşen satır. İlk 200 gösteriliyor, CSV hepsini içerir.',
     'drill_dl': 'CSV indir',
+})
+
+TR.update({
 })

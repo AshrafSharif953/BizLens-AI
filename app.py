@@ -460,6 +460,13 @@ def product_panel(df, names, clicked=None):
     ts = p.set_index("date")["revenue"].resample("MS").sum()
     if len(ts) > 1:
         st.line_chart(ts)
+    cols = [c for c in ("date", "order_id", "customer", "city", "quantity", "revenue", "profit") if c in p.columns]
+    rows = p[cols].copy()
+    st.caption(t("drill_note", n=f"{len(rows):,}"))
+    st.dataframe(rows.head(200), hide_index=True, use_container_width=True)
+    st.download_button(t("drill_dl"), data=rows.to_csv(index=False).encode("utf-8-sig"),
+                       file_name=f"rasdix_product_{name}.csv".replace(" ", "_"), mime="text/csv",
+                       key=f"dl_prod_{name}")
 
 
 def dark() -> bool:
@@ -1124,19 +1131,6 @@ def page_sales():
     chart(charts.auto_chart(df, xcol, ycol, f"{xcol} / {ycol}" if ycol else str(xcol), dark(), rtl()), "s_auto")
 
 
-def drill_rows(label: str, sub: pd.DataFrame, key: str) -> None:
-    """The rows behind a clicked bar, with the same rows as a CSV the user can take away."""
-    if sub is None or sub.empty:
-        return
-    st.subheader(t("drill_title", name="\u2068" + str(label) + "\u2069"))
-    st.caption(t("drill_note", n=f"{len(sub):,}"))
-    cols = [c for c in ("date", "order_id", "product", "customer", "city", "quantity", "revenue", "profit") if c in sub.columns]
-    view = sub[cols].copy()
-    st.dataframe(view.head(200), hide_index=True, use_container_width=True)
-    st.download_button(t("drill_dl"), data=view.to_csv(index=False).encode("utf-8-sig"),
-                       file_name=f"rasdix_{key}.csv", mime="text/csv", key=f"dl_{key}")
-
-
 def page_products():
     st.title(t("products_title"))
     if not need_data() or not _sales_only():
@@ -1157,8 +1151,6 @@ def page_products():
     with c2:
         if has_profit:
             chart(charts.profit_bars(pt.sort_values("profit", ascending=False), "product", "profit", t("top_by_profit"), d, r, top=10), "p_prof")
-    if clicked_name and "product" in df:
-        drill_rows(clicked_name, df[df["product"].astype("string") == str(clicked_name)], "product")
     if has_profit:
         for _, lr in prod.losing_money(pt).head(3).iterrows():
             st.markdown(f'''<div class="bl-rec" style="border-inline-start:6px solid #DC2626;background:rgba(220,38,38,.06)">

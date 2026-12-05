@@ -38,6 +38,7 @@ def trend(ts: pd.DataFrame, value: str, title: str, dark=False, rtl=False, compa
                              fill="tozeroy", fillcolor="rgba(47,128,237,.10)"))
     fig.update_layout(title=title, showlegend=compare is not None)
     fig.update_yaxes(tickformat=",.0f")     # full numbers, never 200k, so Arabic readers see the real amount
+    fig.update_xaxes(tickformat=",.0f")     # horizontal bars carry the value on x: same rule there
     two_line = False
     if labels and tickvals and len(labels) == len(tickvals):
         fig.update_xaxes(tickvals=list(tickvals), ticktext=list(labels), tickangle=0, automargin=True)
@@ -61,6 +62,7 @@ def bars(df: pd.DataFrame, x: str, y: str, title: str, dark=False, rtl=False, ho
         fig = px.bar(d, x=x, y=y, title=title, color_discrete_sequence=[color or BLUE])
     fig.update_traces(marker_line_width=0)
     fig.update_yaxes(tickformat=",.0f")
+    fig.update_xaxes(tickformat=",.0f")     # horizontal bars put the value on x: same full-number rule
     fig.update_layout(yaxis_title=None, xaxis_title=None)
     if horizontal:
         fig.update_yaxes(categoryorder="array", categoryarray=d[x].tolist(), autorange=True)
@@ -73,6 +75,7 @@ def profit_bars(df: pd.DataFrame, x: str, y: str, title: str, dark=False, rtl=Fa
     d = df.head(top).iloc[::-1]
     colors = [GREEN if v >= 0 else RED for v in d[y]]
     fig = go.Figure(go.Bar(x=d[y], y=d[x], orientation="h", marker_color=colors))
+    fig.update_xaxes(tickformat=",.0f")
     fig.update_layout(title=title, yaxis_title=None, xaxis_title=None)
     if rtl:
         fig.update_xaxes(autorange="reversed")
@@ -180,6 +183,7 @@ def bridge_waterfall(labels, deltas, start, end, start_label, end_label, title: 
     fig.update_yaxes(tickmode="array", tickvals=names, ticktext=cats, automargin=True, autorange="reversed",
                      tickfont=dict(size=12))
     fig.update_xaxes(range=[hi + pad, lo - pad] if rtl else [lo - pad, hi + pad])
+    fig.update_xaxes(tickformat=",.0f")
     fig.update_layout(title=title, showlegend=False)
     _style(fig, dark, 360, rtl)
     fig.update_layout(margin=dict(l=200, r=16, t=20, b=10))

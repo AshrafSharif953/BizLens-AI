@@ -700,7 +700,9 @@ ES.update({
 })
 
 ES.update({
-    'drill_title': 'Las filas detrás de {name}',
     'drill_note': '{n} filas coincidentes. Se muestran las primeras 200; el CSV las tiene todas.',
     'drill_dl': 'Descargar CSV',
+})
+
+ES.update({
 })

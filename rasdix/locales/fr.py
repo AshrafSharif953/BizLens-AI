@@ -695,7 +695,9 @@ FR.update({
 })
 
 FR.update({
-    'drill_title': 'Les lignes derrière {name}',
     'drill_note': '{n} lignes correspondantes. Les 200 premières sont affichées, le CSV les contient toutes.',
     'drill_dl': 'Télécharger le CSV',
+})
+
+FR.update({
 })
