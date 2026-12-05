@@ -340,6 +340,35 @@ def users_panel():
                     st.error(t("auth_err_" + str(e)))
 
 
+MOBILE_NAV_CSS = """
+<style>
+@media (max-width: 640px) {
+  .st-key-navside { display: none !important; }
+  .st-key-mnav { display: block !important; }
+}
+@media (min-width: 641px) {
+  .st-key-mnav { display: none !important; }
+}
+</style>
+"""
+
+
+def _pick_mobile():
+    v = st.session_state.get("nav_mobile")
+    if v:
+        st.session_state["nav_radio"] = v
+
+
+def mobile_nav() -> None:
+    """A phone gets the page picker at the top; the desktop keeps its fixed sidebar."""
+    st.markdown(MOBILE_NAV_CSS, unsafe_allow_html=True)
+    with st.container(key="mnav"):
+        cur = S("nav_radio")
+        st.selectbox(t("menu_label"), PAGES, index=PAGES.index(cur) if cur in PAGES else 0,
+                     format_func=lambda p: i18n.tr(lang(), NAV_KEYS[p]), key="nav_mobile",
+                     on_change=_pick_mobile, label_visibility="collapsed")
+
+
 def need_data(key: str = "need") -> bool:
     """No data yet: say so once per place, with its own button id so three tabs never collide."""
     if frame() is None:
@@ -998,7 +1027,7 @@ def template_overview(kind: str, df: pd.DataFrame, raw: pd.DataFrame):
         with col:
             kpi_card(lbl, val)
     if s["last"] is not None:
-        st.caption(t("as_of_line", d=f"{s['last']:%Y-%m-%d}"))
+        st.caption(t("as_of_line", d=f"{s['last']:%d/%m/%Y}"))
     st.subheader(t("dec_title"))
     st.caption(t("dec_sub"))
     _dec = decisions.rank(df, raw, 5)
@@ -1074,7 +1103,7 @@ def page_overview():
             st.caption(t("dec_note"))
     _asof = trust.as_of(df)
     if _asof is not None:
-        st.caption(t("as_of_line", d=f"{_asof:%Y-%m-%d}"))
+        st.caption(t("as_of_line", d=f"{_asof:%d/%m/%Y}"))
     main_keys = [x for x in ("revenue", "profit", "orders", "growth") if x in all_k]
     cols = st.columns(len(main_keys))
     for col, key in zip(cols, main_keys):
@@ -1137,7 +1166,7 @@ def page_sales():
     o = o[o["period"].isin(ts["period"])]            # same periods as the revenue chart, no fake drop at the end
     if "date" in df and df["date"].notna().any():
         end = df["date"].max()
-        st.caption(t("data_through", d=_iso(i18n.month_label(end, lang()) if freq == "MS" else end.strftime("%Y-%m-%d")))
+        st.caption(t("data_through", d=_iso(i18n.month_label(end, lang()) if freq == "MS" else end.strftime("%d/%m/%Y")))
                    + (" " + t("data_trimmed") if len(full) > len(ts) else ""))
     c1, c2 = st.columns(2)
     with c1:
@@ -2039,11 +2068,12 @@ def main():
         cur = S("nav_radio")
         if cur in ("upload", "preview", "cleaning"):
             cur = "data"                      # those three live inside the data page now
-        for g, items in nav_groups():
-            st.caption(i18n.tr(cur_lang, "grp_" + g))
-            st.session_state[f"nav_{g}"] = cur if cur in items else None
-            st.radio(g, items, index=None, format_func=lambda p: i18n.tr(cur_lang, NAV_KEYS[p]), key=f"nav_{g}",
-                     label_visibility="collapsed", on_change=_pick, args=(g,))
+        with st.container(key="navside"):     # hidden on a phone: the picker at the top takes over there
+            for g, items in nav_groups():
+                st.caption(i18n.tr(cur_lang, "grp_" + g))
+                st.session_state[f"nav_{g}"] = cur if cur in items else None
+                st.radio(g, items, index=None, format_func=lambda p: i18n.tr(cur_lang, NAV_KEYS[p]), key=f"nav_{g}",
+                         label_visibility="collapsed", on_change=_pick, args=(g,))
         st.session_state["page"] = S("nav_radio")
         st.toggle(t("theme_dark"), key="dark")
         if accounts.has_users() and current_user():
@@ -2051,6 +2081,7 @@ def main():
             st.caption(f"{t('auth_who')}: **{current_user()}** · {t('role_' + (current_role() or 'viewer'))}")
             st.button(t("auth_signout"), on_click=_sign_out, use_container_width=True)
     st.markdown(theme.css(dark(), rtl(), i18n.tr(lang(), "menu_label"), t("up_drop"), t("up_browse"), t("up_limit")), unsafe_allow_html=True)
+    mobile_nav()
     if S("page", "home") in ("home", "data"):
         restore_offer()
     if S("_restored"):
