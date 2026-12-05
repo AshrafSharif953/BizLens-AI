@@ -589,6 +589,24 @@ def fmt_money(v, currency: str = "", lang: str = "en") -> str:
     return _isolate(out) if ar else out
 
 
+MONTH_NAMES = {
+    "en": ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"),
+    "ar": ("يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"),
+    "fr": ("janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."),
+    "es": ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"),
+    "tr": ("Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"),
+}
+
+
+def month_label(d, lang: str = "en", two_lines: bool = False) -> str:
+    """A month tick a reader recognises: "يناير 2025" rather than "Jan 2025"."""
+    import pandas as pd
+    ts = pd.Timestamp(d)
+    names = MONTH_NAMES.get(lang, MONTH_NAMES["en"])
+    name = names[int(ts.month) - 1]
+    return f"{name}<br>{ts.year}" if two_lines else f"{name} {ts.year}"
+
+
 def fmt_pct(v, decimals: int = 1, lang: str = "en") -> str:
     if v is None or (isinstance(v, float) and math.isnan(v)):
         return "-"

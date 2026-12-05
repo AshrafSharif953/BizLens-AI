@@ -139,6 +139,21 @@ def tbl(df: pd.DataFrame, money: tuple = (), pct: tuple = (), height: int | None
     st.dataframe(d, use_container_width=True, hide_index=True, **kw)
 
 
+def trend_fig(ts: pd.DataFrame, value: str, title: str, key: str, **kw):
+    """Trend line with month ticks a reader recognises ("يناير 2025"), whatever the series length."""
+    labels, ticks = None, None
+    if "period" in ts and len(ts):
+        periods = list(ts["period"])
+        if len(periods) <= 12:
+            ticks, labels = periods, [i18n.month_label(d, lang(), True) for d in periods]
+        else:
+            n = 10
+            idx = sorted({int(round(i * (len(periods) - 1) / (n - 1))) for i in range(n)})
+            ticks = [periods[i] for i in idx]
+            labels = [i18n.month_label(d, lang(), True) for d in ticks]
+    return chart(charts.trend(ts, value, title, dark(), rtl(), labels=labels, tickvals=ticks, **kw), key)
+
+
 def chart(fig, key: str, select: bool = False):
     """Draw a chart. With select=True a click on a bar returns that point (or None)."""
     if fig is None:
@@ -523,7 +538,7 @@ def template_overview(kind: str, df: pd.DataFrame, raw: pd.DataFrame):
         if sec == "monthly":
             m = tpl.monthly(df)
             if not m.empty:
-                chart(charts.trend(m, "revenue", t("tpl_monthly"), dark(), rtl()), "tpl_monthly")
+                trend_fig(m, "revenue", t("tpl_monthly"), "tpl_monthly")
         elif sec == "top" and s["group_field"] and not s["top"].empty:
             field = s["group_field"]
             head = t(f"f_{field}") if f"f_{field}" in i18n.EN else str(field)
@@ -603,7 +618,7 @@ def page_overview():
     pts = mt.time_series(prev, freq, "revenue", trim=True) if prev is not None else None
     c1, c2 = st.columns([3, 2])
     with c1:
-        chart(charts.trend(ts, "revenue", t("chart_revenue_trend"), dark(), rtl(), pts, t("prev_period")), "ov_rev")
+        trend_fig(ts, "revenue", t("chart_revenue_trend"), "ov_rev", compare=pts, cmp_label=t("prev_period"))
         note(notes, "trend")
     with c2:
         tp = mt.by_dimension(df, "product")
@@ -624,7 +639,7 @@ def page_overview():
         if not cg.empty:
             chart(charts.donut(cg, "category", "revenue", t("chart_by_category"), dark(), rtl()), "ov_cat")
     if not np.isnan(k["profit"]):
-        chart(charts.trend(mt.time_series(df, freq, "profit", trim=True), "profit", t("chart_profit_trend"), dark(), rtl()), "ov_profit")
+        trend_fig(mt.time_series(df, freq, "profit", trim=True), "profit", t("chart_profit_trend"), "ov_profit")
 
 
 
@@ -640,14 +655,14 @@ def page_sales():
     o = _orders_series(df, freq)
     c1, c2 = st.columns(2)
     with c1:
-        chart(charts.trend(ts, "revenue", t("chart_revenue_trend"), dark(), rtl()), "s_rev")
+        trend_fig(ts, "revenue", t("chart_revenue_trend"), "s_rev")
     with c2:
-        chart(charts.trend(o, "orders", t("chart_orders_trend"), dark(), rtl()), "s_ord")
+        trend_fig(o, "orders", t("chart_orders_trend"), "s_ord")
     c3, c4 = st.columns(2)
     with c3:
         m = ts.merge(o, on="period")
         m["aov"] = m["revenue"] / m["orders"].replace(0, np.nan)
-        chart(charts.trend(m.fillna(0), "aov", t("chart_aov_trend"), dark(), rtl()), "s_aov")
+        trend_fig(m.fillna(0), "aov", t("chart_aov_trend"), "s_aov")
     with c4:
         wd = mt.weekday_pattern(df)
         if not wd.empty:
