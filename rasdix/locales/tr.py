@@ -685,3 +685,13 @@ TR.update({
     'stall_none': 'Satışı duran ürün yok.',
     'stall_line': '{name}: son satış {month}, ayda {rev} getiriyordu',
 })
+
+TR.update({
+    'nav_privacy': 'Gizlilik',
+    'prv_title': 'Verileriniz nerede',
+    'prv_lead': 'Rasdix, rakamların şirketten çıkmasına gerek kalmadan çalışır.',
+    'prv_off': 'Her şey bu bilgisayarda çalışır. Rasdix sunucusu yok, bizde hesap yok, hiçbir şey yüklenmez.',
+    'prv_store': "Çalışma bu makinede tek bir proje dosyasında ve yüklenen/değişen şeylerin yerel kaydında tutulur. İkisini de Ayarlar'dan silebilirsiniz.",
+    'prv_out': 'Siz kendiniz çevrimiçi bir kaynak eklemedikçe (Google Sheets, SQL, Shopify) hiçbir şey bu makineden çıkmaz. Bunlar salt okunurdur ve yalnızca ayarın adı saklanır, parola asla.',
+    'prv_lic': 'Lisans: PolyForm Internal Use 1.0.0 — şirket içinde ücretsiz kullanım.',
+})

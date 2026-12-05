@@ -928,8 +928,8 @@ EN.update({
     'fl_title': 'The situation in 5 lines',
     'fl_rev': 'Revenue: {rev} in {month} ({pct} vs the month before)',
     'fl_profit': 'Profit: {profit} · margin {margin}',
-    'fl_gain': 'Biggest gain: {name} {v}',
-    'fl_loss': 'Biggest drop: {name} {v}',
+    'fl_gain': 'Biggest gain: {name} — {v}',
+    'fl_loss': 'Biggest drop: {name} — {v}',
     'fl_do': 'This week: {action}',
 })
 
@@ -937,8 +937,8 @@ AR.update({
     'fl_title': 'الوضع في 5 سطور',
     'fl_rev': 'الإيراد: {rev} في {month} ({pct} عن الشهر اللي قبله)',
     'fl_profit': 'الربح: {profit} · الهامش {margin}',
-    'fl_gain': 'أكبر مكسب: {name} {v}',
-    'fl_loss': 'أكبر نزول: {name} {v}',
+    'fl_gain': 'أكبر مكسب: {name} — {v}',
+    'fl_loss': 'أكبر نزول: {name} — {v}',
     'fl_do': 'الأسبوع ده: {action}',
 })
 
@@ -956,6 +956,26 @@ AR.update({
     'stall_done': 'الفحص خلص.',
     'stall_none': 'مفيش منتج وقف فجأة.',
     'stall_line': '{name}: آخر بيع في {month}، وكان بيجيب {rev} في الشهر',
+})
+
+EN.update({
+    'nav_privacy': 'Privacy',
+    'prv_title': 'Where your data lives',
+    'prv_lead': 'Rasdix is built so the numbers never have to leave the company.',
+    'prv_off': 'Everything runs on this computer. There is no Rasdix server, no account with us, and nothing is uploaded.',
+    'prv_store': 'The work is saved in one project file on this machine, plus a local log of what was loaded and changed. You can delete both from Settings.',
+    'prv_out': 'Nothing leaves this machine unless you add an online source yourself (Google Sheets, SQL, Shopify). Those are read-only, and only the name of the setting is stored, never the password.',
+    'prv_lic': 'License: PolyForm Internal Use 1.0.0 — free to use inside your own company.',
+})
+
+AR.update({
+    'nav_privacy': 'الخصوصية',
+    'prv_title': 'بياناتك فين',
+    'prv_lead': 'رصدكس معمول بحيث الأرقام متحتاجش تخرج من الشركة.',
+    'prv_off': 'كل حاجة بتشتغل على الجهاز ده. مفيش سيرفر لرصدكس، مفيش حساب عندنا، ومفيش أي حاجة بتترفع.',
+    'prv_store': 'الشغل بيتحفظ في ملف مشروع واحد على الجهاز، وجنبه سجل محلي باللي اتحمّل واتغير. تقدر تمسح الاتنين من الإعدادات.',
+    'prv_out': 'مفيش حاجة بتخرج من الجهاز إلا لو انت ضفت مصدر أونلاين بنفسك (Google Sheets أو SQL أو Shopify). المصادر دي للقراءة فقط، وبنحفظ اسم الإعداد بس، مش الباسورد.',
+    'prv_lic': 'الترخيص: PolyForm Internal Use 1.0.0 — مجاني للاستخدام جوه شركتك.',
 })
 
 LANG_NAMES = {"ar": "العربية", "en": "English", "fr": "Français", "es": "Español", "tr": "Türkçe"}

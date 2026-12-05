@@ -683,3 +683,13 @@ FR.update({
     'stall_none': "Aucun produit ne s'est arrêté.",
     'stall_line': '{name} : dernière vente en {month}, rapportait {rev} par mois',
 })
+
+FR.update({
+    'nav_privacy': 'Confidentialité',
+    'prv_title': 'Où vivent vos données',
+    'prv_lead': "Rasdix est conçu pour que les chiffres n'aient pas à quitter l'entreprise.",
+    'prv_off': "Tout tourne sur cet ordinateur. Pas de serveur Rasdix, pas de compte chez nous, rien n'est envoyé.",
+    'prv_store': 'Le travail est enregistré dans un fichier de projet local, avec un journal local des chargements et des modifications. Les deux se suppriment depuis les réglages.',
+    'prv_out': 'Rien ne quitte cet ordinateur sauf si vous ajoutez vous-même une source en ligne (Google Sheets, SQL, Shopify). Elles sont en lecture seule et seul le nom du réglage est stocké, jamais le mot de passe.',
+    'prv_lic': 'Licence : PolyForm Internal Use 1.0.0 — usage gratuit dans votre entreprise.',
+})

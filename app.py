@@ -24,7 +24,7 @@ from rasdix.filters import Filters, apply_filters, previous_period
 ROOT = Path(__file__).parent
 DEMOS = {"demo_store": "sample_store.csv", "demo_messy": "sample_messy.csv", "demo_arabic": "sample_store_ar.xlsx",
          "demo_expenses": "sample_expenses.csv"}
-PAGES = ["home", "data", "upload", "preview", "cleaning", "overview", "sales", "products", "customers", "insights", "assistant", "shop", "reports", "sources", "settings"]
+PAGES = ["home", "data", "upload", "preview", "cleaning", "overview", "sales", "products", "customers", "insights", "assistant", "shop", "reports", "sources", "settings", "privacy"]
 NEEDS_DATA = set(PAGES) - {"home", "upload", "settings"}
 
 st.set_page_config(page_title="Rasdix | رصدكس", page_icon="🔍", layout="wide", initial_sidebar_state="auto")
@@ -554,6 +554,13 @@ def five_lines(df):
     st.markdown(f'<div class="bl-card" style="border-inline-start:6px solid #2563EB">'
                 f'<div class="lbl" style="font-weight:800;margin-bottom:6px">{t("fl_title")}</div>{body}</div>',
                 unsafe_allow_html=True)
+
+
+def page_privacy():
+    st.title(t("prv_title"))
+    st.write(t("prv_lead"))
+    for key in ("prv_off", "prv_store", "prv_out", "prv_lic"):
+        st.markdown(f'<div class="bl-card" style="margin-bottom:8px">{t(key)}</div>', unsafe_allow_html=True)
 
 
 def page_home():
@@ -1788,12 +1795,12 @@ def page_settings():
 
 PAGE_FUNCS = {"home": page_home, "data": page_data, "upload": page_upload, "preview": page_preview, "cleaning": page_cleaning, "overview": page_overview,
               "sales": page_sales, "products": page_products, "customers": page_customers, "insights": page_insights,
-              "assistant": page_assistant, "shop": page_shop, "reports": page_reports, "sources": page_sources,
+              "assistant": page_assistant, "shop": page_shop, "reports": page_reports, "sources": page_sources, "privacy": page_privacy,
               "settings": page_settings}
 NAV_KEYS = {"home": "nav_home", "data": "nav_data", "upload": "nav_upload", "preview": "nav_preview", "cleaning": "nav_cleaning", "overview": "nav_overview",
             "sales": "nav_sales", "products": "nav_products", "customers": "nav_customers", "insights": "nav_insights",
             "assistant": "nav_assistant", "shop": "nav_shop", "reports": "nav_reports", "sources": "nav_sources",
-            "settings": "nav_settings"}
+            "settings": "nav_settings", "privacy": "nav_privacy"}
 
 
 def nav_groups() -> list[tuple[str, list[str]]]:
@@ -1804,9 +1811,9 @@ def nav_groups() -> list[tuple[str, list[str]]]:
         analyze += ["sales", "products", "customers"]
     analyze.append("insights")
     return [("start", ["home", "data"]), ("analyze", analyze), ("act", ["shop", "assistant", "reports"]),
-            ("more", ["sources", "settings"])]
+            ("more", ["sources", "settings", "privacy"])]
 NAV_ICONS = {p: "" for p in ("home", "data", "upload", "preview", "cleaning", "overview", "sales", "products",
-                              "customers", "insights", "shop", "assistant", "reports", "sources", "settings")}
+                              "customers", "insights", "shop", "assistant", "reports", "sources", "settings", "privacy")}
 
 
 def _pick(g):
