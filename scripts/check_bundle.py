@@ -29,9 +29,13 @@ def bundled_modules(exe: str) -> set[str]:
     car = CArchiveReader(exe)
     for name in car.toc:
         if name.startswith("PYZ"):
-            with tempfile.NamedTemporaryFile(delete=False, suffix=".pyz") as t:
+            path = os.path.join(tempfile.mkdtemp(), "x.pyz")
+            with open(path, "wb") as t:
                 t.write(car.extract(name))
-            return set(ZlibArchiveReader(t.name).toc.keys())
+            toc = set(ZlibArchiveReader(path).toc.keys())
+            print(f"bundle pyz entries: {len(toc)}, archive item: {name}")
+            return toc
+    print("no PYZ in archive; items:", list(car.toc)[:15])
     return set()
 
 
