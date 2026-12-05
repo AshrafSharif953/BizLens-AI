@@ -6,12 +6,14 @@ Rasdix | رصدكس turns a messy sales export (CSV or Excel) into clear answers
 
 Arabic (Egyptian tone), English, French, Spanish and Turkish UI, dark and light themes, and one-click PDF/Excel/CSV reports.
 
+A trial build can also run on a server (Streamlit Community Cloud or Hugging Face Spaces) for people who want to look before installing. That build says plainly that uploads go to the server, and it stores nothing. See [docs/DEPLOY.md](docs/DEPLOY.md). The Windows build stays offline.
+
 ---
 
 ## Features
 
 - **Upload & mapping** — CSV/Excel upload with automatic column detection and a manual mapping fallback for unusual headers. Arabic Windows-1256 files, Arabic-Indic digits, decimal commas and day-first dates are read correctly; when a file's dates could be read two ways the app says so and lets you pick day/month or month/day.
-- **Cleaning studio** — duplicates, bad dates, negative/zero values, text-number coercion, formula-injection neutralization, full audit log, and an undoable pipeline.
+- **Cleaning studio** — one-click automatic cleaning with a step-by-step report (spaces, duplicates, undated rows, rows with no revenue, stray negatives, name spellings), an outliers table with keep / cap / median / delete per column, duplicates, bad dates, negative and zero values, text-number coercion, formula-injection neutralization, a full log, and an undoable pipeline. The original file is never modified.
 - **Overview dashboard** — revenue, orders, average basket, growth, top categories, and trend charts with date/store/category filters.
 - **Sales analytics** — by period, weekday, category, and store; contribution and Pareto views.
 - **Peak hours** — busiest hour, quietest hour and four dayparts from an order-time column, plus the single best weekday-and-hour slot.
@@ -20,7 +22,7 @@ Arabic (Egyptian tone), English, French, Spanish and Turkish UI, dark and light 
 - **Insights** — automatic anomaly detection (outages, spikes, cancellations) with plain-language explanations and severity levels.
 - **AI assistant** — a rules-based assistant that answers questions like "why did sales drop in June?" from your actual data. It never guesses: if the data can't answer, it says so. An optional bring-your-own LLM mode exists but is off by default, needs explicit consent, and sends aggregates only.
 - **Forecasting** — simple, honest next-period forecasts with confidence bands and a clear warning when the data is too thin.
-- **Reports** — one-click PDF, Excel, and CSV exports, safe against spreadsheet formula injection.
+- **Reports** — one-click PDF, Excel, and CSV exports, safe against spreadsheet formula injection. The cleaned file downloads as Excel with a Changes sheet, or as CSV, and the page shows exactly what was changed and the data-health score before and after.
 - **Decision layer** — the five things a manager should look at first, ranked by the money at stake rather than by rule order, each with the amount involved, the reason and the action, plus a one-page decisions PDF.
 - **Decisions** — variance bridge (why revenue changed), what-if scenarios, decision tracker, debt tracker with reminder text, one-page executive brief PDF, data quality check, and a "why this score" breakdown.
 - **Templates for other file types** — an expenses or invoices file gets its own overview (total amount, records, average, month-on-month change, biggest groups by category) instead of a sales dashboard; sales-only pages say so plainly when the file is another kind.
@@ -57,7 +59,7 @@ pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-The test suite (run `python -m pytest -q`, about 160 tests) covers schema detection, cleaning, metrics, anomalies, forecasting, assistant guardrails, report generation, i18n completeness, and formula-injection safety. A page smoke test (`python scripts/apptest_all_pages.py ar en`) opens all 15 pages in both languages and fails on any exception. CI runs both on Windows with the newest pandas before it builds anything, and fails the build if one test fails.
+The test suite (run `python -m pytest -q`, about 170 tests) covers schema detection, cleaning, metrics, anomalies, forecasting, assistant guardrails, report generation, i18n completeness, and formula-injection safety. A page smoke test (`python scripts/apptest_all_pages.py ar en`) opens all 15 pages in both languages and fails on any exception. CI runs both on Windows with the newest pandas before it builds anything, and fails the build if one test fails.
 
 ## Project structure
 

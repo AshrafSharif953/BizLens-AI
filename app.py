@@ -16,7 +16,7 @@ from rasdix import __version__
 from rasdix import anomaly as anom
 from rasdix import assistant as asst
 from rasdix import charts, cleaning, customers as cust, forecast as fc, i18n, brief, insights, llm, loader, metrics as mt, shop
-from rasdix import accounts, audit, bridge, debt, decisions, fx, health, peak, sources, store, trust
+from rasdix import accounts, audit, bridge, debt, decisions, fx, health, outliers, peak, sources, store, trust, webmode
 from rasdix import autodash
 from rasdix import dashboards as dash
 from rasdix import products as prod
@@ -193,7 +193,9 @@ def project_user() -> str:
 
 
 def log(action: str, detail: str = "") -> None:
-    """Write one line in the local change log. Never gets in the way of the page."""
+    """Write one line in the local change log. Never gets in the way of the page, never writes on the trial."""
+    if webmode.is_web():
+        return
     audit.record(action, project_user(), detail)
 
 
@@ -216,8 +218,11 @@ def _act_label(action) -> str:
 
 
 def save_now() -> None:
-    """Keep the work on this machine so a reload does not lose it. Never blocks the page."""
-    if S("frame_orig") is None:
+    """Keep the work on this machine so a reload does not lose it. Never blocks the page.
+
+    The online trial has no machine to save to: the session is the whole life of the work there.
+    """
+    if S("frame_orig") is None or webmode.is_web():
         return
     try:
         store.save_project(project_user(), raw=S("raw"), mapping=S("mapping"), names=S("file_names") or [],
@@ -233,7 +238,7 @@ def save_now() -> None:
 
 def restore_offer() -> None:
     """A returning user should not have to find the same file again."""
-    if S("frame_orig") is not None or S("_restore_skipped"):
+    if S("frame_orig") is not None or S("_restore_skipped") or webmode.is_web():
         return
     meta = store.info(project_user())
     if not meta or meta.get("corrupt"):
@@ -243,7 +248,7 @@ def restore_offer() -> None:
         st.markdown(f"**{t('restore_title')}**")
         st.caption(t("restore_sub", rows=f"{meta.get('rows', 0):,}", when=meta.get("saved_at", "-"),
                      names=", ".join(meta.get("names") or []) or "-"))
-    if c2.button(t("restore_go"), type="primary", use_container_width=True):
+    if c2.button(t("restore_go"), type="primary", width="stretch"):
         data = store.load_project(project_user())
         if data:
             st.session_state["date_order"] = data.get("date_order")
@@ -255,7 +260,7 @@ def restore_offer() -> None:
                 st.session_state["currency"] = data["currency"]
             st.session_state["_restored"] = True
             st.rerun()
-    if c3.button(t("restore_skip"), use_container_width=True):
+    if c3.button(t("restore_skip"), width="stretch"):
         st.session_state["_restore_skipped"] = True
         st.rerun()
 
@@ -470,7 +475,7 @@ def tbl(df: pd.DataFrame, money: tuple = (), pct: tuple = (), height: int | None
     if rtl():  # Arabic tables read right to left: first column on the right
         d = d[list(reversed(list(d.columns)))]
     kw = {"height": height} if height else {}
-    st.dataframe(d, use_container_width=True, hide_index=True, **kw)
+    st.dataframe(d, width="stretch", hide_index=True, **kw)
 
 
 def trend_fig(ts: pd.DataFrame, value: str, title: str, key: str, **kw):
@@ -510,9 +515,9 @@ def chart(fig, key: str, select: bool = False):
     if fig is None:
         return None
     if not select:
-        st.plotly_chart(fig, use_container_width=True, key=key, config=PLOT_CFG)
+        st.plotly_chart(fig, width="stretch", key=key, config=PLOT_CFG)
         return None
-    ev = st.plotly_chart(fig, use_container_width=True, key=key, config=PLOT_CFG, on_select="rerun", selection_mode="points")
+    ev = st.plotly_chart(fig, width="stretch", key=key, config=PLOT_CFG, on_select="rerun", selection_mode="points")
     try:
         pts = ev.selection.points
     except Exception:
@@ -564,7 +569,7 @@ def product_panel(df, names, clicked=None):
     view = view.rename(columns=heads)
     if rtl():
         view = view[view.columns[::-1]]
-    st.dataframe(view.head(200), hide_index=True, use_container_width=True)
+    st.dataframe(view.head(200), hide_index=True, width="stretch")
     st.download_button(t("drill_dl"), data=rows.to_csv(index=False).encode("utf-8-sig"),
                        file_name=f"rasdix_product_{name}.csv".replace(" ", "_"), mime="text/csv",
                        key=f"dl_prod_{name}")
@@ -717,6 +722,8 @@ def five_lines(df):
 
 def page_privacy():
     page_title(t("prv_title"), PAGE_ICONS.get("prv_title", "chart"))
+    if webmode.is_web():
+        st.warning(t("web_privacy_line"), icon="⚠️")
     st.write(t("prv_lead"))
     for key in ("prv_off", "prv_store", "prv_out", "prv_lic"):
         st.markdown(f'<div class="bl-card" style="margin-bottom:8px">{t(key)}</div>', unsafe_allow_html=True)
@@ -729,8 +736,8 @@ def page_home():
         hero_line(frame())
         five_lines(frame())
         c1, c2, _ = st.columns([1, 1, 2])
-        c1.button(t("home_continue"), on_click=go, args=("overview",), type="primary", use_container_width=True)
-        c2.button(t("go_upload"), on_click=go, args=("upload",), use_container_width=True)
+        c1.button(t("home_continue"), on_click=go, args=("overview",), type="primary", width="stretch")
+        c2.button(t("go_upload"), on_click=go, args=("upload",), width="stretch")
         st.caption(t("home_loaded", names=_iso(", ".join(S("file_names", []))), rows=_iso(f"{len(frame_all()):,}")))
         _top = decisions.rank(frame(), S("raw"), 3)
         if _top:
@@ -745,8 +752,8 @@ def page_home():
             unsafe_allow_html=True)
         return
     c1, c2, _ = st.columns([1, 1, 2])
-    c1.button(t("go_upload"), on_click=go, args=("upload",), type="primary", use_container_width=True)
-    if c2.button(t("try_sample"), use_container_width=True):
+    c1.button(t("go_upload"), on_click=go, args=("upload",), type="primary", width="stretch")
+    if c2.button(t("try_sample"), width="stretch"):
         _load_demo("demo_store")
         go("overview")
         st.rerun()
@@ -812,7 +819,7 @@ def page_upload():
     st.markdown(f"**{t('try_sample')}**")
     cols = st.columns(len(DEMOS))
     for i, key in enumerate(DEMOS):
-        if cols[i].button(t(key), key=f"demo_{key}", use_container_width=True):
+        if cols[i].button(t(key), key=f"demo_{key}", width="stretch"):
             _load_demo(key)
             st.session_state.pop("upload_sig", None)
             st.success(t("demo_loaded"))
@@ -895,9 +902,9 @@ def page_preview():
     info = pd.DataFrame({"column": raw.columns, "mapped_to": [t(f"f_{inv[c]}") if c in inv else "-" for c in raw.columns],
                          "missing": [int(raw[c].isna().sum()) for c in raw.columns], "unique": [int(raw[c].nunique()) for c in raw.columns],
                          "example": [str(raw[c].dropna().iloc[0]) if raw[c].notna().any() else "" for c in raw.columns]})
-    st.dataframe(info, use_container_width=True, hide_index=True)
+    st.dataframe(info, width="stretch", hide_index=True)
     st.subheader(t("preview_title"))
-    st.dataframe(raw.head(200), use_container_width=True, hide_index=True)
+    st.dataframe(raw.head(200), width="stretch", hide_index=True)
     q = shop.quality_report(frame())
     st.subheader(t("dq_title"))
     if q["total"] == 0:
@@ -921,6 +928,36 @@ def page_data():
         page_cleaning()
 
 
+_STEP_KEYS = {"trim_text": "fix_trim", "drop_duplicates": "fix_dups", "drop_missing_dates": "fix_dates",
+              "drop_missing_revenue": "fix_norev", "fix_negative": "fix_neg_abs", "unify_names": "fix_names",
+              "fill_missing_text": "fix_fill", "kept_returns": "fix_kept", "outlier": "out_title"}
+
+
+def _step_label(name: str) -> str:
+    key = _STEP_KEYS.get(name)
+    return t(key) if key else str(name)
+
+
+def _col_label(col: str) -> str:
+    key = "f_" + str(col)
+    return t(key) if key in i18n.STRINGS.get(lang(), {}) else str(col)
+
+
+def _change_rows(log: list) -> list:
+    """Turn the cleaning log into rows anyone can read: what was done, to which column, on how many rows."""
+    rows = []
+    for line in log or []:
+        parts = str(line).split(":")
+        name = parts[0]
+        n = parts[-1] if parts[-1].isdigit() else ""
+        col = parts[1] if len(parts) > 2 and not parts[1].isdigit() else ""
+        act = parts[2] if name == "outlier" and len(parts) > 3 else ""
+        label = t("out_" + act) if act in ("clip", "median", "drop", "keep") else _step_label(name)
+        rows.append({t("changed_step"): label, t("out_col"): _col_label(col) if col else "-",
+                     t("changed_count"): f"{int(n):,}" if n else ""})
+    return rows
+
+
 def page_cleaning():
     if not require("clean"):
         return
@@ -929,6 +966,7 @@ def page_cleaning():
     if not need_data("cleaning"):
         return
     orig = S("frame_orig")
+    h_before = cleaning.health_score(orig)[0]
     issues = cleaning.detect_issues(orig)
     if not issues:
         st.success(t("no_issues"))
@@ -937,7 +975,61 @@ def page_cleaning():
         for i in issues:
             rows.append({"issue": t(f"issue_{i.key}"), "column": t(f"f_{i.column}") if i.column else "-", "count": i.count,
                          "status": t("issue_fixable") if i.fixable else t("issue_review"), "examples": "; ".join(i.examples)})
-        st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
+
+    # 1) the rules that need no decision, in one click, reported step by step
+    st.subheader(t("auto_title"))
+    st.caption(t("auto_intro"))
+    if st.button(t("auto_run"), type="primary", key="auto_run"):
+        auto_df, auto_rep, auto_log = cleaning.auto_clean(orig)
+        st.session_state["auto_report"] = auto_rep
+        st.session_state["auto_ran"] = True
+        st.session_state["clean_frame"] = auto_df
+        st.session_state["clean_log"] = auto_log
+        save_now()
+        audit.record("clean_auto", project_user(), f"{len(orig):,}->{len(auto_df):,}")
+        st.success(t("auto_done", before=f"{len(orig):,}", after=f"{len(auto_df):,}"))
+    auto_rep = S("auto_report") or []
+    if auto_rep:
+        st.dataframe(pd.DataFrame([{t("changed_step"): _step_label(r["key"]),
+                                    t("changed_before"): f"{r['before']:,}",
+                                    t("changed_after"): f"{r['after']:,}",
+                                    t("auto_removed"): f"{r['removed']:,}"} for r in auto_rep]),
+                     width="stretch", hide_index=True)
+    elif S("auto_ran"):
+        st.caption(t("auto_none"))
+
+    # 2) outliers: show them, then let the user decide per column
+    base = S("clean_frame") if S("clean_frame") is not None else orig
+    outs = outliers.find_outliers(base)
+    st.subheader(t("out_title"))
+    st.caption(t("out_intro"))
+    if not outs:
+        st.caption(t("out_none"))
+    else:
+        st.dataframe(pd.DataFrame([{t("out_col"): _col_label(o.column), t("out_count"): f"{o.count:,}",
+                                    t("out_range"): f"{o.low:,.2f} - {o.high:,.2f}",
+                                    t("out_examples"): ", ".join(f"{v:,.2f}" for v in o.examples)} for o in outs]),
+                     width="stretch", hide_index=True)
+        picks = {}
+        ocols = st.columns(min(len(outs), 3))
+        for i, o in enumerate(outs):
+            with ocols[i % len(ocols)]:
+                picks[o.column] = st.selectbox(f"{t('out_action')}: {_col_label(o.column)}", list(outliers.ACTIONS),
+                                               format_func=lambda v: t("out_" + v), key=f"outact_{o.column}")
+        if st.button(t("out_apply"), key="out_apply"):
+            out_df, out_log = outliers.apply_outliers(base, picks)
+            touched = sum(int(l.rsplit(":", 1)[1]) for l in out_log if l.rsplit(":", 1)[1].isdigit())
+            if out_log:
+                st.session_state["clean_frame"] = out_df
+                st.session_state["clean_log"] = (S("clean_log") or []) + out_log
+                save_now()
+                audit.record("clean_outliers", project_user(), "; ".join(out_log))
+                st.success(t("out_done", n=f"{touched:,}"))
+            else:
+                st.info(t("out_none"))
+
+    # 3) or pick the fixes by hand
     st.subheader(t("fix_title"))
     keys = {i.key for i in issues}
     a = {}
@@ -955,34 +1047,48 @@ def page_cleaning():
         a["fix_negative"] = None if neg == "none" else neg
         fill = st.checkbox(t("fix_fill"), value=False)
         a["fill_missing_text"] = st.text_input("", value="Unknown", label_visibility="collapsed") if fill else ""
-    cleaned, log = cleaning.apply_cleaning(orig, a)
-    st.caption(t("rows_before_after", a=f"{len(orig):,}", b=f"{len(cleaned):,}"))
-    if log:
-        with st.expander(t("log"), expanded=True):
-            for line in log:
+    manual_df, mlog = cleaning.apply_cleaning(orig, a)
+    if mlog:
+        with st.expander(t("log"), expanded=False):
+            for line in mlog:
                 st.write("• " + line.replace(":", " : "))
-    st.markdown(f"**{t('preview_fix')}**")
+    b1, b2 = st.columns(2)
+    if b1.button(t("apply_fix"), width="stretch"):
+        st.session_state["clean_frame"] = manual_df
+        st.session_state["clean_log"] = mlog
+        save_now()
+        audit.record("clean", project_user(), f"{len(mlog)} · {len(manual_df):,}")
+        st.success(t("fix_applied"))
+    if b2.button(t("undo_fix"), width="stretch"):
+        st.session_state["clean_frame"] = None
+        st.session_state["clean_log"] = []
+        st.session_state["auto_report"] = None
+        st.session_state["auto_ran"] = False
+        save_now()
+        audit.record("undo_clean", project_user())
+        st.info(t("fix_reset"))
+
+    # 4) what changed, and the cleaned file in both formats
+    cur = S("clean_frame") if S("clean_frame") is not None else orig
+    st.subheader(t("changed_title"))
+    st.markdown(t("changed_rows", before=f"{len(orig):,}", after=f"{len(cur):,}"))
+    st.caption(t("changed_health", before=h_before, after=cleaning.health_score(cur)[0]))
+    change_rows = _change_rows(S("clean_log") or [])
+    if change_rows:
+        st.dataframe(pd.DataFrame(change_rows), width="stretch", hide_index=True)
+    else:
+        st.caption(t("changed_none"))
     pc1, pc2 = st.columns(2)
     with pc1:
         st.caption(t("before"))
-        st.dataframe(orig.drop(columns=["month"], errors="ignore").head(100), use_container_width=True, hide_index=True, height=260)
+        st.dataframe(orig.drop(columns=["month"], errors="ignore").head(100), width="stretch", hide_index=True, height=260)
     with pc2:
         st.caption(t("after"))
-        st.dataframe(cleaned.drop(columns=["month"], errors="ignore").head(100), use_container_width=True, hide_index=True, height=260)
-    b1, b2, b3 = st.columns([1, 1, 2])
-    if b1.button(t("apply_fix"), type="primary", use_container_width=True):
-        st.session_state["clean_frame"] = cleaned
-        st.session_state["clean_log"] = log
-        save_now()
-        audit.record("clean", project_user(), f"{len(log)} · {len(cleaned):,}")
-        st.success(t("fix_applied"))
-    if b2.button(t("undo_fix"), use_container_width=True):
-        st.session_state["clean_frame"] = None
-        st.session_state["clean_log"] = []
-        save_now()
-        audit.record("undo_clean", project_user())      # log() is shadowed here by the cleaning log list
-        st.info(t("fix_reset"))
-    b3.download_button(t("download_clean"), reports.build_csv(frame()), "rasdix_cleaned.csv", "text/csv")
+        st.dataframe(cur.drop(columns=["month"], errors="ignore").head(100), width="stretch", hide_index=True, height=260)
+    e1, e2 = st.columns(2)
+    e1.download_button(t("dl_clean_xlsx"), reports.build_data_excel(cur, change_rows, lang()), "rasdix_cleaned.xlsx",
+                       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", width="stretch")
+    e2.download_button(t("dl_clean_csv"), reports.build_csv(cur), "rasdix_cleaned.csv", "text/csv", width="stretch")
 
 
 def _orders_series(df: pd.DataFrame, freq: str) -> pd.DataFrame:
@@ -1048,7 +1154,7 @@ def health_card(df):
     with st.expander(t("why_title")):
         st.caption(t("why_head"))
         rows = [{t("why_val"): (f'{p["value"]:.0f}%' if p["value"] == p["value"] else "-"), t("why_pts"): f'{p["points"]:g}/{p["max"]}', t("why_tip"): t("tip_" + p["key"]), "": t(p["key"])} for p in h["parts"]]
-        st.dataframe(pd.DataFrame(rows)[["", t("why_val"), t("why_pts"), t("why_tip")]], hide_index=True, use_container_width=True)
+        st.dataframe(pd.DataFrame(rows)[["", t("why_val"), t("why_pts"), t("why_tip")]], hide_index=True, width="stretch")
 
 
 def _kind() -> tuple[str, float]:
@@ -1284,7 +1390,7 @@ def page_sales():
             for key, lbl, fm in (("revenue", "k_revenue", M), ("profit", "k_profit", M), ("orders", "k_orders", lambda v: f"{v:,}"), ("aov", "k_aov", M)):
                 rows.append({"": t(lbl), t("period_a"): fm(ka[key]) if not pd.isna(ka[key]) else "-", t("period_b"): fm(kb[key]) if not pd.isna(kb[key]) else "-",
                              t("change"): i18n.fmt_delta(mt.growth(kb[key], ka[key]))})
-            st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+            st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
     st.subheader(t("auto_chart"))
     st.caption(t("auto_chart_help"))
     cols = [c for c in df.columns if c not in ("month", "cancelled")]
@@ -1332,7 +1438,7 @@ def page_products():
         if rtl():
             cols = cols[::-1]
         view = pd.DataFrame(dict(cols))
-        st.dataframe(view, hide_index=True, use_container_width=True, height=min(80 + 36 * len(view), 420))
+        st.dataframe(view, hide_index=True, width="stretch", height=min(80 + 36 * len(view), 420))
     if has_profit:
         c3, c4 = st.columns(2)
         with c3:
@@ -1544,7 +1650,7 @@ def page_assistant():
     cols = st.columns(4)
     pending = None
     for i in range(1, 9):
-        if cols[(i - 1) % 4].button(t(f"ex{i}"), key=f"ex{i}", use_container_width=True):
+        if cols[(i - 1) % 4].button(t(f"ex{i}"), key=f"ex{i}", width="stretch"):
             pending = t(f"ex{i}")
     typed = st.chat_input(t("ask_placeholder"))
     question = typed or pending
@@ -1623,7 +1729,7 @@ def tracker_section(cur):
             st.session_state["tracker_open"] = True
             st.rerun()
         return
-    ed = st.data_editor(base, num_rows="dynamic", use_container_width=True, key="tracker_ed", column_config={
+    ed = st.data_editor(base, num_rows="dynamic", width="stretch", key="tracker_ed", column_config={
         "decision": st.column_config.TextColumn(t("tk_decision")), "owner": st.column_config.TextColumn(t("tk_owner")),
         "deadline": st.column_config.DateColumn(t("tk_deadline")), "expected_gain": st.column_config.NumberColumn(t("tk_expected")),
         "actual_gain": st.column_config.NumberColumn(t("tk_actual")),
@@ -1652,7 +1758,7 @@ def _trust_panel(df, raw):
         if it["key"] in ("trust_coverage", "trust_fresh"):
             val = f"{val} {t('trust_days')}"
         rows.append({t("c_name"): t(it["key"]), t("c_value"): val, t("trust_state"): t("trust_" + it["level"])})
-    st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+    st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
 
 
 def hero_line(df):
@@ -1698,7 +1804,7 @@ def debt_section(cur):
     st.subheader(t("debt_title"))
     st.caption(t("debt_sub"))
     base = st.session_state.get("debts", pd.DataFrame({"customer": pd.Series(dtype="string"), "amount": pd.Series(dtype="float"), "due": pd.Series(dtype="datetime64[ns]")}))
-    ed = st.data_editor(base, num_rows="dynamic", use_container_width=True, key="debt_ed", column_config={
+    ed = st.data_editor(base, num_rows="dynamic", width="stretch", key="debt_ed", column_config={
         "customer": st.column_config.TextColumn(t("debt_cust")), "amount": st.column_config.NumberColumn(t("debt_amt"), min_value=0.0),
         "due": st.column_config.DateColumn(t("debt_due"))})
     st.session_state["debts"] = ed
@@ -1801,40 +1907,44 @@ def page_reports():
     period = f"{f.start:%Y-%m-%d} - {f.end:%Y-%m-%d}" if f.start is not None else ""
     cur = S("currency", "")
     b1, b2, b3 = st.columns(3)
-    if b1.button(t("gen_pdf"), type="primary", use_container_width=True):
+    if b1.button(t("gen_pdf"), type="primary", width="stretch"):
         with st.spinner(t("creating")):
             st.session_state["rep_pdf"] = reports.build_pdf(df, rl, cur, biz, mask, period)
             log("export_pdf", f"{len(df):,} · {rl}")
-    if b2.button(t("gen_xlsx"), use_container_width=True):
+    if b2.button(t("gen_xlsx"), width="stretch"):
         with st.spinner(t("creating")):
             st.session_state["rep_xlsx"] = reports.build_excel(df, rl, cur, mask)
             log("export_xlsx", f"{len(df):,} · {rl}")
-    if b3.button(t("gen_csv"), use_container_width=True):
+    if b3.button(t("gen_csv"), width="stretch"):
         st.session_state["rep_csv"] = reports.build_csv(df, mask)
         log("export_csv", f"{len(df):,}")
-    if st.button(t("gen_brief"), use_container_width=True):
+    if st.button(t("gen_brief"), width="stretch"):
         with st.spinner(t("creating")):
             st.session_state["rep_brief"] = brief.build_brief(df, rl, cur, biz)
     if S("rep_brief"):
-        st.download_button(t("dl_brief"), S("rep_brief"), "rasdix_brief.pdf", "application/pdf", use_container_width=True)
-    if st.button(t("dec_pdf"), use_container_width=True):
+        st.download_button(t("dl_brief"), S("rep_brief"), "rasdix_brief.pdf", "application/pdf", width="stretch")
+    if st.button(t("dec_pdf"), width="stretch"):
         with st.spinner(t("creating")):
             st.session_state["rep_dec"] = brief.build_decisions(df, rl, cur, S("raw"))
     if S("rep_dec"):
-        st.download_button(t("dec_pdf"), S("rep_dec"), "rasdix_decisions.pdf", "application/pdf", use_container_width=True)
+        st.download_button(t("dec_pdf"), S("rep_dec"), "rasdix_decisions.pdf", "application/pdf", width="stretch")
     d1, d2, d3 = st.columns(3)
     if S("rep_pdf"):
-        d1.download_button(t("dl_pdf"), S("rep_pdf"), "rasdix_report.pdf", "application/pdf", use_container_width=True)
+        d1.download_button(t("dl_pdf"), S("rep_pdf"), "rasdix_report.pdf", "application/pdf", width="stretch")
     if S("rep_xlsx"):
-        d2.download_button(t("dl_xlsx"), S("rep_xlsx"), "rasdix_report.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True)
+        d2.download_button(t("dl_xlsx"), S("rep_xlsx"), "rasdix_report.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", width="stretch")
     if S("rep_csv"):
-        d3.download_button(t("dl_csv"), S("rep_csv"), "rasdix_data.csv", "text/csv", use_container_width=True)
+        d3.download_button(t("dl_csv"), S("rep_csv"), "rasdix_data.csv", "text/csv", width="stretch")
     if S("rep_pdf") or S("rep_xlsx") or S("rep_csv"):
         st.success(t("report_ready"))
     st.caption(t("rep_note"))
 
 
 def page_sources():
+    if webmode.is_web():
+        page_title(t("nav_sources"), PAGE_ICONS.get("nav_sources", "chart"))
+        st.info(t("web_local_only"))
+        return
     page_title(t("src_title"), PAGE_ICONS.get("src_title", "chart"))
     st.caption(t("src_intro"))
     if not require("upload"):        # reading a source loads data, so it needs the same right as an upload
@@ -1852,7 +1962,7 @@ def page_sources():
                     st.caption(t("src_last", when=rec["last_read"], rows=f"{rec.get('last_rows') or 0:,}"))
                 else:
                     st.caption(t("src_never"))
-            if c3.button(t("src_read"), key=f"rd_{rec['id']}", type="primary", use_container_width=True):
+            if c3.button(t("src_read"), key=f"rd_{rec['id']}", type="primary", width="stretch"):
                 got, df, err = sources.refresh(rec["id"])
                 if df is not None:
                     set_dataset(df, [rec.get("label") or Path(rec["path"]).name], None)
@@ -1861,7 +1971,7 @@ def page_sources():
                     st.rerun()
                 else:
                     st.session_state["_src_error"] = err or "read_error"
-            if c4.button(t("src_delete"), key=f"del_src_{rec['id']}", use_container_width=True):
+            if c4.button(t("src_delete"), key=f"del_src_{rec['id']}", width="stretch"):
                 log("source_remove", rec.get("label") or rec.get("path", ""))
                 sources.remove(rec["id"])
                 st.rerun()
@@ -1977,7 +2087,7 @@ def page_dashboards():
         val = c3.selectbox(t("dash_val"), nums, index=nums.index("revenue") if "revenue" in nums else 0,
                            format_func=col_label, key="dw_val")
         top = c4.number_input(t("dash_top"), 3, 30, 10, key="dw_top")
-        if st.form_submit_button(t("dash_add"), use_container_width=True):
+        if st.form_submit_button(t("dash_add"), width="stretch"):
             if len(widgets) >= dash.MAX_WIDGETS:
                 st.warning(t("dash_full"))
             else:
@@ -1991,7 +2101,7 @@ def page_dashboards():
     for i, w in enumerate(list(widgets)):
         head, kill = st.columns([9, 1], vertical_alignment="center")
         head.markdown(f"**{t('dash_k_' + w['kind'])} — {col_label(w['dim'])} / {col_label(w['val'])}**")
-        if kill.button(t("dash_del"), key=f"dw_del_{i}", use_container_width=True):
+        if kill.button(t("dash_del"), key=f"dw_del_{i}", width="stretch"):
             widgets.pop(i)
             dash.save(user, widgets)
             st.rerun()
@@ -2030,21 +2140,25 @@ def page_settings():
         st.caption(t("llm_off"))
     st.subheader(t("privacy_title"))
     st.write(t("privacy_text", mb=loader.MAX_BYTES // (1024 * 1024), rows=f"{loader.MAX_ROWS:,}"))
-    st.caption(t("src_hint"))
-    st.button(t("src_title"), on_click=go, args=("sources",))
     st.subheader(t("saved_title"))
-    meta = store.info(project_user())
-    if not meta or meta.get("corrupt"):
-        st.caption(t("saved_none"))
+    if webmode.is_web():
+        st.caption(t("web_no_save"))
+        st.caption(t("web_privacy_line"))
     else:
-        st.caption(t("saved_note"))
-        s1, s2, s3 = st.columns([3, 3, 1], vertical_alignment="center")
-        s1.write(t("saved_rows", rows=f"{meta.get('rows', 0):,}", when=meta.get("saved_at", "-")))
-        s2.caption(t("saved_local"))
-        if s3.button(t("saved_delete"), key="del_project"):
-            store.delete_project(project_user())
-            log("saved_delete")
-            st.rerun()
+        st.caption(t("src_hint"))
+        st.button(t("src_title"), on_click=go, args=("sources",))
+        meta = store.info(project_user())
+        if not meta or meta.get("corrupt"):
+            st.caption(t("saved_none"))
+        else:
+            st.caption(t("saved_note"))
+            s1, s2, s3 = st.columns([3, 3, 1], vertical_alignment="center")
+            s1.write(t("saved_rows", rows=f"{meta.get('rows', 0):,}", when=meta.get("saved_at", "-")))
+            s2.caption(t("saved_local"))
+            if s3.button(t("saved_delete"), key="del_project"):
+                store.delete_project(project_user())
+                log("saved_delete")
+                st.rerun()
     if S("_save_error"):
         st.caption(t("saved_err", err=S("_save_error")))
     if st.button(t("clear_data")):
@@ -2055,7 +2169,7 @@ def page_settings():
         log("clear_session")
         st.cache_data.clear()
         st.success(t("cleared"))
-    if allowed("users"):
+    if allowed("users") and not webmode.is_web():
         users_panel()
         st.subheader(t("audit_title"))
         st.caption(t("audit_note"))
@@ -2076,10 +2190,10 @@ def page_settings():
             table = pd.DataFrame([{t("audit_time"): r.get("ts", ""), t("audit_user"): r.get("user", ""),
                                    t("audit_action"): _act_label(r.get("action")),
                                    t("audit_detail"): r.get("detail", "")} for r in rows])
-            st.dataframe(table, use_container_width=True, hide_index=True)
+            st.dataframe(table, width="stretch", hide_index=True)
             e1, e2 = st.columns([1, 1])
-            e1.download_button(t("audit_download"), audit.as_csv(), "rasdix_audit.csv", "text/csv", use_container_width=True)
-            if e2.button(t("audit_clear"), use_container_width=True):
+            e1.download_button(t("audit_download"), audit.as_csv(), "rasdix_audit.csv", "text/csv", width="stretch")
+            if e2.button(t("audit_clear"), width="stretch"):
                 audit.clear()
                 st.rerun()
         else:
@@ -2104,8 +2218,9 @@ def nav_groups() -> list[tuple[str, list[str]]]:
     if kind == "sales" or conf < 0.5:
         analyze += ["sales", "products", "customers"]
     analyze += ["insights", "dashboards"]
+    more = ["settings", "privacy"] if webmode.is_web() else ["sources", "settings", "privacy"]
     return [("start", ["home", "data"]), ("analyze", analyze), ("act", ["shop", "assistant", "reports"]),
-            ("more", ["sources", "settings", "privacy"])]
+            ("more", more)]
 NAV_ICONS = {p: "" for p in ("home", "data", "upload", "preview", "cleaning", "overview", "sales", "products",
                               "customers", "insights", "dashboards", "shop", "assistant", "reports", "sources",
                               "settings", "privacy")}
@@ -2121,7 +2236,7 @@ def main():
     init_state()
     st.session_state["_cur_notice_shown"] = False   # one currency notice per run, whatever tabs render
     st.session_state["_blank_cur_shown"] = False
-    if not current_user() and accounts.has_users():
+    if not webmode.is_web() and not current_user() and accounts.has_users():
         auth_gate()
         return
     with st.sidebar:
@@ -2152,8 +2267,10 @@ def main():
         if accounts.has_users() and current_user():
             st.markdown("---")
             st.caption(f"{t('auth_who')}: **{current_user()}** · {t('role_' + (current_role() or 'viewer'))}")
-            st.button(t("auth_signout"), on_click=_sign_out, use_container_width=True)
+            st.button(t("auth_signout"), on_click=_sign_out, width="stretch")
     st.markdown(theme.css(dark(), rtl(), i18n.tr(lang(), "menu_label"), t("up_drop"), t("up_browse"), t("up_limit")), unsafe_allow_html=True)
+    if webmode.is_web():
+        st.warning(t("web_banner"), icon="⚠️")
     mobile_nav()
     if S("page", "home") in ("home", "data"):
         restore_offer()

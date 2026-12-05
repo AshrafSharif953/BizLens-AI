@@ -391,6 +391,48 @@ def build_excel(df: pd.DataFrame, lang: str = "en", currency: str = "", mask: bo
     return buf.getvalue()
 
 
+def build_data_excel(df: pd.DataFrame, changes: list[dict] | None = None, lang: str = "en") -> bytes:
+    """The cleaned file itself, plus a sheet that says exactly what was changed and how many rows it touched."""
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.utils import get_column_letter
+
+    T = lambda key: i18n.tr(lang, key)
+    data = neutralize_formulas(df.drop(columns=[c for c in ("month",) if c in df.columns]))
+    buf = io.BytesIO()
+    with pd.ExcelWriter(buf, engine="openpyxl") as xw:
+        sheet = T("clean_data_sheet")[:31] or "Data"
+        data.to_excel(xw, sheet_name=sheet, index=False)
+        ws = xw.sheets[sheet]
+        ws.sheet_view.rightToLeft = lang == "ar"
+        for cell in ws[1]:
+            cell.font = Font(bold=True, color="FFFFFF")
+            cell.fill = PatternFill("solid", fgColor="0B1F3A")
+            cell.alignment = Alignment(horizontal="center")
+        for i, col in enumerate(data.columns, 1):
+            width = max([len(str(col))] + [len(str(v)) for v in data[col].head(200)]) + 3
+            ws.column_dimensions[get_column_letter(i)].width = min(max(width, 10), 70)
+        ws.freeze_panes = "A2"
+        if changes:
+            ch = pd.DataFrame(changes)
+            name = T("clean_changes_sheet")[:31] or "Changes"
+            ch.to_excel(xw, sheet_name=name, index=False)
+            wc = xw.sheets[name]
+            wc.sheet_view.rightToLeft = lang == "ar"
+            for cell in wc[1]:
+                cell.font = Font(bold=True, color="FFFFFF")
+                cell.fill = PatternFill("solid", fgColor="0B1F3A")
+                cell.alignment = Alignment(horizontal="center")
+            for i, col in enumerate(ch.columns, 1):
+                width = max([len(str(col))] + [len(str(v)) for v in ch[col].head(200)]) + 3
+                wc.column_dimensions[get_column_letter(i)].width = min(max(width, 10), 70)
+    return buf.getvalue()
+
+
+def build_changes_csv(changes: list[dict], lang: str = "en") -> bytes:
+    """The change log on its own, for anyone who wants a record next to the cleaned file."""
+    return pd.DataFrame(changes or []).to_csv(index=False).encode("utf-8-sig")
+
+
 def build_csv(df: pd.DataFrame, mask: bool = False) -> bytes:
     d = mask_customers(df) if mask else df
     out = d.drop(columns=[c for c in ("month",) if c in d.columns])

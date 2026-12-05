@@ -120,8 +120,12 @@ def apply_cleaning(frame: pd.DataFrame, actions: dict) -> tuple[pd.DataFrame, li
     if actions.get("trim_text"):
         for c in df.columns:
             if loader.is_text_dtype(df[c].dtype):
-                df[c] = df[c].astype("string").str.strip()
-        log.append("trim_text")
+                before_vals = df[c].astype("string")
+                after_vals = before_vals.str.strip()
+                changed = int((after_vals != before_vals).fillna(False).sum())
+                df[c] = after_vals
+                if changed:
+                    log.append(f"trim_text:{c}:{changed}")   # only a real change goes in the log
     if actions.get("unify_names"):
         for c in actions["unify_names"]:
             if c not in df:
@@ -172,6 +176,43 @@ def apply_cleaning(frame: pd.DataFrame, actions: dict) -> tuple[pd.DataFrame, li
     if "date" in df:
         df["month"] = df["date"].dt.to_period("M").dt.to_timestamp()
     return df.reset_index(drop=True), log
+
+
+AUTO_STEPS = (
+    ("trim_text", {"trim_text": True}),
+    ("drop_duplicates", {"drop_duplicates": True}),
+    ("drop_missing_dates", {"drop_missing_dates": True}),
+    ("drop_missing_revenue", {"drop_missing_revenue": True}),
+    ("fix_negative", {"fix_negative": "abs"}),
+    ("unify_names", {}),
+)
+NAME_COLUMNS = ("category", "product", "city", "payment", "status")
+
+
+def auto_clean(frame: pd.DataFrame) -> tuple[pd.DataFrame, list[dict], list[str]]:
+    """Run the rules that need no human decision, in order, and report exactly what each one changed.
+
+    The steps: trim spaces, drop exact duplicate rows, drop rows with no usable date, drop rows with no revenue,
+    turn stray negative values positive (genuine returns are left alone), and unify spellings of the same name.
+    Nothing that changes a money figure is silent: every step is listed with the row count before and after.
+    """
+    report: list[dict] = []
+    log_all: list[str] = []
+    cur = frame.copy()
+    names = [c for c in NAME_COLUMNS if c in cur.columns]
+    for key, act in AUTO_STEPS:
+        if key == "unify_names":
+            if not names:
+                continue
+            act = {"unify_names": names}
+        before = len(cur)
+        cur, log = apply_cleaning(cur, act)
+        removed = before - len(cur)
+        if log or removed:
+            real = [l for l in log if not l.endswith(":0")]
+            report.append({"key": key, "before": before, "after": len(cur), "removed": removed, "log": real})
+            log_all += real
+    return cur, report, log_all
 
 
 def health_score(frame: pd.DataFrame) -> tuple[int, dict[str, float]]:
