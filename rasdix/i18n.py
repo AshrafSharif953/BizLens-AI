@@ -259,6 +259,37 @@ EN.update({
 
 EN.update({"nav_data": "Data"})
 EN.update({
+    "auth_title": "Sign in",
+    "auth_sub": "Accounts are kept on this machine only. Nothing is sent anywhere.",
+    "auth_user": "User name",
+    "auth_pass": "Password",
+    "auth_go": "Sign in",
+    "auth_bad": "Wrong user name or password.",
+    "auth_signout": "Sign out",
+    "auth_who": "Signed in as",
+    "auth_create": "Create the account",
+    "auth_first": "No accounts yet. Create the first one: it becomes the admin who can add the rest.",
+    "auth_err_name_required": "Type a user name.",
+    "auth_err_password_too_short": "The password needs at least 8 characters.",
+    "auth_err_bad_role": "Unknown role.",
+    "auth_err_user_exists": "That user name is already taken.",
+    "auth_err_last_admin": "This is the last admin. Make someone else an admin first.",
+    "role_admin": "Admin",
+    "role_analyst": "Analyst",
+    "role_viewer": "Viewer",
+    "users_title": "Users and roles",
+    "users_note": "Admin manages people and settings. Analyst uploads, cleans and reports. Viewer reads only.",
+    "users_none": "No accounts yet: everyone who opens the app can use it. Create one above to change that.",
+    "users_delete": "Remove",
+    "users_role": "Role",
+    "users_you": "you",
+    "users_add": "Add a user",
+    "users_create": "Add",
+    "users_created": "Account created.",
+    "no_perm": "Your role does not allow this. Ask an admin.",
+})
+
+EN.update({
     "fx_title": "Convert everything into one currency",
     "fx_help": "One line per currency: the code and what one unit is worth in {base}. These are your own rates; nothing is downloaded.",
     "fx_rates": "Your exchange rates",
@@ -528,6 +559,37 @@ AR.update({
 })
 
 AR.update({"nav_data": "البيانات"})
+AR.update({
+    "auth_title": "تسجيل الدخول",
+    "auth_sub": "الحسابات محفوظة على الجهاز ده بس. مفيش حاجة بتتبعت لأي مكان.",
+    "auth_user": "اسم المستخدم",
+    "auth_pass": "كلمة السر",
+    "auth_go": "دخول",
+    "auth_bad": "اسم المستخدم أو كلمة السر غلط.",
+    "auth_signout": "خروج",
+    "auth_who": "داخل باسم",
+    "auth_create": "اعمل الحساب",
+    "auth_first": "مفيش حسابات لسه. اعمل أول حساب: هيبقى هو المدير اللي يضيف الباقي.",
+    "auth_err_name_required": "اكتب اسم المستخدم.",
+    "auth_err_password_too_short": "كلمة السر لازم 8 حروف على الأقل.",
+    "auth_err_bad_role": "الصلاحية دي مش معروفة.",
+    "auth_err_user_exists": "الاسم ده مستخدم بالفعل.",
+    "auth_err_last_admin": "ده آخر مدير. خلي حد تاني مدير الأول.",
+    "role_admin": "مدير",
+    "role_analyst": "محلل",
+    "role_viewer": "مشاهد",
+    "users_title": "المستخدمين والصلاحيات",
+    "users_note": "المدير بيدير الناس والإعدادات. المحلل بيرفع وينظف ويطلع تقارير. المشاهد بيقرا بس.",
+    "users_none": "مفيش حسابات: أي حد يفتح التطبيق يقدر يستخدمه. اعمل حساب فوق عشان تغير ده.",
+    "users_delete": "شيل",
+    "users_role": "الصلاحية",
+    "users_you": "انت",
+    "users_add": "ضيف مستخدم",
+    "users_create": "ضيف",
+    "users_created": "الحساب اتعمل.",
+    "no_perm": "صلاحيتك ماتسمحش بده. اطلب من المدير.",
+})
+
 AR.update({
     "fx_title": "حوّل كل حاجة لعملة واحدة",
     "fx_help": "سطر لكل عملة: الكود وقيمة الوحدة بالعملة اللي بتحسب بيها ({base}). دي أسعارك انت، مفيش حاجة بتتنزل من النت.",

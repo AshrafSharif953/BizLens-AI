@@ -15,7 +15,7 @@ from rasdix import __version__
 from rasdix import anomaly as anom
 from rasdix import assistant as asst
 from rasdix import charts, cleaning, customers as cust, forecast as fc, i18n, brief, insights, llm, loader, metrics as mt, shop
-from rasdix import bridge, debt, decisions, fx, health, peak, trust
+from rasdix import accounts, bridge, debt, decisions, fx, health, peak, trust
 from rasdix import products as prod
 from rasdix import templates as tpl
 from rasdix import reports, schema, theme
@@ -144,6 +144,119 @@ def _pick_currency():
     v = st.session_state.get("currency_pick_radio")
     if v:
         st.session_state["currency"] = v
+
+
+def current_user() -> str:
+    return S("user", "")
+
+
+def current_role() -> str | None:
+    name = current_user()
+    if not name:
+        return None
+    for rec in accounts.users():
+        if rec["name"] == name:
+            return rec["role"]
+    return None
+
+
+def allowed(action: str) -> bool:
+    """No accounts configured yet means a fresh clone: everything works like it always did."""
+    if not accounts.has_users():
+        return True
+    return accounts.can(current_role(), action)
+
+
+def require(action: str) -> bool:
+    if allowed(action):
+        return True
+    st.warning(t("no_perm"))
+    return False
+
+
+def _sign_out():
+    for k in ("user", "raw", "mapping", "frame_orig", "clean_frame", "chat", "currencies", "fx_on"):
+        st.session_state[k] = None
+    st.session_state["page"] = "home"
+
+
+def auth_gate():
+    """Sign in, or create the first account. Only shown once an accounts file exists."""
+    st.markdown(theme.css(dark(), rtl()), unsafe_allow_html=True)
+    codes = list(i18n.LANG_NAMES)
+    _, corner = st.columns([4, 1])
+    with corner:
+        pick = st.selectbox("lang", codes, format_func=lambda x: i18n.LANG_NAMES[x], label_visibility="collapsed",
+                            index=codes.index(lang()) if lang() in codes else 0, key="gate_lang")
+    if pick != lang():
+        st.session_state["lang"] = pick
+        st.rerun()
+    st.markdown("#### \U0001f50d Rasdix | \u0631\u0635\u062f\u0643\u0633")
+    st.title(t("auth_title"))
+    st.caption(t("auth_sub"))
+    if not accounts.has_users():
+        st.info(t("auth_first"))
+        with st.form("first_admin"):
+            name = st.text_input(t("auth_user"))
+            pw = st.text_input(t("auth_pass"), type="password")
+            role = st.selectbox(t("users_role"), ["admin"], format_func=lambda r: t("role_" + r))
+            if st.form_submit_button(t("auth_create"), type="primary"):
+                try:
+                    accounts.create_user(name, pw, role)
+                    st.session_state["user"] = name.strip()
+                    st.rerun()
+                except ValueError as e:
+                    st.error(t("auth_err_" + str(e)))
+        return
+    with st.form("signin"):
+        name = st.text_input(t("auth_user"))
+        pw = st.text_input(t("auth_pass"), type="password")
+        if st.form_submit_button(t("auth_go"), type="primary"):
+            u = accounts.check_password(name, pw)
+            if u:
+                st.session_state["user"] = u.name
+                st.rerun()
+            st.error(t("auth_bad"))
+
+
+def users_panel():
+    """Admin only: who can sign in, and what they may do."""
+    if not accounts.has_users():
+        st.caption(t("users_none"))
+        return
+    st.subheader(t("users_title"))
+    st.caption(t("users_note"))
+    for rec in accounts.users():
+        c1, c2, c3 = st.columns([3, 2, 1], vertical_alignment="center")
+        c1.write(f"**{rec['name']}**")
+        c2.write(t("role_" + rec["role"]))
+        if rec["name"] == current_user():
+            c2.write(t("role_" + rec["role"]))
+            c3.caption(t("users_you"))
+            continue
+        new_role = c2.selectbox(t("users_role"), accounts.ROLES, index=accounts.ROLES.index(rec["role"]),
+                                key=f"role_{rec['name']}", label_visibility="collapsed",
+                                format_func=lambda r: t("role_" + r))
+        if new_role != rec["role"]:
+            accounts.set_role(rec["name"], new_role)
+            st.rerun()
+        if c3.button(t("users_delete"), key=f"del_{rec['name']}"):
+            try:
+                accounts.delete_user(rec["name"])
+                st.rerun()
+            except ValueError as e:
+                st.error(t("auth_err_" + str(e)))
+    with st.expander(t("users_add")):
+        with st.form("add_user"):
+            n = st.text_input(t("auth_user"), key="new_user_name")
+            p = st.text_input(t("auth_pass"), type="password", key="new_user_pass")
+            r = st.selectbox(t("users_role"), accounts.ROLES, index=1, key="new_user_role", format_func=lambda x: t("role_" + x))
+            if st.form_submit_button(t("users_create"), type="primary"):
+                try:
+                    accounts.create_user(n, p, r)
+                    st.success(t("users_created"))
+                except ValueError as e:
+                    st.error(t("auth_err_" + str(e)))
 
 
 def need_data() -> bool:
@@ -338,6 +451,8 @@ def _load_demo(key: str):
 
 def page_upload():
     st.title(t("upload_title"))
+    if not require("upload"):
+        return
     st.caption(t("upload_help", mb=loader.MAX_BYTES // (1024 * 1024)))
     files = st.file_uploader(t("upload_drop"), type=["xlsx", "xlsm", "csv", "tsv", "txt"], accept_multiple_files=True, key="uploader")
     if files:
@@ -487,6 +602,8 @@ def page_data():
 
 
 def page_cleaning():
+    if not require("clean"):
+        return
     st.title(t("clean_title"))
     st.caption(t("clean_intro"))
     if not need_data():
@@ -1254,6 +1371,8 @@ def page_shop():
 
 def page_reports():
     st.title(t("reports_title"))
+    if not require("report"):
+        return
     st.caption(t("report_intro"))
     if not need_data():
         return
@@ -1321,6 +1440,8 @@ def page_settings():
         st.session_state["chat"] = []
         st.cache_data.clear()
         st.success(t("cleared"))
+    if allowed("users"):
+        users_panel()
     st.caption(t("about"))
 
 
@@ -1353,6 +1474,9 @@ def _pick(g):
 def main():
     init_state()
     st.session_state["_cur_notice_shown"] = False   # one currency notice per run, whatever tabs render
+    if not current_user() and accounts.has_users():
+        auth_gate()
+        return
     with st.sidebar:
         st.markdown(f"## 🔍 Rasdix | رصدكس")
         st.caption(i18n.tr(lang(), "tagline"))
@@ -1378,6 +1502,10 @@ def main():
         if frame() is not None:
             st.caption(f"{', '.join(S('file_names', []))} · {len(frame()):,} {t('rows')}")
         st.toggle(t("theme_dark"), key="dark")
+        if accounts.has_users() and current_user():
+            st.markdown("---")
+            st.caption(f"{t('auth_who')}: **{current_user()}** · {t('role_' + (current_role() or 'viewer'))}")
+            st.button(t("auth_signout"), on_click=_sign_out, use_container_width=True)
     st.markdown(theme.css(dark(), rtl()), unsafe_allow_html=True)
     PAGE_FUNCS[S("page", "home")]()
 
