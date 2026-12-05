@@ -6,6 +6,7 @@ Spreadsheet exports neutralize anything that could run as a formula.
 from __future__ import annotations
 
 import io
+import re
 from pathlib import Path
 
 import numpy as np
@@ -75,6 +76,33 @@ def _shape_ar(text: str) -> str:
         return str(text)
 
 
+_AR_CHARS = re.compile(r"[\u0600-\u06FF]")
+
+
+def _mixed(text: str) -> str:
+    """Latin text that carries an Arabic name: shape each Arabic island on its own, keep everything else as it is.
+
+    Running the bidi algorithm over the whole paragraph would move the Latin parts around the Arabic one, so the
+    paragraph stays in logical order and only the Arabic runs are turned into their display form.
+    """
+    s = str(text)
+    if not _AR_CHARS.search(s):
+        return s
+    out: list[str] = []
+    run: list[str] = []
+    for tok in s.split(" "):
+        if _AR_CHARS.search(tok):
+            run.append(tok)
+            continue
+        if run:
+            out.append(_shape_ar(" ".join(run)))
+            run = []
+        out.append(tok)
+    if run:
+        out.append(_shape_ar(" ".join(run)))
+    return " ".join(out)
+
+
 def _rtl_wrap(text: str, style, width: float) -> str:
     """Greedy word wrap in logical order, then shape each line on its own so line order stays correct."""
     from reportlab.pdfbase.pdfmetrics import stringWidth
@@ -90,7 +118,14 @@ def _rtl_wrap(text: str, style, width: float) -> str:
             cur = cand
     if cur:
         lines.append(cur)
-    return "<br/>".join(escape(_shape_ar(line)) for line in lines)
+    # a lone "." or "،" must not sit on a line of its own
+    merged: list[str] = []
+    for line in lines:
+        if merged and not re.search(r"[^\W\d_]", line, re.UNICODE):
+            merged[-1] = merged[-1] + line
+        else:
+            merged.append(line)
+    return "<br/>".join(escape(_shape_ar(line)) for line in merged)
 
 
 def build_pdf(df: pd.DataFrame, lang: str = "en", currency: str = "", business: str = "", mask: bool = False, period: str = "") -> bytes:
@@ -131,7 +166,7 @@ def build_pdf(df: pd.DataFrame, lang: str = "en", currency: str = "", business: 
     def Paragraph(text, style):  # noqa: N802 - wraps reportlab's, same call shape
         """RTL text must be wrapped in logical order and shaped per line, or lines come out reversed."""
         if not rtl:
-            return _Paragraph(_esc(text), style)
+            return _Paragraph(_esc(_mixed(text)), style)
         return _Paragraph(_rtl_wrap(text, style, W), style)
     M = lambda v: i18n.fmt_money(v, currency)
     NAVY, BLUE = colors.HexColor("#0B1F3A"), colors.HexColor("#2F80ED")
@@ -155,11 +190,27 @@ def build_pdf(df: pd.DataFrame, lang: str = "en", currency: str = "", business: 
     story.append(Paragraph((f"{i18n.tr(lang, 'rep_period')}: {period or (start + ' - ' + end)}"), st_small))
     story.append(Spacer(1, 8))
 
+    st_cell = ParagraphStyle("cell", fontName=font, fontSize=8.5, textColor=colors.HexColor("#1D2B44"), alignment=align, leading=11)
+    st_head = ParagraphStyle("head", fontName=bold, fontSize=8.5, textColor=colors.white, alignment=align, leading=11)
+
+    def _cell(text, width, head=False):
+        """A cell is a paragraph, so a long name wraps inside its column instead of running over the next one."""
+        s = "" if text is None else str(text)
+        if head:
+            return _Paragraph(_esc(s), st_head)
+        if rtl:
+            return _Paragraph(_rtl_wrap(s, st_cell, max(width - 10, 20)), st_cell)
+        return _Paragraph(_esc(_mixed(s)), st_cell)
+
     def table(rows, widths=None, header=True):
         if rtl:
             rows = [list(reversed(r)) for r in rows]
             if widths:
                 widths = list(reversed(widths))
+        ncol = max(len(r) for r in rows) if rows else 1
+        widths = widths or [W / ncol] * ncol
+        rows = [[_cell(c, widths[j] if j < len(widths) else W / ncol, head=(i == 0 and header)) for j, c in enumerate(r)]
+                for i, r in enumerate(rows)]
         t = Table(rows, colWidths=widths, repeatRows=1 if header else 0)
         style = [("FONTNAME", (0, 0), (-1, -1), font), ("FONTSIZE", (0, 0), (-1, -1), 9), ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#D5DDEA")),
                  ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F5F8FC")]),
@@ -175,10 +226,11 @@ def build_pdf(df: pd.DataFrame, lang: str = "en", currency: str = "", business: 
 
     # KPIs
     story.append(Paragraph(i18n.tr(lang, "rep_kpis"), st_h2))
+    K = lambda key: i18n.tr(lang, key)
     kp = [[T("c_name"), T("c_value")],
-          [T("k_revenue"), shape(M(k["revenue"]))], [T("k_profit"), shape(M(k["profit"]))], [T("k_orders"), shape(i18n.fmt_num(k["orders"]))],
-          [T("k_aov"), shape(M(k["aov"]))], [T("k_margin"), shape(i18n.fmt_pct(k["margin"], lang=lang))],
-          [T("k_customers"), shape(i18n.fmt_num(k["customers"]) if k["customers"] is not None else "-")], [T("k_cancel"), shape(i18n.fmt_pct(k["cancel_rate"], lang=lang))]]
+          [K("k_revenue"), M(k["revenue"])], [K("k_profit"), M(k["profit"])], [K("k_orders"), i18n.fmt_num(k["orders"])],
+          [K("k_aov"), M(k["aov"])], [K("k_margin"), i18n.fmt_pct(k["margin"], lang=lang)],
+          [K("k_customers"), i18n.fmt_num(k["customers"]) if k["customers"] is not None else "-"], [K("k_cancel"), i18n.fmt_pct(k["cancel_rate"], lang=lang)]]
     story.append(table(kp, [W * 0.55, W * 0.45]))
 
     # monthly revenue chart
@@ -211,7 +263,7 @@ def build_pdf(df: pd.DataFrame, lang: str = "en", currency: str = "", business: 
         worst = pt.sort_values("profit").head(5)
         rows = [[T("c_product"), T("c_revenue"), T("c_profit"), T("c_margin")]]
         for _, r in worst.iterrows():
-            rows.append([shape(str(r["product"])), shape(M(r["revenue"])), shape(M(r["profit"])), shape(i18n.fmt_pct(r["margin_pct"], lang=lang))])
+            rows.append([str(r["product"]), M(r["revenue"]), M(r["profit"]), i18n.fmt_pct(r["margin_pct"], lang=lang)])
         story.append(table(rows, [W * 0.34, W * 0.22, W * 0.22, W * 0.22]))
 
     # top products
@@ -219,7 +271,7 @@ def build_pdf(df: pd.DataFrame, lang: str = "en", currency: str = "", business: 
         story.append(Paragraph(i18n.tr(lang, "rep_products"), st_h2))
         rows = [[T("c_product"), T("c_revenue"), T("c_orders")] + ([T("c_profit")] if "profit" in pt else [])]
         for _, r in pt.head(8).iterrows():
-            rows.append([shape(str(r["product"])), shape(M(r["revenue"])), shape(i18n.fmt_num(r["orders"]))] + ([shape(M(r["profit"]))] if "profit" in pt else []))
+            rows.append([str(r["product"]), M(r["revenue"]), i18n.fmt_num(r["orders"])] + ([M(r["profit"])] if "profit" in pt else []))
         w = [W * 0.34, W * 0.22, W * 0.2] + ([W * 0.24] if "profit" in pt else [])
         story.append(table(rows, w))
 
@@ -232,7 +284,7 @@ def build_pdf(df: pd.DataFrame, lang: str = "en", currency: str = "", business: 
                                      f"{i18n.tr(lang, 'cust_avg')}: {M(rs['avg_spend'])}  |  {i18n.tr(lang, 'cust_top10')}: {rs['top10_share']:.0f}%"), st_p))
         rows = [[T("c_customer"), T("c_orders"), T("c_revenue")]]
         for _, r in ct.head(8).iterrows():
-            rows.append([shape(str(r["customer"])), shape(i18n.fmt_num(r["orders"])), shape(M(r["revenue"]))])
+            rows.append([str(r["customer"]), i18n.fmt_num(r["orders"]), M(r["revenue"])])
         story.append(Spacer(1, 6))
         story.append(table(rows, [W * 0.4, W * 0.25, W * 0.35]))
 
@@ -269,7 +321,7 @@ def build_pdf(df: pd.DataFrame, lang: str = "en", currency: str = "", business: 
         canvas.saveState()
         canvas.setFont(font, 8)
         canvas.setFillColor(colors.HexColor("#5B6B85"))
-        canvas.drawCentredString(A4[0] / 2, 0.9 * cm, f"Rasdix | رصدكس  |  {doc_.page}")
+        canvas.drawCentredString(A4[0] / 2, 0.9 * cm, _shape_ar(f"Rasdix | رصدكس  |  {doc_.page}"))
         canvas.restoreState()
 
     doc.build(story, onFirstPage=footer, onLaterPages=footer)
