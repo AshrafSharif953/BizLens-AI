@@ -1302,13 +1302,6 @@ def page_products():
     with c1:
         clicked = chart(charts.bars(pt, "product", "revenue", t("top_by_revenue"), d, r, top=10), "p_rev", select=True)
         clicked_name = (clicked.get("y") if clicked and isinstance(clicked.get("y"), str) else clicked.get("x") if clicked else None)
-        tops = pt.sort_values("revenue", ascending=False)["product"].head(10).tolist()
-        if tops:
-            st.caption("▼ " + t("see_rows"))
-            bcols = st.columns(3)
-            for i, nm in enumerate(tops):
-                if bcols[i % 3].button(nm, key=f"see_rows_{i}", use_container_width=True):
-                    st.session_state["drill_pick_sel"] = nm
     with c2:
         if has_profit:
             chart(charts.profit_bars(pt.sort_values("profit", ascending=False), "product", "profit", t("top_by_profit"), d, r, top=10), "p_prof")

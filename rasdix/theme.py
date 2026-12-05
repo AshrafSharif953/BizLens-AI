@@ -66,7 +66,7 @@ h1 {{ font-weight: 800; letter-spacing: -0.01em; }}
 .bl-kpi {{ background: {card}; border: 1px solid {border}; border-radius: 16px; padding: 14px 16px; min-height: 104px; }}
 .bl-ic {{ width: 22px; height: 22px; display: block; margin-bottom: 8px; color: {BLUE}; }}
 .bl-h1 {{ display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 2rem; font-weight: 800; color: {text}; line-height: 1.35; }}
-.bl-h1 .bl-ic-svg {{ width: 26px; height: 26px; flex: 0 0 26px; color: {BLUE}; }}
+.bl-h1 .bl-ic-svg {{ width: 34px; height: 34px; flex: 0 0 34px; color: {BLUE}; }}
 .bl-h1 .bl-h1-text {{ min-width: 0; }}
 .bl-ic-inline {{ width: 15px; height: 15px; flex: 0 0 15px; color: {muted}; }}
 .bl-lockline {{ display: flex; align-items: center; gap: 6px; justify-content: flex-start; }}
