@@ -71,7 +71,9 @@ h1 {{ font-weight: 800; letter-spacing: -0.01em; }}
 .bl-ic-inline {{ width: 15px; height: 15px; flex: 0 0 15px; color: {muted}; }}
 .bl-lockline {{ display: flex; align-items: center; gap: 6px; justify-content: flex-start; }}
 [dir="rtl"] .bl-ic[data-dir="1"] {{ transform: scaleX(-1); }}
-.bl-kpi .lbl {{ color: {muted}; font-size: .82rem; font-weight: 600; }}
+.bl-kpi .lbl {{ color: {muted}; font-size: .82rem; font-weight: 600; display: flex; align-items: center; gap: 6px; }}
+.bl-ic-k {{ width: 15px; height: 15px; flex: 0 0 15px; color: {BLUE}; opacity: .9; }}
+[dir="rtl"] .bl-ic-k[data-dir="1"] {{ transform: scaleX(-1); }}
 .bl-kpi .val {{ font-size: 1.65rem; font-weight: 800; line-height: 1.25; margin-top: 2px; }}
 .bl-kpi .dlt {{ font-size: .82rem; font-weight: 700; margin-top: 2px; }}
 .bl-up {{ color: {GREEN}; }} .bl-down {{ color: {RED}; }} .bl-flat {{ color: {muted}; }}

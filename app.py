@@ -421,17 +421,22 @@ def page_title(text: str, ic: str = "chart") -> None:
 
 HOME_ICONS = {1: "upload", 2: "clean", 3: "chart", 4: "ask", 5: "report"}
 
+KPI_ICONS = {"revenue": "money", "profit": "trend", "orders": "box", "aov": "money",
+             "margin": "percent", "customers": "users", "cancel": "alert", "growth": "trend",
+             "money": "money", "records": "db", "avg": "chart", "change": "trend"}
+
 
 def _bdi_dir() -> str:
     return "rtl" if rtl() else "ltr"
 
 
-def kpi_card(label: str, value: str, delta: float | None = None, sub: str = ""):
+def kpi_card(label: str, value: str, delta: float | None = None, sub: str = "", ic: str = ""):
     d = ""
     if delta is not None and not (isinstance(delta, float) and np.isnan(delta)):
         cls = "bl-up" if delta > 0 else ("bl-down" if delta < 0 else "bl-flat")
         d = f'<div class="dlt {cls}"><bdi dir="{_bdi_dir()}">{i18n.fmt_delta(delta)}</bdi> <span class="bl-muted" style="font-weight:500">{sub}</span></div>'
-    st.markdown(f'<div class="bl-kpi"><div class="lbl">{label}</div><div class="val"><bdi dir="{_bdi_dir()}">{value}</bdi></div>{d}</div>', unsafe_allow_html=True)
+    lab = f'{icons.icon(ic, "bl-ic-k")}{label}' if ic else label
+    st.markdown(f'<div class="bl-kpi"><div class="lbl">{lab}</div><div class="val"><bdi dir="{_bdi_dir()}">{value}</bdi></div>{d}</div>', unsafe_allow_html=True)
 
 
 def tbl(df: pd.DataFrame, money: tuple = (), pct: tuple = (), height: int | None = None):
@@ -517,17 +522,17 @@ def product_panel(df, names, clicked=None):
     p = live[live["product"] == name]
     c1, c2, c3, c4 = st.columns(4)
     with c1:
-        kpi_card(t("c_revenue"), M(p["revenue"].sum()))
+        kpi_card(t("c_revenue"), M(p["revenue"].sum()), ic="money")
     if "profit" in p and p["profit"].notna().any():
         c2_val = float(p["profit"].sum())
     else:
         c2_val = float("nan")
     with c2:
-        kpi_card(t("c_profit"), M(c2_val))
+        kpi_card(t("c_profit"), M(c2_val), ic="trend")
     with c3:
-        kpi_card(t("c_orders"), f"{p['order_id'].nunique() if 'order_id' in p else len(p):,}")
+        kpi_card(t("c_orders"), f"{p['order_id'].nunique() if 'order_id' in p else len(p):,}", ic="box")
     with c4:
-        kpi_card(t("c_quantity"), f"{p['quantity'].sum():,.0f}" if "quantity" in p else "-")
+        kpi_card(t("c_quantity"), f"{p['quantity'].sum():,.0f}" if "quantity" in p else "-", ic="box")
     ts = p.set_index("date")["revenue"].resample("MS").sum()
     if len(ts) > 1:
         tdf = pd.DataFrame({"period": ts.index, "revenue": ts.values})
@@ -831,16 +836,16 @@ def page_preview():
         st.info(t("kind_line", kind=t("kind_" + kind)) + (" " + t("kind_note") if kind != "sales" else ""))
     c = st.columns(4)
     with c[0]:
-        kpi_card(t("rows"), f"{len(frame()):,}")
+        kpi_card(t("rows"), f"{len(frame()):,}", ic="db")
     with c[1]:
-        kpi_card(t("columns"), f"{len(raw.columns)}")
+        kpi_card(t("columns"), f"{len(raw.columns)}", ic="sliders")
     with c[2]:
         rng = (f"\u2066{frame()['date'].min():%Y-%m-%d} \u2192 {frame()['date'].max():%Y-%m-%d}\u2069"
                if "date" in frame() and frame()["date"].notna().any() else "-")
-        kpi_card(t("date_range"), f'<span style="font-size:1.05rem">{rng}</span>')
+        kpi_card(t("date_range"), f'<span style="font-size:1.05rem">{rng}</span>', ic="calendar")
     with c[3]:
         color = "bl-up" if score >= 85 else ("bl-flat" if score >= 65 else "bl-down")
-        kpi_card(t("health"), f'<span class="{color}">{score}/100</span>')
+        kpi_card(t("health"), f'<span class="{color}">{score}/100</span>', ic="pulse")
     with st.expander(t("health"), expanded=False):
         for k, v in parts.items():
             st.progress(min(max(v / 100, 0.0), 1.0), text=f"{t('health_' + k)}: {v:.0f}%")
@@ -1048,7 +1053,7 @@ def template_overview(kind: str, df: pd.DataFrame, raw: pd.DataFrame):
     for col, k in zip(cols, keys):
         lbl, val = vals[k]
         with col:
-            kpi_card(lbl, val)
+            kpi_card(lbl, val, ic=KPI_ICONS.get(k, ""))
     if s["last"] is not None:
         st.caption(t("as_of_line", d=f"{s['last']:%d/%m/%Y}"))
     st.subheader(t("dec_title"))
@@ -1132,7 +1137,8 @@ def page_overview():
     for col, key in zip(cols, main_keys):
         lbl, val, dl = all_k[key]
         with col:
-            kpi_card(lbl, val, dl, (growth_note if key == "growth" else t("vs_prev")) if dl is not None else "")
+            kpi_card(lbl, val, dl, (growth_note if key == "growth" else t("vs_prev")) if dl is not None else "",
+                     KPI_ICONS.get(key, ""))
     with st.expander(t("more_kpis")):
         rest = [x for x in all_k if x not in main_keys]
         for i in range(0, len(rest), 4):
@@ -1140,7 +1146,7 @@ def page_overview():
             for col, key in zip(cols, rest[i:i + 4]):
                 lbl, val, dl = all_k[key]
                 with col:
-                    kpi_card(lbl, val, dl, t("vs_prev") if dl is not None else "")
+                    kpi_card(lbl, val, dl, t("vs_prev") if dl is not None else "", KPI_ICONS.get(key, ""))
     if np.isnan(k["profit"]):
         st.caption(t("profit_na"))
     st.caption(t("growth_note"))
@@ -1354,15 +1360,15 @@ def page_customers():
         rs = cust.repeat_summary(ct)
         cols = st.columns(5)
         with cols[0]:
-            kpi_card(t("cust_total"), f"{rs['customers']:,}")
+            kpi_card(t("cust_total"), f"{rs['customers']:,}", ic="users")
         with cols[1]:
-            kpi_card(t("cust_repeat"), f"{rs['repeat']:,}")
+            kpi_card(t("cust_repeat"), f"{rs['repeat']:,}", ic="users")
         with cols[2]:
-            kpi_card(t("cust_repeat_rate"), P(rs["repeat_rate"]))
+            kpi_card(t("cust_repeat_rate"), P(rs["repeat_rate"]), ic="percent")
         with cols[3]:
-            kpi_card(t("cust_avg"), M(rs["avg_spend"]))
+            kpi_card(t("cust_avg"), M(rs["avg_spend"]), ic="money")
         with cols[4]:
-            kpi_card(t("cust_top10"), P(rs["top10_share"]))
+            kpi_card(t("cust_top10"), P(rs["top10_share"]), ic="percent")
         c1, c2 = st.columns(2)
         with c1:
             st.subheader(t("cust_top"))

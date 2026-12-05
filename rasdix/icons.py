@@ -22,6 +22,11 @@ _SHAPES = {
     "gear": '<circle cx="12" cy="12" r="3"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/>',
     "db": '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.66 3.13 3 7 3s7-1.34 7-3V6"/><path d="M5 12v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6"/>',
     "sliders": '<path d="M4 7h9"/><circle cx="16.5" cy="7" r="2.3"/><path d="M20 17h-9"/><circle cx="7.5" cy="17" r="2.3"/>',
+    "percent": '<path d="M6 18L18 6"/><circle cx="7.5" cy="7.5" r="2.2"/><circle cx="16.5" cy="16.5" r="2.2"/>',
+    "alert": '<path d="M12 4.5l8.5 15H3.5z"/><path d="M12 10v4"/><path d="M12 17h.01"/>',
+    "trend": '<path d="M4 17l5.5-5.5 3.5 3.5L20 7"/><path d="M15 7h5v5"/>',
+    "calendar": '<rect x="3.5" y="5.5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17"/><path d="M8 3.5v4"/><path d="M16 3.5v4"/>',
+    "pulse": '<path d="M3 12.5h4l2.5-6 4 12 2.5-6h5"/>',
     "arrow": '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
 }
 
