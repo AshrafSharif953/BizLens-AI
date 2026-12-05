@@ -269,7 +269,7 @@ def auth_gate():
         st.session_state["lang"] = pick
         st.rerun()
     st.markdown("#### \U0001f50d Rasdix | \u0631\u0635\u062f\u0643\u0633")
-    st.title(t("auth_title"))
+    page_title(t("auth_title"), PAGE_ICONS.get("auth_title", "chart"))
     st.caption(t("auth_sub"))
     if not accounts.has_users():
         st.info(t("auth_first"))
@@ -403,6 +403,20 @@ def set_dataset(raw: pd.DataFrame, names: list[str], mapping: dict | None = None
     st.session_state["_restore_skipped"] = True   # the user has their own file now
     save_now()
     log("upload", f"{', '.join(names) or '-'} · {len(raw):,}")
+
+
+PAGE_ICONS = {
+    "auth_title": "lock", "prv_title": "eye", "upload_title": "upload", "preview_title": "eye",
+    "clean_title": "clean", "overview_title": "chart", "sales_title": "chart", "products_title": "box",
+    "customers_title": "users", "nav_insights": "chart", "dash_title": "chart", "assistant_title": "ask",
+    "reports_title": "report", "src_title": "db", "settings_title": "sliders", "users_title": "users",
+}
+
+
+def page_title(text: str, ic: str = "chart") -> None:
+    """Page heading with its icon, so every screen opens the same way."""
+    st.markdown(f'<h1 class="bl-h1">{icons.icon(ic, "bl-ic-svg")}<span class="bl-h1-text">{text}</span></h1>',
+                unsafe_allow_html=True)
 
 
 HOME_ICONS = {1: "upload", 2: "clean", 3: "chart", 4: "ask", 5: "report"}
@@ -670,7 +684,7 @@ def five_lines(df):
 
 
 def page_privacy():
-    st.title(t("prv_title"))
+    page_title(t("prv_title"), PAGE_ICONS.get("prv_title", "chart"))
     st.write(t("prv_lead"))
     for key in ("prv_off", "prv_store", "prv_out", "prv_lic"):
         st.markdown(f'<div class="bl-card" style="margin-bottom:8px">{t(key)}</div>', unsafe_allow_html=True)
@@ -723,7 +737,7 @@ def _load_demo(key: str):
 
 
 def page_upload():
-    st.title(t("upload_title"))
+    page_title(t("upload_title"), PAGE_ICONS.get("upload_title", "chart"))
     if not require("upload"):
         return
     st.caption(t("upload_help", mb=loader.MAX_BYTES // (1024 * 1024)))
@@ -806,7 +820,7 @@ def page_upload():
 
 def page_preview():
     currency_notice()
-    st.title(t("preview_title"))
+    page_title(t("preview_title"), PAGE_ICONS.get("preview_title", "chart"))
     if not need_data("preview"):
         return
     df = S("frame_orig")
@@ -878,7 +892,7 @@ def page_data():
 def page_cleaning():
     if not require("clean"):
         return
-    st.title(t("clean_title"))
+    page_title(t("clean_title"), PAGE_ICONS.get("clean_title", "chart"))
     st.caption(t("clean_intro"))
     if not need_data("cleaning"):
         return
@@ -1064,7 +1078,7 @@ def template_overview(kind: str, df: pd.DataFrame, raw: pd.DataFrame):
 
 
 def page_overview():
-    st.title(t("overview_title"))
+    page_title(t("overview_title"), PAGE_ICONS.get("overview_title", "chart"))
     if not need_data():
         return
     currency_notice()
@@ -1162,7 +1176,7 @@ def page_overview():
 
 
 def page_sales():
-    st.title(t("sales_title"))
+    page_title(t("sales_title"), PAGE_ICONS.get("sales_title", "chart"))
     if not need_data() or not _sales_only():
         return
     df, f, prev = filter_bar(frame(), "sf", compare=False)
@@ -1246,7 +1260,7 @@ def page_sales():
 
 
 def page_products():
-    st.title(t("products_title"))
+    page_title(t("products_title"), PAGE_ICONS.get("products_title", "chart"))
     if not need_data() or not _sales_only():
         return
     df, f, _ = filter_bar(frame(), "pf", compare=False)
@@ -1326,7 +1340,7 @@ def page_products():
 
 
 def page_customers():
-    st.title(t("customers_title"))
+    page_title(t("customers_title"), PAGE_ICONS.get("customers_title", "chart"))
     if not need_data() or not _sales_only():
         return
     df, f, _ = filter_bar(frame(), "cf", compare=False)
@@ -1411,7 +1425,7 @@ def page_customers():
 
 
 def page_insights():
-    st.title(t("nav_insights"))
+    page_title(t("nav_insights"), PAGE_ICONS.get("nav_insights", "chart"))
     if not need_data():
         return
     df, f, _ = filter_bar(frame(), "if", compare=False)
@@ -1489,7 +1503,7 @@ def _answer_block(ans: asst.Answer, text: str, key: str):
 
 
 def page_assistant():
-    st.title(t("assistant_title"))
+    page_title(t("assistant_title"), PAGE_ICONS.get("assistant_title", "chart"))
     st.caption(t("assistant_intro"))
     if not need_data():
         return
@@ -1667,7 +1681,7 @@ def debt_section(cur):
 
 def page_shop():
     """Follow-through for any company: the month's target, the cash outlook, the decisions in flight and what is owed."""
-    st.title(t("shop_title"))
+    page_title(t("shop_title"), PAGE_ICONS.get("shop_title", "chart"))
     st.caption(t("shop_intro"))
     if not need_data():
         return
@@ -1735,7 +1749,7 @@ def page_shop():
 
 
 def page_reports():
-    st.title(t("reports_title"))
+    page_title(t("reports_title"), PAGE_ICONS.get("reports_title", "chart"))
     if not require("report"):
         return
     st.caption(t("report_intro"))
@@ -1785,7 +1799,7 @@ def page_reports():
 
 
 def page_sources():
-    st.title(t("src_title"))
+    page_title(t("src_title"), PAGE_ICONS.get("src_title", "chart"))
     st.caption(t("src_intro"))
     if not require("upload"):        # reading a source loads data, so it needs the same right as an upload
         return
@@ -1867,7 +1881,7 @@ def _dash_frame(df: pd.DataFrame, w: dict) -> pd.DataFrame:
 
 
 def page_dashboards():
-    st.title(t("dash_title"))
+    page_title(t("dash_title"), PAGE_ICONS.get("dash_title", "chart"))
     st.caption(t("dash_sub"))
     if not need_data() or not _sales_only():
         return
@@ -1950,7 +1964,7 @@ def page_dashboards():
 
 
 def page_settings():
-    st.title(t("settings_title"))
+    page_title(t("settings_title"), PAGE_ICONS.get("settings_title", "chart"))
     c1, c2, c3 = st.columns(3)
     c1.caption("🌙 " + t("theme_dark") + " (sidebar)")
     c2.text_input(t("currency"), key="currency", help=t("currency_help"))
