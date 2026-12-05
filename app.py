@@ -15,7 +15,7 @@ from rasdix import __version__
 from rasdix import anomaly as anom
 from rasdix import assistant as asst
 from rasdix import charts, cleaning, customers as cust, forecast as fc, i18n, brief, insights, llm, loader, metrics as mt, shop
-from rasdix import accounts, bridge, debt, decisions, fx, health, peak, trust
+from rasdix import accounts, bridge, debt, decisions, fx, health, peak, store, trust
 from rasdix import products as prod
 from rasdix import templates as tpl
 from rasdix import reports, schema, theme
@@ -174,6 +174,56 @@ def require(action: str) -> bool:
     return False
 
 
+def project_user() -> str:
+    """Whose saved work this is: the signed-in name, or one shared project on a fresh clone."""
+    return current_user() or "default"
+
+
+def save_now() -> None:
+    """Keep the work on this machine so a reload does not lose it. Never blocks the page."""
+    if S("frame_orig") is None:
+        return
+    try:
+        store.save_project(project_user(), raw=S("raw"), mapping=S("mapping"), names=S("file_names") or [],
+                           clean=S("clean_frame"), clean_log=S("clean_log") or [],
+                           currency=S("currency"), date_order=S("date_order"))
+        st.session_state["_saved_at"] = store.info(project_user()).get("saved_at")
+        st.session_state.pop("_save_error", None)
+    except ValueError as e:
+        st.session_state["_save_error"] = str(e)
+    except Exception as e:                      # a full disk must not take the page down
+        st.session_state["_save_error"] = str(e)
+
+
+def restore_offer() -> None:
+    """A returning user should not have to find the same file again."""
+    if S("frame_orig") is not None or S("_restore_skipped"):
+        return
+    meta = store.info(project_user())
+    if not meta or meta.get("corrupt"):
+        return
+    c1, c2, c3 = st.columns([4, 1, 1], vertical_alignment="center")
+    with c1:
+        st.markdown(f"**{t('restore_title')}**")
+        st.caption(t("restore_sub", rows=f"{meta.get('rows', 0):,}", when=meta.get("saved_at", "-"),
+                     names=", ".join(meta.get("names") or []) or "-"))
+    if c2.button(t("restore_go"), type="primary", use_container_width=True):
+        data = store.load_project(project_user())
+        if data:
+            st.session_state["date_order"] = data.get("date_order")
+            set_dataset(data["raw"], data.get("names") or [], data.get("mapping") or None)
+            if data.get("clean") is not None:
+                st.session_state["clean_frame"] = data["clean"]
+                st.session_state["clean_log"] = data.get("clean_log") or []
+            if data.get("currency"):
+                st.session_state["currency"] = data["currency"]
+            st.session_state["_restored"] = True
+            st.rerun()
+    if c3.button(t("restore_skip"), use_container_width=True):
+        st.session_state["_restore_skipped"] = True
+        st.rerun()
+
+
 def _sign_out():
     for k in ("user", "raw", "mapping", "frame_orig", "clean_frame", "chat", "currencies", "fx_on"):
         st.session_state[k] = None
@@ -288,6 +338,8 @@ def set_dataset(raw: pd.DataFrame, names: list[str], mapping: dict | None = None
     st.session_state["fx_on"] = False          # a new file starts unconverted
     if len(curmap) > 1:                        # several currencies: start on the one most rows use
         st.session_state["currency"] = max(curmap, key=curmap.get)
+    st.session_state["_restore_skipped"] = True   # the user has their own file now
+    save_now()
 
 
 def _bdi_dir() -> str:
@@ -653,10 +705,12 @@ def page_cleaning():
     if b1.button(t("apply_fix"), type="primary", use_container_width=True):
         st.session_state["clean_frame"] = cleaned
         st.session_state["clean_log"] = log
+        save_now()
         st.success(t("fix_applied"))
     if b2.button(t("undo_fix"), use_container_width=True):
         st.session_state["clean_frame"] = None
         st.session_state["clean_log"] = []
+        save_now()
         st.info(t("fix_reset"))
     b3.download_button(t("download_clean"), reports.build_csv(frame()), "rasdix_cleaned.csv", "text/csv")
 
@@ -1434,10 +1488,25 @@ def page_settings():
         st.caption(t("llm_off"))
     st.subheader(t("privacy_title"))
     st.write(t("privacy_text", mb=loader.MAX_BYTES // (1024 * 1024), rows=f"{loader.MAX_ROWS:,}"))
+    st.subheader(t("saved_title"))
+    meta = store.info(project_user())
+    if not meta or meta.get("corrupt"):
+        st.caption(t("saved_none"))
+    else:
+        st.caption(t("saved_note"))
+        s1, s2, s3 = st.columns([3, 3, 1], vertical_alignment="center")
+        s1.write(t("saved_rows", rows=f"{meta.get('rows', 0):,}", when=meta.get("saved_at", "-")))
+        s2.caption(t("saved_path", path=_iso(meta.get("path", ""))))
+        if s3.button(t("saved_delete"), key="del_project"):
+            store.delete_project(project_user())
+            st.rerun()
+    if S("_save_error"):
+        st.caption(t("saved_err", err=S("_save_error")))
     if st.button(t("clear_data")):
         for k in ("raw", "mapping", "frame_orig", "clean_frame", "rep_pdf", "rep_xlsx", "rep_csv", "upload_sig", "llm_key"):
             st.session_state[k] = None
         st.session_state["chat"] = []
+        store.delete_project(project_user())
         st.cache_data.clear()
         st.success(t("cleared"))
     if allowed("users"):
@@ -1507,6 +1576,11 @@ def main():
             st.caption(f"{t('auth_who')}: **{current_user()}** · {t('role_' + (current_role() or 'viewer'))}")
             st.button(t("auth_signout"), on_click=_sign_out, use_container_width=True)
     st.markdown(theme.css(dark(), rtl()), unsafe_allow_html=True)
+    if S("page", "home") in ("home", "data"):
+        restore_offer()
+    if S("_restored"):
+        st.success(t("restored_ok"))
+        st.session_state["_restored"] = False
     PAGE_FUNCS[S("page", "home")]()
 
 

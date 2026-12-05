@@ -513,3 +513,18 @@ ES.update({
     "users_created": "Cuenta creada.",
     "no_perm": "Tu rol no lo permite. Pídeselo a un administrador.",
 })
+
+ES.update({
+    "restore_title": "Tienes trabajo guardado",
+    "restore_sub": "{names} · {rows} filas · guardado el {when}. Se queda en este equipo.",
+    "restore_go": "Recuperarlo",
+    "restore_skip": "Empezar de cero",
+    "restored_ok": "Tu trabajo guardado ha vuelto.",
+    "saved_title": "Trabajo guardado",
+    "saved_note": "Un proyecto por usuario, guardado en un archivo de este equipo. No se envía nada a ningún sitio.",
+    "saved_none": "Todavía no hay nada guardado. Carga un archivo y se guarda aquí solo.",
+    "saved_rows": "{rows} filas · último guardado {when}",
+    "saved_path": "Archivo: {path}",
+    "saved_delete": "Borrar",
+    "saved_err": "No se pudo guardar: {err}. Tu trabajo sigue en esta sesión.",
+})

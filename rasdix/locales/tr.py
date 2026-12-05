@@ -510,3 +510,18 @@ TR.update({
     "users_created": "Hesap oluşturuldu.",
     "no_perm": "Rolünüz buna izin vermiyor. Bir yöneticiye sorun.",
 })
+
+TR.update({
+    "restore_title": "Kayıtlı çalışmanız var",
+    "restore_sub": "{names} · {rows} satır · {when} kaydedildi. Bu makinede kalır.",
+    "restore_go": "Geri getir",
+    "restore_skip": "Sıfırdan başla",
+    "restored_ok": "Kayıtlı çalışmanız geri geldi.",
+    "saved_title": "Kayıtlı çalışma",
+    "saved_note": "Kullanıcı başına bir proje, bu makinedeki bir dosyada tutulur. Hiçbir yere gönderilmez.",
+    "saved_none": "Henüz kayıt yok. Bir dosya yükleyin, burada kendiliğinden saklanır.",
+    "saved_rows": "{rows} satır · son kayıt {when}",
+    "saved_path": "Dosya: {path}",
+    "saved_delete": "Sil",
+    "saved_err": "Kaydedilemedi: {err}. Çalışmanız bu oturumda duruyor.",
+})

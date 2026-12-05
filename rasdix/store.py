@@ -1,0 +1,116 @@
+"""Saved work: the file you loaded and the cleaning you applied, kept on this machine.
+
+One project per user, so closing the browser tab or restarting the app does not throw the
+work away. Nothing leaves the machine: it is a file next to the app, not a service.
+"""
+from __future__ import annotations
+
+import json
+import os
+import pickle
+import re
+import time
+from pathlib import Path
+
+import pandas as pd
+
+MAX_BYTES = 60 * 1024 * 1024
+FORMAT = 1
+
+
+def _dir() -> Path:
+    env = os.environ.get("RASDIX_PROJECTS")
+    if env:
+        return Path(env)
+    return Path(__file__).resolve().parent.parent / "data" / "projects"
+
+
+def _key(user: str | None) -> str:
+    clean = re.sub(r"[^A-Za-z0-9_.-]+", "_", (user or "default")).strip("._")[:40]
+    return clean or "default"
+
+
+def path_for(user: str | None) -> Path:
+    return _dir() / (_key(user) + ".pickle")
+
+
+def _meta_path(user: str | None) -> Path:
+    return _dir() / (_key(user) + ".json")
+
+
+def _write_private(path: Path, data: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_bytes(data)
+    try:
+        os.chmod(tmp, 0o600)
+    except OSError:
+        pass
+    tmp.replace(path)
+
+
+def save_project(user: str | None, *, raw: pd.DataFrame | None, mapping: dict | None = None,
+                 names: list[str] | None = None, clean: pd.DataFrame | None = None,
+                 clean_log: list | None = None, currency: str | None = None,
+                 date_order: str | None = None) -> Path:
+    """Write the current work. Returns where it went; raises ValueError when it is too big."""
+    if raw is None:
+        raise ValueError("nothing_to_save")
+    blob = pickle.dumps({"format": FORMAT, "raw": raw, "mapping": mapping or {}, "names": list(names or []),
+                         "clean": clean, "clean_log": list(clean_log or []), "currency": currency,
+                         "date_order": date_order}, protocol=4)
+    if len(blob) > MAX_BYTES:
+        raise ValueError("too_big")
+    path = path_for(user)
+    _write_private(path, blob)
+    meta = {"saved_at": time.strftime("%Y-%m-%d %H:%M"), "rows": int(len(raw)), "cols": int(raw.shape[1]),
+            "names": list(names or []), "bytes": len(blob), "cleaned": clean is not None,
+            "clean_rows": int(len(clean)) if clean is not None else None}
+    _write_private(_meta_path(user), json.dumps(meta, ensure_ascii=False).encode("utf-8"))
+    return path
+
+
+def load_project(user: str | None) -> dict | None:
+    """The saved work, or None when there is none or the file cannot be read."""
+    path = path_for(user)
+    if not path.exists():
+        return None
+    try:
+        data = pickle.loads(path.read_bytes())
+    except Exception:
+        return None
+    if not isinstance(data, dict) or not isinstance(data.get("raw"), pd.DataFrame):
+        return None
+    return data
+
+
+def info(user: str | None) -> dict | None:
+    """Cheap summary for the page: no big file read unless the sidecar is missing."""
+    path = path_for(user)
+    if not path.exists():
+        return None
+    try:
+        meta = json.loads(_meta_path(user).read_text(encoding="utf-8"))
+    except Exception:
+        data = load_project(user)
+        if data is None:
+            return {"path": str(path), "corrupt": True}
+        raw = data["raw"]
+        meta = {"saved_at": "-", "rows": int(len(raw)), "cols": int(raw.shape[1]),
+                "names": list(data.get("names") or []), "bytes": path.stat().st_size,
+                "cleaned": data.get("clean") is not None,
+                "clean_rows": int(len(data["clean"])) if data.get("clean") is not None else None}
+    meta["path"] = str(path)
+    return meta
+
+
+def delete_project(user: str | None) -> bool:
+    gone = False
+    for p in (path_for(user), _meta_path(user)):
+        if p.exists():
+            try:
+                p.unlink()
+                gone = True
+            except OSError:
+                pass
+    return gone

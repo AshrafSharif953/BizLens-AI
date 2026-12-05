@@ -604,6 +604,36 @@ AR.update({
     "currency_excluded": "{n} سجل بعملة تانية مستبعدين من الأرقام اللي تحت.",
 })
 
+EN.update({
+    "restore_title": "You have saved work",
+    "restore_sub": "{names} · {rows} rows · saved {when}. It stays on this machine.",
+    "restore_go": "Bring it back",
+    "restore_skip": "Start fresh",
+    "restored_ok": "Your saved work is back.",
+    "saved_title": "Saved work",
+    "saved_note": "One project per user, kept as a file on this machine. Nothing is sent anywhere.",
+    "saved_none": "Nothing saved yet. Load a file and it is kept here automatically.",
+    "saved_rows": "{rows} rows · last saved {when}",
+    "saved_path": "File: {path}",
+    "saved_delete": "Delete",
+    "saved_err": "Could not save: {err}. Your work is still in this session.",
+})
+
+AR.update({
+    "restore_title": "فيه شغل محفوظ ليك",
+    "restore_sub": "{names} · {rows} صف · اتحفظ {when}. محفوظ على الجهاز ده بس.",
+    "restore_go": "رجّعه",
+    "restore_skip": "ابدأ من الأول",
+    "restored_ok": "شغلك المحفوظ رجع.",
+    "saved_title": "الشغل المحفوظ",
+    "saved_note": "مشروع واحد لكل مستخدم، محفوظ في ملف على الجهاز ده. مفيش حاجة بتتبعت لأي مكان.",
+    "saved_none": "مفيش حاجة محفوظة لسه. ارفع ملف وهيتحفظ هنا لوحده.",
+    "saved_rows": "{rows} صف · آخر حفظ {when}",
+    "saved_path": "الملف: {path}",
+    "saved_delete": "امسح",
+    "saved_err": "مش قدرنا نحفظ: {err}. شغلك لسه موجود في الجلسة دي.",
+})
+
 from .locales.es import ES  # noqa: E402
 from .locales.fr import FR  # noqa: E402
 from .locales.tr import TR  # noqa: E402

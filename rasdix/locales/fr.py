@@ -508,3 +508,18 @@ FR.update({
     "users_created": "Compte créé.",
     "no_perm": "Votre rôle ne le permet pas. Demandez à un administrateur.",
 })
+
+FR.update({
+    "restore_title": "Vous avez du travail enregistré",
+    "restore_sub": "{names} · {rows} lignes · enregistré le {when}. Il reste sur cette machine.",
+    "restore_go": "Le reprendre",
+    "restore_skip": "Repartir de zéro",
+    "restored_ok": "Votre travail enregistré est revenu.",
+    "saved_title": "Travail enregistré",
+    "saved_note": "Un projet par utilisateur, gardé dans un fichier sur cette machine. Rien n'est envoyé ailleurs.",
+    "saved_none": "Rien d'enregistré pour l'instant. Importez un fichier et il est gardé ici automatiquement.",
+    "saved_rows": "{rows} lignes · dernier enregistrement {when}",
+    "saved_path": "Fichier : {path}",
+    "saved_delete": "Supprimer",
+    "saved_err": "Enregistrement impossible : {err}. Votre travail reste dans cette session.",
+})
