@@ -57,15 +57,6 @@ a = Analysis(
     excludes=["tkinter", "matplotlib.tests", "pytest", "tests"],
     noarchive=False,
 )
-# build-time guard: fail the build if any rasdix module is not in the archive
-import sys as _sys
-_sys.path.insert(0, os.path.abspath("scripts"))
-from check_bundle import required_modules
-_have = {t[0] for t in a.pure}
-_missing = [m for m in required_modules(os.path.abspath(".")) if m not in _have]
-print(f"rasdix modules in bundle: {len(required_modules(os.path.abspath('.'))) - len(_missing)} of {len(required_modules(os.path.abspath('.')))}")
-if _missing:
-    raise SystemExit("rasdix modules missing from bundle: " + ", ".join(_missing))
 pyz = PYZ(a.pure)
 exe = EXE(
     pyz,
@@ -81,3 +72,15 @@ exe = EXE(
     icon="assets/rasdix.ico" if os.path.exists("assets/rasdix.ico") else None,
 )
 coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="Rasdix")
+
+# build-time guard, run on the finished exe: fail the build if any rasdix module is not inside it
+import sys as _sys
+_sys.path.insert(0, os.path.abspath("scripts"))
+import check_bundle as _cb
+_exe = os.path.join(DISTPATH, "Rasdix", "Rasdix.exe")
+_need = _cb.required_modules(os.path.abspath("."))
+_have = _cb.bundled_modules(_exe)
+_missing = [m for m in _need if m not in _have]
+print(f"rasdix modules in bundle: {len(_need) - len(_missing)} of {len(_need)}")
+if _missing:
+    raise SystemExit("rasdix modules missing from bundle: " + ", ".join(_missing))
