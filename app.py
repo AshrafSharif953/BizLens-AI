@@ -548,7 +548,8 @@ def filter_bar(df: pd.DataFrame, key: str = "flt", compare: bool = True):
                     lo, hi = float(pd.to_numeric(vals, errors="coerce").min()), float(pd.to_numeric(vals, errors="coerce").max())
                     if not np.isfinite(lo) or not np.isfinite(hi) or lo == hi:
                         continue
-                    picked = st.slider(col_label(col), lo, hi, (lo, hi), key=f"{key}_ac_{col}")
+                    picked = st.slider(f"{col_label(col)}  {_iso(f'{lo:,.2f} - {hi:,.2f}')}", lo, hi, (lo, hi),
+                                       key=f"{key}_ac_{col}")
                     made += 1
                     if picked[0] > lo or picked[1] < hi:
                         f.extra[col] = ("range", (picked[0], picked[1]))
