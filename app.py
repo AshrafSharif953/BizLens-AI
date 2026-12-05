@@ -1158,17 +1158,16 @@ def debt_section(cur):
 
 
 def page_shop():
+    """Follow-through for any company: the month's target, the cash outlook, the decisions in flight and what is owed."""
     st.title(t("shop_title"))
     st.caption(t("shop_intro"))
     if not need_data():
         return
     df = frame()
     cur = S("currency", "")
-    st.subheader(t("wa_title"))
-    st.caption(t("wa_sub"))
-    st.code(shop.daily_summary(df, lang(), cur), language=None, wrap_lines=True)
-    st.subheader(t("goal_title"))
     live = df[~df["cancelled"]] if "cancelled" in df else df
+
+    st.subheader(t("goal_title"))
     mrev = float(live[live["date"].dt.to_period("M") == live["date"].max().to_period("M")]["revenue"].sum())
     target = st.number_input(t("goal_input"), min_value=0.0, value=float(round(mrev * 1.1, -3)) or 1000.0, step=1000.0, format="%.0f")
     g = shop.goal_progress(df, target)
@@ -1176,7 +1175,8 @@ def page_shop():
     if g["days_left"] == 0:
         st.write(t("goal_done", got=_iso(M(g["got"])), pct=_iso(f'{g["pct"]:.0f}')))
     else:
-      st.write(t("goal_text", got=_iso(M(g["got"])), pct=_iso(f'{g["pct"]:.0f}'), pace=_iso(M(g["pace"])), left=_iso(g["days_left"]), need=_iso(M(g["need_per_day"]))))
+        st.write(t("goal_text", got=_iso(M(g["got"])), pct=_iso(f'{g["pct"]:.0f}'), pace=_iso(M(g["pace"])), left=_iso(g["days_left"]), need=_iso(M(g["need_per_day"]))))
+
     st.subheader(t("cash_title"))
     fixed = st.number_input(t("cash_fixed"), min_value=0.0, value=0.0, step=1000.0)
     if fixed <= 0:
@@ -1185,31 +1185,44 @@ def page_shop():
         c = shop.cash_outlook(df, fixed)
         st.write(t("cash_text", exp=_iso(M(c["expected"])), lo=_iso(M(c["low"])), hi=_iso(M(c["high"]))))
         st.caption(t("cash_note"))
-    st.subheader(t("stock_title"))
-    sk = shop.stock_tools(df)
-    sk["flag"] = sk["flag"].map(lambda x: t("flag_" + x))
-    tbl(sk[["product", "sold_recent", "days_since_sale", "flag", "reorder_7d"]].head(15), money=())
-    st.caption(t("stock_note"))
-    st.subheader(t("sim_title"))
-    prods = sorted(live["product"].dropna().unique())
-    sp = st.selectbox(t("sim_product"), prods)
-    ch = st.slider(t("sim_change"), -30, 30, 5)
-    sm = shop.price_sim(df, sp, ch)
-    st.write(t("sim_text", vol=_iso(f'{sm["vol_pct"]:+.0f}'), rev=_iso(M(sm["new_rev"] - sm["rev"])), prof=_iso(M(sm["new_profit"] - sm["profit"])) if sm["profit"] == sm["profit"] else "-"))
-    st.caption(t("sim_note"))
-    st.subheader(t("due_title"))
-    ex = shop.expected_today(df)
-    if ex.empty:
-        st.caption(t("due_none"))
-    else:
-        st.caption(t("due_sub"))
-        tbl(ex)
-    scenario_section(df)
-    tracker_section(cur)
-    debt_section(cur)
+
+    tracker_section(cur)                  # decisions taken, owner and deadline, expected against actual
+    debt_section(cur)                     # what is owed to the company
+
+    if "customer_id" in df and live["customer_id"].notna().any():
+        st.subheader(t("due_title"))
+        ex = shop.expected_today(df)
+        if ex.empty:
+            st.caption(t("due_none"))
+        else:
+            st.caption(t("due_sub"))
+            tbl(ex)
+
+    scenario_section(df)                  # what-if on price, volume, cost
+
+    prods = sorted(live["product"].dropna().unique()) if "product" in df else []
+    if prods:
+        st.subheader(t("sim_title"))
+        sp = st.selectbox(t("sim_product"), prods)
+        ch = st.slider(t("sim_change"), -30, 30, 5)
+        sm = shop.price_sim(df, sp, ch)
+        st.write(t("sim_text", vol=_iso(f'{sm["vol_pct"]:+.0f}'), rev=_iso(M(sm["new_rev"] - sm["rev"])),
+                  prof=_iso(M(sm["new_profit"] - sm["profit"])) if sm["profit"] == sm["profit"] else "-"))
+        st.caption(t("sim_note"))
+
+        st.subheader(t("stock_title"))
+        sk = shop.stock_tools(df)
+        sk["flag"] = sk["flag"].map(lambda x: t("flag_" + x))
+        tbl(sk[["product", "sold_recent", "days_since_sale", "flag", "reorder_7d"]].head(15), money=())
+        st.caption(t("stock_note"))
+
     st.subheader(t("days_title"))
     bd = shop.best_days(df, lang())
     st.bar_chart(bd.set_index("day"))
+
+    st.subheader(t("wa_title"))
+    st.caption(t("wa_sub"))
+    st.code(shop.daily_summary(df, lang(), cur), language=None, wrap_lines=True)
 
 
 def page_reports():
