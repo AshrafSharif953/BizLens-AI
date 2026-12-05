@@ -7,7 +7,7 @@ import pandas as pd
 
 CANONICAL = [
     "date", "time", "order_id", "product", "category", "quantity", "price",
-    "revenue", "cost", "profit", "customer", "city", "payment", "status",
+    "revenue", "cost", "profit", "customer", "city", "payment", "status", "currency",
 ]
 REQUIRED_ANY = ["date", "revenue"]  # revenue can be derived from quantity*price
 
@@ -35,6 +35,8 @@ ALIASES = {
              "المدينة", "مدينة", "المحافظة", "المنطقة", "الفرع"],
     "payment": ["payment", "payment method", "payment type", "pay method", "طريقة الدفع", "الدفع", "وسيلة الدفع"],
     "status": ["status", "order status", "state of order", "الحالة", "حالة الطلب"],
+    "currency": ["currency", "currency code", "ccy", "curr", "devise", "moneda", "para birimi", "doviz",
+                 "العملة", "عملة", "نوع العملة", "كود العملة"],
 }
 
 CANCEL_WORDS = {"cancelled", "canceled", "cancel", "returned", "refunded", "void", "failed", "rejected",
@@ -81,7 +83,20 @@ def detect_mapping(df: pd.DataFrame) -> dict[str, str | None]:
         if best is not None:
             mapping[key] = best
             used.add(best)
-    # 3) value sniffing for date
+    # 3) value sniffing: a column full of currency codes or symbols is the currency column
+    if mapping["currency"] is None:
+        for c in cols:
+            if c in used or pd.api.types.is_numeric_dtype(df[c]):
+                continue
+            vals = df[c].dropna().astype("string").str.strip()
+            if vals.empty:
+                continue
+            hits = sum(1 for v in vals.head(200) if _currency_in(str(v)))
+            if hits >= max(3, int(len(vals.head(200)) * 0.6)):
+                mapping["currency"] = c
+                used.add(c)
+                break
+    # 4) value sniffing for date
     if mapping["date"] is None:
         for c in cols:
             if c in used:
@@ -240,7 +255,12 @@ def detect_currency(df: pd.DataFrame) -> str:
 
 
 def _row_currency(df: pd.DataFrame, mapping: dict) -> pd.Series:
-    """The currency written on each row of the money columns ("" when the row says nothing)."""
+    """The currency written on each row: a currency column first, then the money columns ("" when a row says nothing)."""
+    src = mapping.get("currency")
+    if src and src in df.columns:
+        codes = df[src].astype("string").map(lambda v: _currency_in(str(v)) if isinstance(v, str) else "")
+        if codes.ne("").any():
+            return codes.fillna("").astype(object)
     for key in ("revenue", "price", "cost"):
         src = mapping.get(key)
         if not src or src not in df.columns:
@@ -320,7 +340,9 @@ def standardize(df: pd.DataFrame, mapping: dict[str, str | None], dayfirst: bool
         if src is None or src not in df.columns:
             continue
         col = df[src]
-        if key == "date":
+        if key == "currency":
+            out[key] = col.astype("string").map(lambda v: _currency_in(str(v)) if isinstance(v, str) else "").replace({"": pd.NA})
+        elif key == "date":
             out[key] = parse_dates(col, dayfirst)
         elif key == "time":
             out["hour"] = parse_hours(col)

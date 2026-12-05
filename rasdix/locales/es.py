@@ -19,7 +19,7 @@ ES = {
 "merge_files": "Combinar archivos", "files_in_project": "Archivos del proyecto",
 "mapping_title": "Correspondencia de columnas", "mapping_help": "Asignamos sus columnas a los campos estándar. Corrija las que parezcan incorrectas.",
 "not_mapped": "(no está en mi archivo)", "apply_mapping": "Aplicar",
-"f_date": "Fecha", "f_time": "Hora del pedido", "f_order_id": "N.º de pedido", "f_product": "Producto", "f_category": "Categoría", "f_quantity": "Cantidad", "f_price": "Precio unitario",
+"f_date": "Fecha", "f_time": "Hora del pedido", "f_currency": "Moneda", "f_order_id": "N.º de pedido", "f_product": "Producto", "f_category": "Categoría", "f_quantity": "Cantidad", "f_price": "Precio unitario",
 "f_revenue": "Ingresos", "f_cost": "Coste", "f_profit": "Beneficio", "f_customer": "Cliente", "f_city": "Ciudad", "f_payment": "Método de pago", "f_status": "Estado",
 "needs_data": "Suba un archivo o cargue primero los datos de demostración.", "go_to_upload": "Ir a Subir",
 "preview_title": "Vista de datos", "rows": "Filas", "columns": "Columnas", "date_range": "Rango de fechas",
