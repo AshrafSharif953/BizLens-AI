@@ -19,7 +19,7 @@ TR = {
 "merge_files": "Dosyaları birleştir", "files_in_project": "Projedeki dosyalar",
 "mapping_title": "Sütun eşleştirme", "mapping_help": "Sütunlarınızı standart alanlarla eşleştirdik. Yanlış görünenleri düzeltin.",
 "not_mapped": "(dosyamda yok)", "apply_mapping": "Uygula",
-"f_date": "Tarih", "f_order_id": "Sipariş no", "f_product": "Ürün", "f_category": "Kategori", "f_quantity": "Adet", "f_price": "Birim fiyat",
+"f_date": "Tarih", "f_time": "Sipariş saati", "f_order_id": "Sipariş no", "f_product": "Ürün", "f_category": "Kategori", "f_quantity": "Adet", "f_price": "Birim fiyat",
 "f_revenue": "Gelir", "f_cost": "Maliyet", "f_profit": "Kâr", "f_customer": "Müşteri", "f_city": "Şehir", "f_payment": "Ödeme yöntemi", "f_status": "Durum",
 "needs_data": "Önce bir dosya yükleyin veya demo verisini açın.", "go_to_upload": "Yüklemeye git",
 "preview_title": "Veri önizleme", "rows": "Satır", "columns": "Sütun", "date_range": "Tarih aralığı",

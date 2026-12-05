@@ -58,6 +58,32 @@ def bridge(df: pd.DataFrame) -> dict | None:
     return out
 
 
+def alt_dim(df: pd.DataFrame, b: dict | None) -> tuple[str, str, float] | None:
+    """When no single product explains the move, name the group that did: (dimension, name, amount)."""
+    if not b or "month" not in df or df.empty:
+        return None
+    live = _live(df)
+    months = live["month"].dt.to_period("M").astype(str)
+    prev, cur = live[months == b["prev"]], live[months == b["cur"]]
+    if prev.empty or cur.empty:
+        return None
+    for dim in ("category", "city", "payment"):
+        if dim not in live or live[dim].dropna().empty:
+            continue
+        a = prev.groupby(dim)["revenue"].sum()
+        c = cur.groupby(dim)["revenue"].sum()
+        idx = a.index.union(c.index)
+        d = (c.reindex(idx, fill_value=0) - a.reindex(idx, fill_value=0))
+        d = d[d.abs() > 0]
+        if d.empty:
+            continue
+        name = str(d.abs().idxmax()).strip()
+        if not name or name.lower() in ("nan", "none", "<na>"):
+            continue
+        return dim, name, float(d[name])
+    return None
+
+
 def scenario(df: pd.DataFrame, price_pct: float = 0, volume_pct: float = 0, cost_pct: float = 0, fixed_pct: float = 0, fixed_costs: float = 0.0) -> dict:
     """What-if on the last 30 days: monthly revenue, cost and profit after the changes."""
     live = _live(df)

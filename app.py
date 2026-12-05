@@ -1115,8 +1115,19 @@ def hero_line(df):
     key = "hero_up" if pct > 1 else ("hero_down" if pct < -1 else "hero_flat")
     parts = [t(key, pct=_iso(f"{abs(pct):.1f}%"), cur=_iso(b["cur"]))]
     side = b["top_down"] if pct < 0 else b["top_up"]
-    if side:
-        parts.append(t("hero_cause", name="\u2068" + side[0][0] + "\u2069", v=_iso(M(abs(side[0][1])))))
+    name = str(side[0][0]).strip() if side else ""
+    if name and name.lower() not in ("nan", "none", "<na>", "nat"):
+        parts.append(t("hero_cause", name="\u2068" + name + "\u2069", v=_iso(M(abs(side[0][1])))))
+    else:
+        # no single product explains the move: name another group that did, then the biggest step of the change,
+        # so the reason slot is never left blank
+        alt = bridge.alt_dim(df, b)
+        steps = [(k, v) for k, v in (("br_volume", b["volume"]), ("br_price", b["price"]), ("br_new", b["new"]), ("br_lost", b["lost"])) if abs(v) > 0]
+        if alt:
+            parts.append(t("hero_cause", name="\u2068" + alt[1] + "\u2069", v=_iso(M(abs(alt[2])))))
+        elif steps:
+            k, v = max(steps, key=lambda kv: abs(kv[1]))
+            parts.append(t("hero_cause", name="\u2068" + t(k) + "\u2069", v=_iso(M(abs(v)))))
     t_ = prod.product_table(df)
     if not t_.empty and "profit" in t_:
         n = len(prod.losing_money(t_))
