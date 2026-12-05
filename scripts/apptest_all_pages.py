@@ -5,7 +5,7 @@ from pathlib import Path
 from streamlit.testing.v1 import AppTest
 
 APP = str(Path(__file__).resolve().parents[1] / "app.py")
-PAGES = ["home", "data", "upload", "preview", "cleaning", "overview", "sales", "products", "customers", "insights", "assistant", "shop", "reports", "sources", "settings"]
+PAGES = ["home", "data", "upload", "preview", "cleaning", "overview", "sales", "products", "customers", "insights", "compare", "assistant", "shop", "reports", "sources", "settings"]
 bad = 0
 for lang in sys.argv[1:] or ["ar"]:
     os.environ["RASDIX_LANG"] = lang
