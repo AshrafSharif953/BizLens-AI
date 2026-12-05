@@ -15,7 +15,7 @@ from rasdix import __version__
 from rasdix import anomaly as anom
 from rasdix import assistant as asst
 from rasdix import charts, cleaning, customers as cust, forecast as fc, i18n, brief, insights, llm, loader, metrics as mt, shop
-from rasdix import accounts, bridge, debt, decisions, fx, health, peak, sources, store, trust
+from rasdix import accounts, audit, bridge, debt, decisions, fx, health, peak, sources, store, trust
 from rasdix import products as prod
 from rasdix import templates as tpl
 from rasdix import reports, schema, theme
@@ -179,6 +179,16 @@ def project_user() -> str:
     return current_user() or "default"
 
 
+def log(action: str, detail: str = "") -> None:
+    """Write one line in the local change log. Never gets in the way of the page."""
+    audit.record(action, project_user(), detail)
+
+
+def _act_label(action) -> str:
+    key = "act_" + str(action or "")
+    return t(key) if key in i18n.STRINGS.get(lang(), {}) else str(action or "")
+
+
 def save_now() -> None:
     """Keep the work on this machine so a reload does not lose it. Never blocks the page."""
     if S("frame_orig") is None:
@@ -225,6 +235,7 @@ def restore_offer() -> None:
 
 
 def _sign_out():
+    log("sign_out")
     for k in ("user", "raw", "mapping", "frame_orig", "clean_frame", "chat", "currencies", "fx_on"):
         st.session_state[k] = None
     st.session_state["page"] = "home"
@@ -254,6 +265,8 @@ def auth_gate():
                 try:
                     accounts.create_user(name, pw, role)
                     st.session_state["user"] = name.strip()
+                    log("user_add", f"{name.strip()} · {role}")
+                    log("sign_in")
                     st.rerun()
                 except ValueError as e:
                     st.error(t("auth_err_" + str(e)))
@@ -265,6 +278,7 @@ def auth_gate():
             u = accounts.check_password(name, pw)
             if u:
                 st.session_state["user"] = u.name
+                log("sign_in")
                 st.rerun()
             st.error(t("auth_bad"))
 
@@ -279,7 +293,6 @@ def users_panel():
     for rec in accounts.users():
         c1, c2, c3 = st.columns([3, 2, 1], vertical_alignment="center")
         c1.write(f"**{rec['name']}**")
-        c2.write(t("role_" + rec["role"]))
         if rec["name"] == current_user():
             c2.write(t("role_" + rec["role"]))
             c3.caption(t("users_you"))
@@ -289,10 +302,12 @@ def users_panel():
                                 format_func=lambda r: t("role_" + r))
         if new_role != rec["role"]:
             accounts.set_role(rec["name"], new_role)
+            log("role_change", f"{rec['name']}: {rec['role']} -> {new_role}")
             st.rerun()
         if c3.button(t("users_delete"), key=f"del_{rec['name']}"):
             try:
                 accounts.delete_user(rec["name"])
+                log("user_delete", rec["name"])
                 st.rerun()
             except ValueError as e:
                 st.error(t("auth_err_" + str(e)))
@@ -304,6 +319,7 @@ def users_panel():
             if st.form_submit_button(t("users_create"), type="primary"):
                 try:
                     accounts.create_user(n, p, r)
+                    log("user_add", f"{n.strip()} · {r}")
                     st.success(t("users_created"))
                 except ValueError as e:
                     st.error(t("auth_err_" + str(e)))
@@ -340,6 +356,7 @@ def set_dataset(raw: pd.DataFrame, names: list[str], mapping: dict | None = None
         st.session_state["currency"] = max(curmap, key=curmap.get)
     st.session_state["_restore_skipped"] = True   # the user has their own file now
     save_now()
+    log("upload", f"{', '.join(names) or '-'} · {len(raw):,}")
 
 
 def _bdi_dir() -> str:
@@ -706,11 +723,13 @@ def page_cleaning():
         st.session_state["clean_frame"] = cleaned
         st.session_state["clean_log"] = log
         save_now()
+        audit.record("clean", project_user(), f"{len(log)} · {len(cleaned):,}")
         st.success(t("fix_applied"))
     if b2.button(t("undo_fix"), use_container_width=True):
         st.session_state["clean_frame"] = None
         st.session_state["clean_log"] = []
         save_now()
+        audit.record("undo_clean", project_user())      # log() is shadowed here by the cleaning log list
         st.info(t("fix_reset"))
     b3.download_button(t("download_clean"), reports.build_csv(frame()), "rasdix_cleaned.csv", "text/csv")
 
@@ -1443,11 +1462,14 @@ def page_reports():
     if b1.button(t("gen_pdf"), type="primary", use_container_width=True):
         with st.spinner(t("creating")):
             st.session_state["rep_pdf"] = reports.build_pdf(df, rl, cur, biz, mask, period)
+            log("export_pdf", f"{len(df):,} · {rl}")
     if b2.button(t("gen_xlsx"), use_container_width=True):
         with st.spinner(t("creating")):
             st.session_state["rep_xlsx"] = reports.build_excel(df, rl, cur, mask)
+            log("export_xlsx", f"{len(df):,} · {rl}")
     if b3.button(t("gen_csv"), use_container_width=True):
         st.session_state["rep_csv"] = reports.build_csv(df, mask)
+        log("export_csv", f"{len(df):,}")
     if st.button(t("gen_brief"), use_container_width=True):
         with st.spinner(t("creating")):
             st.session_state["rep_brief"] = brief.build_brief(df, rl, cur, biz)
@@ -1493,10 +1515,12 @@ def page_sources():
                 if df is not None:
                     set_dataset(df, [rec.get("label") or Path(rec["path"]).name], None)
                     st.session_state["_src_loaded"] = f"{len(df):,}"
+                    log("source_read", f"{rec.get('label') or rec.get('path')} · {len(df):,}")
                     st.rerun()
                 else:
                     st.session_state["_src_error"] = err or "read_error"
             if c4.button(t("src_delete"), key=f"del_src_{rec['id']}", use_container_width=True):
+                log("source_remove", rec.get("label") or rec.get("path", ""))
                 sources.remove(rec["id"])
                 st.rerun()
     else:
@@ -1515,7 +1539,8 @@ def page_sources():
         label = st.text_input(t("src_label"))
         if st.form_submit_button(t("src_save"), type="primary"):
             try:
-                sources.add(kind, path, query or None, label)
+                rec = sources.add(kind, path, query or None, label)
+                log("source_add", f"{rec['kind']} · {rec['label']}")
                 st.success(t("src_added"))
                 st.rerun()
             except ValueError as e:
@@ -1557,6 +1582,7 @@ def page_settings():
         s2.caption(t("saved_path", path=_iso(meta.get("path", ""))))
         if s3.button(t("saved_delete"), key="del_project"):
             store.delete_project(project_user())
+            log("saved_delete")
             st.rerun()
     if S("_save_error"):
         st.caption(t("saved_err", err=S("_save_error")))
@@ -1565,10 +1591,26 @@ def page_settings():
             st.session_state[k] = None
         st.session_state["chat"] = []
         store.delete_project(project_user())
+        log("clear_session")
         st.cache_data.clear()
         st.success(t("cleared"))
     if allowed("users"):
         users_panel()
+        st.subheader(t("audit_title"))
+        st.caption(t("audit_note"))
+        rows = audit.events(15)
+        if rows:
+            table = pd.DataFrame([{t("audit_time"): r.get("ts", ""), t("audit_user"): r.get("user", ""),
+                                   t("audit_action"): _act_label(r.get("action")),
+                                   t("audit_detail"): r.get("detail", "")} for r in rows])
+            st.dataframe(table, use_container_width=True, hide_index=True)
+            e1, e2 = st.columns([1, 1])
+            e1.download_button(t("audit_download"), audit.as_csv(), "rasdix_audit.csv", "text/csv", use_container_width=True)
+            if e2.button(t("audit_clear"), use_container_width=True):
+                audit.clear()
+                st.rerun()
+        else:
+            st.caption(t("audit_none"))
     st.caption(t("about"))
 
 

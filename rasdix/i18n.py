@@ -716,6 +716,62 @@ AR.update({
     "src_err_read_error": "مش قادرين نقرا المصدر ده.",
 })
 
+EN.update({
+    "audit_title": "Change log",
+    "audit_note": "A plain text file on this machine. Whoever can read the file can read the log, and it is not tamper-proof.",
+    "audit_none": "Nothing logged yet.",
+    "audit_time": "Time",
+    "audit_user": "User",
+    "audit_action": "Action",
+    "audit_detail": "Detail",
+    "audit_download": "Download the log",
+    "audit_clear": "Clear the log",
+    "act_sign_in": "signed in",
+    "act_sign_out": "signed out",
+    "act_upload": "loaded data",
+    "act_clean": "applied cleaning",
+    "act_undo_clean": "undid cleaning",
+    "act_export_pdf": "exported a PDF",
+    "act_export_xlsx": "exported Excel",
+    "act_export_csv": "exported CSV",
+    "act_source_add": "connected a source",
+    "act_source_read": "read a source",
+    "act_source_remove": "removed a source",
+    "act_user_add": "added a user",
+    "act_user_delete": "removed a user",
+    "act_role_change": "changed a role",
+    "act_clear_session": "cleared the session",
+    "act_saved_delete": "deleted the saved work",
+})
+
+AR.update({
+    "audit_title": "سجل التغييرات",
+    "audit_note": "ملف نصي على الجهاز ده. أي حد يقدر يقرا الملف يقدر يقرا السجل، وهو مش محصّن ضد التعديل.",
+    "audit_none": "مفيش أحداث متسجلة لسه.",
+    "audit_time": "الوقت",
+    "audit_user": "المستخدم",
+    "audit_action": "الإجراء",
+    "audit_detail": "التفاصيل",
+    "audit_download": "حمّل السجل",
+    "audit_clear": "امسح السجل",
+    "act_sign_in": "دخل",
+    "act_sign_out": "خرج",
+    "act_upload": "حمّل بيانات",
+    "act_clean": "طبّق التنظيف",
+    "act_undo_clean": "رجّع التنظيف",
+    "act_export_pdf": "صدّر PDF",
+    "act_export_xlsx": "صدّر Excel",
+    "act_export_csv": "صدّر CSV",
+    "act_source_add": "وصّل مصدر",
+    "act_source_read": "قرا مصدر",
+    "act_source_remove": "شال مصدر",
+    "act_user_add": "ضاف مستخدم",
+    "act_user_delete": "شال مستخدم",
+    "act_role_change": "غيّر صلاحية",
+    "act_clear_session": "مسح الجلسة",
+    "act_saved_delete": "مسح الشغل المحفوظ",
+})
+
 from .locales.es import ES  # noqa: E402
 from .locales.fr import FR  # noqa: E402
 from .locales.tr import TR  # noqa: E402
