@@ -1044,6 +1044,16 @@ AR.update({
     'c_order_time': 'وقت الطلب',
 })
 
+EN.update({
+    'choose_options': 'Choose from the list',
+    'c_order_id': 'Order code',
+})
+
+AR.update({
+    'choose_options': 'اختار من القايمة',
+    'c_order_id': 'كود الطلب',
+})
+
 LANG_NAMES = {"ar": "العربية", "en": "English", "fr": "Français", "es": "Español", "tr": "Türkçe"}
 
 

@@ -731,3 +731,8 @@ ES.update({
     'c_customer_id': 'Código de cliente',
     'c_order_time': 'Hora del pedido',
 })
+
+ES.update({
+    'choose_options': 'Elegir de la lista',
+    'c_order_id': 'Código de pedido',
+})

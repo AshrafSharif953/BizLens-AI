@@ -522,13 +522,15 @@ def filter_bar(df: pd.DataFrame, key: str = "flt", compare: bool = True):
             if col in df and df[col].notna().any():
                 opts = sorted(df[col].dropna().astype(str).unique().tolist())
                 with cols[i]:
-                    setattr(f, attr, st.multiselect(t(label), opts, key=f"{key}_{col}"))
+                    setattr(f, attr, st.multiselect(t(label), opts, key=f"{key}_{col}",
+                                                     placeholder=t("choose_options")))
         with st.expander(t("any_col_filters"), expanded=False):
             st.caption(t("any_col_hint"))
             skip = {"date", "cancelled", "product", "city", "payment", "category", "month"}
             alias = {"hour": "c_hour", "price": "c_price", "cost": "c_cost", "status": "c_status",
                      "customer_id": "c_customer_id", "order_time": "c_order_time", "unit_price": "c_price",
-                     "unit_cost": "c_cost", "total": "c_revenue", "amount": "c_revenue"}
+                     "unit_cost": "c_cost", "total": "c_revenue", "amount": "c_revenue",
+                     "order_id": "c_order_id", "id": "c_order_id"}
 
             def col_label(col: str) -> str:
                 key = alias.get(col, f"c_{col}")
@@ -552,7 +554,8 @@ def filter_bar(df: pd.DataFrame, key: str = "flt", compare: bool = True):
                         f.extra[col] = ("range", (picked[0], picked[1]))
                 elif vals.astype(str).nunique() <= 40:
                     opts = sorted(vals.astype(str).unique().tolist())
-                    picked = st.multiselect(col_label(col), opts, key=f"{key}_ac_{col}")
+                    picked = st.multiselect(col_label(col), opts, key=f"{key}_ac_{col}",
+                                            placeholder=t("choose_options"))
                     made += 1
                     if picked:
                         f.extra[col] = ("in", picked)
@@ -1265,7 +1268,8 @@ def page_products():
         with cc2:
             tbl(cg, money=("revenue", "profit"))
     st.subheader(t("compare_products"))
-    pick = st.multiselect(t("compare_pick"), pt["product"].tolist(), max_selections=2, key="cmp_prod")
+    pick = st.multiselect(t("compare_pick"), pt["product"].tolist(), max_selections=2, key="cmp_prod",
+                          placeholder=t("choose_options"))
     if len(pick) == 2:
         tbl(pt[pt["product"].isin(pick)], money=("revenue", "profit", "avg_price", "avg_unit_cost"))
     st.subheader(t("price_vs_cost"))

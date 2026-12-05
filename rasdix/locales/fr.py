@@ -726,3 +726,8 @@ FR.update({
     'c_customer_id': 'Code client',
     'c_order_time': 'Heure de commande',
 })
+
+FR.update({
+    'choose_options': 'Choisir dans la liste',
+    'c_order_id': 'Code commande',
+})

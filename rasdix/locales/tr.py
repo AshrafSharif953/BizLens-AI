@@ -728,3 +728,8 @@ TR.update({
     'c_customer_id': 'Müşteri kodu',
     'c_order_time': 'Sipariş saati',
 })
+
+TR.update({
+    'choose_options': 'Listeden seç',
+    'c_order_id': 'Sipariş kodu',
+})
