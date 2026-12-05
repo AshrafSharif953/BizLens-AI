@@ -994,6 +994,16 @@ EN.update({
 AR.update({
 })
 
+EN.update({
+    'c_date': 'Date',
+    'c_order_no': 'Order',
+})
+
+AR.update({
+    'c_date': 'التاريخ',
+    'c_order_no': 'الطلب',
+})
+
 LANG_NAMES = {"ar": "العربية", "en": "English", "fr": "Français", "es": "Español", "tr": "Türkçe"}
 
 

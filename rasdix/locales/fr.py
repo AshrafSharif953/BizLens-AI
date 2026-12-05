@@ -701,3 +701,8 @@ FR.update({
 
 FR.update({
 })
+
+FR.update({
+    'c_date': 'Date',
+    'c_order_no': 'Commande',
+})

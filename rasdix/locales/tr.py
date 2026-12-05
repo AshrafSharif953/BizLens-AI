@@ -703,3 +703,8 @@ TR.update({
 
 TR.update({
 })
+
+TR.update({
+    'c_date': 'Tarih',
+    'c_order_no': 'Sipariş',
+})

@@ -459,11 +459,24 @@ def product_panel(df, names, clicked=None):
         kpi_card(t("c_quantity"), f"{p['quantity'].sum():,.0f}" if "quantity" in p else "-")
     ts = p.set_index("date")["revenue"].resample("MS").sum()
     if len(ts) > 1:
-        st.line_chart(ts)
+        tdf = pd.DataFrame({"period": ts.index, "revenue": ts.values})
+        chart(charts.trend(tdf, "revenue", "", dark(), rtl(),
+                           labels=[i18n.month_label(x, lang()) for x in tdf["period"]]), f"prod_trend_{name}")
     cols = [c for c in ("date", "order_id", "customer", "city", "quantity", "revenue", "profit") if c in p.columns]
     rows = p[cols].copy()
     st.caption(t("drill_note", n=f"{len(rows):,}"))
-    st.dataframe(rows.head(200), hide_index=True, use_container_width=True)
+    heads = {"date": t("c_date"), "order_id": t("c_order_no"), "customer": t("c_customer"), "city": t("c_city"),
+             "quantity": t("c_quantity"), "revenue": t("c_revenue"), "profit": t("c_profit")}
+    view = rows.copy()
+    if "date" in view:
+        view["date"] = pd.to_datetime(view["date"]).dt.strftime("%d/%m/%Y")
+    for mc in ("revenue", "profit"):
+        if mc in view:
+            view[mc] = view[mc].map(lambda v: f"{v:,.2f}" if pd.notna(v) else "")
+    view = view.rename(columns=heads)
+    if rtl():
+        view = view[view.columns[::-1]]
+    st.dataframe(view.head(200), hide_index=True, use_container_width=True)
     st.download_button(t("drill_dl"), data=rows.to_csv(index=False).encode("utf-8-sig"),
                        file_name=f"rasdix_product_{name}.csv".replace(" ", "_"), mime="text/csv",
                        key=f"dl_prod_{name}")

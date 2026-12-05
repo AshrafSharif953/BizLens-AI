@@ -706,3 +706,8 @@ ES.update({
 
 ES.update({
 })
+
+ES.update({
+    'c_date': 'Fecha',
+    'c_order_no': 'Pedido',
+})
