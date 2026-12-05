@@ -27,6 +27,18 @@ def _style(fig: go.Figure, dark: bool, height: int = 340, rtl: bool = False) -> 
     return fig
 
 
+def _thin(vals: list, labels: list, max_ticks: int = 7) -> tuple[list, list]:
+    """Keep the axis readable on a phone: at most max_ticks labels, always including the last month."""
+    n = len(vals)
+    if n <= max_ticks:
+        return vals, labels
+    step = -(-n // max_ticks)          # ceil division
+    keep = list(range(0, n, step))
+    if (n - 1) - keep[-1] >= step:          # add the last month only if it will not crowd its neighbour
+        keep.append(n - 1)
+    return [vals[i] for i in keep], [labels[i] for i in keep]
+
+
 def trend(ts: pd.DataFrame, value: str, title: str, dark=False, rtl=False, compare: pd.DataFrame | None = None,
           cmp_label: str = "", labels: list[str] | None = None, tickvals: list | None = None) -> go.Figure:
     fig = go.Figure()
@@ -41,15 +53,18 @@ def trend(ts: pd.DataFrame, value: str, title: str, dark=False, rtl=False, compa
     fig.update_xaxes(tickformat=",.0f")     # horizontal bars carry the value on x: same rule there
     two_line = False
     if labels and tickvals and len(labels) == len(tickvals):
-        fig.update_xaxes(tickvals=list(tickvals), ticktext=list(labels), tickangle=0, automargin=True)
+        v, l = _thin(list(tickvals), list(labels))
+        fig.update_xaxes(tickvals=v, ticktext=l, tickangle=0, automargin=True)
         two_line = True
     elif labels is not None and len(labels) == len(ts):
-        fig.update_xaxes(tickvals=list(ts["period"]), ticktext=list(labels), tickangle=0, automargin=True)
+        v, l = _thin(list(ts["period"]), list(labels))
+        fig.update_xaxes(tickvals=v, ticktext=l, tickangle=0, automargin=True)
         two_line = True
     out = _style(fig, dark, 340, rtl)
     if two_line:
         # a month on two lines needs the room; _style's own bottom margin cuts the second line off
-        out.update_layout(margin=dict(l=10, r=10, t=44, b=44))
+        # automargin only grows the bottom margin; the first and last month still get cut at the sides
+        out.update_layout(margin=dict(l=30, r=30, t=44, b=44))
     return out
 
 
