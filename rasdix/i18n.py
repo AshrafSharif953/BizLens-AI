@@ -924,6 +924,24 @@ AR.update({
     'cust_top10': 'حصة أكبر 10 عملاء من الإيراد',
 })
 
+EN.update({
+    'fl_title': 'The situation in 5 lines',
+    'fl_rev': 'Revenue: {rev} in {month} ({pct} vs the month before)',
+    'fl_profit': 'Profit: {profit} · margin {margin}',
+    'fl_gain': 'Biggest gain: {name} {v}',
+    'fl_loss': 'Biggest drop: {name} {v}',
+    'fl_do': 'This week: {action}',
+})
+
+AR.update({
+    'fl_title': 'الوضع في 5 سطور',
+    'fl_rev': 'الإيراد: {rev} في {month} ({pct} عن الشهر اللي قبله)',
+    'fl_profit': 'الربح: {profit} · الهامش {margin}',
+    'fl_gain': 'أكبر مكسب: {name} {v}',
+    'fl_loss': 'أكبر نزول: {name} {v}',
+    'fl_do': 'الأسبوع ده: {action}',
+})
+
 LANG_NAMES = {"ar": "العربية", "en": "English", "fr": "Français", "es": "Español", "tr": "Türkçe"}
 
 

@@ -666,3 +666,12 @@ FR.update({
 FR.update({
     'cust_top10': 'Part des 10 plus gros clients',
 })
+
+FR.update({
+    'fl_title': 'La situation en 5 lignes',
+    'fl_rev': "Chiffre d'affaires : {rev} en {month} ({pct} par rapport au mois précédent)",
+    'fl_profit': 'Bénéfice : {profit} · marge {margin}',
+    'fl_gain': 'Plus forte hausse : {name} {v}',
+    'fl_loss': 'Plus forte baisse : {name} {v}',
+    'fl_do': 'Cette semaine : {action}',
+})

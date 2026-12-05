@@ -668,3 +668,12 @@ TR.update({
 TR.update({
     'cust_top10': 'En büyük 10 müşterinin payı',
 })
+
+TR.update({
+    'fl_title': 'Durum 5 satırda',
+    'fl_rev': 'Ciro: {month} ayında {rev} (önceki aya göre {pct})',
+    'fl_profit': 'Kâr: {profit} · marj {margin}',
+    'fl_gain': 'En büyük artış: {name} {v}',
+    'fl_loss': 'En büyük düşüş: {name} {v}',
+    'fl_do': 'Bu hafta: {action}',
+})

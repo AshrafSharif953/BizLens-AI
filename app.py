@@ -516,11 +516,52 @@ def guide_box() -> None:
             st.markdown(path.read_text(encoding="utf-8").split("\n", 2)[2] if path.read_text(encoding="utf-8").startswith("#") else path.read_text(encoding="utf-8"))
 
 
+def five_lines(df):
+    """The whole month in five sentences: what earned, what it cost, the best and worst mover, and the one thing to do."""
+    if df is None or len(df) == 0:
+        return
+    k = mt.kpis(df)
+    b = bridge.bridge(df)
+    rows = []
+    if b:
+        pct = mt.growth(float(b["cur_rev"]), float(b["prev_rev"]))
+        rows.append(t("fl_rev", rev=_iso(M(b["cur_rev"])), month=_iso(i18n.month_label(b["cur"], lang())), pct=_iso(P(pct))))
+    elif not np.isnan(k["revenue"]):
+        rows.append(t("fl_rev", rev=_iso(M(k["revenue"])), month="-", pct="-"))
+    if b and "profit" in df:
+        cur_p = pd.Timestamp(b["cur"]).to_period("M")
+        m = df[df["date"].dt.to_period("M") == cur_p]
+        if "cancelled" in m:
+            m = m[~m["cancelled"]]
+        mrev, mprof = float(m["revenue"].sum()), float(m["profit"].sum())
+        if mrev:
+            rows.append(t("fl_profit", profit=_iso(M(mprof)), margin=_iso(P(mprof / mrev * 100))))
+    elif not np.isnan(k.get("profit", float("nan"))):
+        rows.append(t("fl_profit", profit=_iso(M(k["profit"])), margin=_iso(P(k["margin"]))))
+    if b and b.get("top_up"):
+        name, v = b["top_up"][0]
+        rows.append(t("fl_gain", name="\u2068" + str(name) + "\u2069", v=_iso(M(abs(v)))))
+    if b and b.get("top_down"):
+        name, v = b["top_down"][0]
+        rows.append(t("fl_loss", name="\u2068" + str(name) + "\u2069", v=_iso(M(abs(v)))))
+    top = decisions.rank(df, S("raw"), 1)
+    if top:
+        rows.append(t("fl_do", action=i18n.render_decision(lang(), top[0], S("currency", ""))))
+    if not rows:
+        return
+    body = "".join(f'<div style="margin:4px 0"><span style="color:#2563EB;font-weight:800">{i}.</span> {r}</div>'
+                   for i, r in enumerate(rows, 1))
+    st.markdown(f'<div class="bl-card" style="border-inline-start:6px solid #2563EB">'
+                f'<div class="lbl" style="font-weight:800;margin-bottom:6px">{t("fl_title")}</div>{body}</div>',
+                unsafe_allow_html=True)
+
+
 def page_home():
     st.markdown(f'<div class="bl-hero"><h1>Rasdix | رصدكس</h1><p style="font-size:1.25rem;font-weight:700;margin-bottom:6px">{t("tagline")}</p>'
                 f'<p>{t("hero_sub")}</p></div>', unsafe_allow_html=True)
     if frame() is not None:
         hero_line(frame())
+        five_lines(frame())
         c1, c2, _ = st.columns([1, 1, 2])
         c1.button(t("home_continue"), on_click=go, args=("overview",), type="primary", use_container_width=True)
         c2.button(t("go_upload"), on_click=go, args=("upload",), use_container_width=True)

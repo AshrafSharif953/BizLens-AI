@@ -671,3 +671,12 @@ ES.update({
 ES.update({
     'cust_top10': 'Cuota de los 10 clientes principales',
 })
+
+ES.update({
+    'fl_title': 'La situación en 5 líneas',
+    'fl_rev': 'Ventas: {rev} en {month} ({pct} frente al mes anterior)',
+    'fl_profit': 'Beneficio: {profit} · margen {margin}',
+    'fl_gain': 'Mayor subida: {name} {v}',
+    'fl_loss': 'Mayor bajada: {name} {v}',
+    'fl_do': 'Esta semana: {action}',
+})
