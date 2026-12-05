@@ -17,7 +17,7 @@ EN = {
     "tk_title": "Decision tracker", "tk_sub": "Write each decision, who owns it, the deadline and what you expect to gain. Fill the real result next month.", "tk_decision": "Decision",
     "tk_owner": "Owner", "tk_deadline": "Deadline", "tk_expected": "Expected gain", "tk_actual": "Actual gain", "tk_status": "Status", "tk_open": "open", "tk_done": "done",
     "tk_summary": "{n} decisions, {done} done, {late} late. Expected gain {exp}, actual gain {act}.", "tk_dl": "Download as CSV", "tk_empty": "Add a row to start.",
-    "hero_up": "Revenue rose {pct} in {cur}.", "hero_down": "Revenue fell {pct} in {cur}.", "hero_flat": "Revenue was flat in {cur}.", "hero_cause": "Main reason: {name} ({v}).", "hero_loss": "{n} product(s) are losing money.",
+    "hero_up": "Revenue rose {pct} in {cur}.", "hero_down": "Revenue fell {pct} in {cur}.", "hero_flat": "Revenue was flat in {cur}.", "hero_cause": "Main reason: {name} — {v}.", "hero_loss": "{n} product(s) are losing money.",
     "kind_line": "This file looks like: {kind}.", "kind_sales": "sales data", "kind_invoices": "invoices and payments", "kind_inventory": "inventory", "kind_payroll": "payroll and staff", "kind_projects": "projects and budgets",
     "kind_note": "Rasdix gives the best analysis for sales data today. Other types still get cleaning and the data quality check; dedicated dashboards are planned.",
     "debt_title": "Receivables", "debt_sub": "Who owes the company money, and when it is due. Nothing leaves this device.", "debt_cust": "Customer", "debt_amt": "Amount", "debt_due": "Due date",
@@ -317,7 +317,7 @@ AR = {
     "tk_title": "متابعة القرارات", "tk_sub": "اكتب كل قرار ومين مسؤول عنه وميعاده وإيه المكسب المتوقع. وكمّل النتيجة الفعلية الشهر الجاي.", "tk_decision": "القرار",
     "tk_owner": "المسؤول", "tk_deadline": "الميعاد", "tk_expected": "المكسب المتوقع", "tk_actual": "المكسب الفعلي", "tk_status": "الحالة", "tk_open": "مفتوح", "tk_done": "تم",
     "tk_summary": "{n} قرار، تم منهم {done}، متأخر {late}. المكسب المتوقع {exp} والفعلي {act}.", "tk_dl": "نزّل CSV", "tk_empty": "ضيف صف عشان تبدأ.",
-    "hero_up": "الإيراد زاد {pct} في {cur}.", "hero_down": "الإيراد نزل {pct} في {cur}.", "hero_flat": "الإيراد ثابت في {cur}.", "hero_cause": "السبب الأساسي: {name} ({v}).", "hero_loss": "{n} منتج بيخسّر.",
+    "hero_up": "الإيراد زاد {pct} في {cur}.", "hero_down": "الإيراد نزل {pct} في {cur}.", "hero_flat": "الإيراد ثابت في {cur}.", "hero_cause": "السبب الأساسي: {name} — {v}.", "hero_loss": "{n} منتج بيخسّر.",
     "kind_line": "شكل الملف ده: {kind}.", "kind_sales": "بيانات مبيعات", "kind_invoices": "فواتير ومدفوعات", "kind_inventory": "مخزون", "kind_payroll": "مرتبات وموظفين", "kind_projects": "مشروعات وميزانيات",
     "kind_note": "رصدكس بيدي أحسن تحليل لبيانات المبيعات دلوقتي. باقي الأنواع بتاخد التنظيف وفحص الجودة، ولوحات مخصصة ليها جاية بعدين.",
     "debt_title": "المستحقات", "debt_sub": "مين عليه فلوس للشركة وإمتى المفروض تتحصّل. مفيش حاجة بتسيب جهازك.", "debt_cust": "العميل", "debt_amt": "المبلغ", "debt_due": "تاريخ الاستحقاق",
@@ -783,7 +783,7 @@ EN.update({
 
 AR.update({
     "br_ends": "من {prev} لـ {cur}.",
-    "home_continue": "كمّل للنظرة العامة",
+    "home_continue": "افتح النظرة العامة",
     "home_top3": "أهم تلات أفعال عندك",
     "home_loaded": "{names} · {rows} صف محمّلين. كل اللي تحت من ملفك انت.",
     "tk_add": "ضيف قرار",
@@ -799,14 +799,14 @@ from .locales.tr import TR  # noqa: E402
 
 STRINGS = {"en": EN, "ar": AR, "fr": FR, "es": ES, "tr": TR}
 EN.update({
-    'hero_cause_part': 'Biggest drop: {name} ({v}), partly offset by others.',
-    'hero_cause_up_part': 'Biggest gain: {name} ({v}), partly offset by others.',
+    'hero_cause_part': 'Biggest drop: {name} — {v}, partly offset by others.',
+    'hero_cause_up_part': 'Biggest gain: {name} — {v}, partly offset by others.',
     'menu_label': 'Menu',
 })
 
 AR.update({
-    'hero_cause_part': 'أكبر نزول: {name} ({v})، وفي منتجات تانية عوّضت جزء منه.',
-    'hero_cause_up_part': 'أكبر زيادة: {name} ({v})، وفي منتجات تانية قلّلتها.',
+    'hero_cause_part': 'أكبر نزول: {name} — {v}، وفي منتجات تانية عوّضت جزء منه.',
+    'hero_cause_up_part': 'أكبر زيادة: {name} — {v}، وفي منتجات تانية قلّلتها.',
     'menu_label': 'القائمة',
 })
 
@@ -942,6 +942,22 @@ AR.update({
     'fl_do': 'الأسبوع ده: {action}',
 })
 
+EN.update({
+    'stall_title': 'Products that stopped selling',
+    'stall_btn': 'Check now',
+    'stall_done': 'Check done.',
+    'stall_none': 'No product stopped selling.',
+    'stall_line': '{name}: last sold in {month}, it used to bring {rev} a month',
+})
+
+AR.update({
+    'stall_title': 'منتجات وقفت',
+    'stall_btn': 'افحص دلوقتي',
+    'stall_done': 'الفحص خلص.',
+    'stall_none': 'مفيش منتج وقف فجأة.',
+    'stall_line': '{name}: آخر بيع في {month}، وكان بيجيب {rev} في الشهر',
+})
+
 LANG_NAMES = {"ar": "العربية", "en": "English", "fr": "Français", "es": "Español", "tr": "Türkçe"}
 
 
@@ -1005,12 +1021,7 @@ def fmt_money(v, currency: str = "", lang: str = "en") -> str:
     a = abs(v)
     ar = lang == "ar"
     sign = MINUS if v < 0 else ""
-    if a >= 1_000_000:
-        body = f"{a / 1_000_000:,.2f} " + ("مليون" if ar else "M")
-    elif a >= 100_000:
-        body = f"{a / 1_000:,.0f} " + ("ألف" if ar else "K")
-    else:
-        body = f"{a:,.0f}"
+    body = f"{a:,.0f}"          # one rule on every screen: grouped digits, never 1.14M or 378K
     if ar and currency.strip().upper() == "EGP":
         currency = "ج.م"
     if ar:

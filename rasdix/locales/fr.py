@@ -675,3 +675,11 @@ FR.update({
     'fl_loss': 'Plus forte baisse : {name} {v}',
     'fl_do': 'Cette semaine : {action}',
 })
+
+FR.update({
+    'stall_title': 'Produits qui ne se vendent plus',
+    'stall_btn': 'Vérifier maintenant',
+    'stall_done': 'Vérification terminée.',
+    'stall_none': "Aucun produit ne s'est arrêté.",
+    'stall_line': '{name} : dernière vente en {month}, rapportait {rev} par mois',
+})

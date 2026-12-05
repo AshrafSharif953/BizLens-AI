@@ -38,6 +38,8 @@ html, body, [class*="css"], .stApp {{ font-family: 'Cairo', 'Inter', system-ui, 
 [data-testid="stSidebar"] .stRadio label {{ padding: 6px 10px; border-radius: 10px; }}
 [data-testid="stSidebar"] .stRadio label:hover {{ background: rgba(255,255,255,.08); }}
 [data-testid="stSidebar"] [data-testid="stRadioOption"] > div > div:first-child:not([data-testid]) {{ display: none !important; }}
+[data-testid="stSidebar"] [role="radiogroup"] label > div:first-child {{ display: none !important; }}
+[data-testid="stSidebar"] [data-testid="stRadioOption"] {{ padding-inline-start: 0 !important; }}
 [data-testid="stSidebar"] [data-testid="stRadioOption"]:has(input:checked) {{ background: rgba(255,255,255,.16); font-weight: 700; }}
 [data-testid="stExpandSidebarButton"] {{ background: {NAVY}; border-radius: 12px; padding: 8px 14px; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; gap: 8px; }}
 [data-testid="stExpandSidebarButton"] * {{ color: #fff !important; fill: #fff !important; }}

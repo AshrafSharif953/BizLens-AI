@@ -677,3 +677,11 @@ TR.update({
     'fl_loss': 'En büyük düşüş: {name} {v}',
     'fl_do': 'Bu hafta: {action}',
 })
+
+TR.update({
+    'stall_title': 'Satışı duran ürünler',
+    'stall_btn': 'Şimdi kontrol et',
+    'stall_done': 'Kontrol tamam.',
+    'stall_none': 'Satışı duran ürün yok.',
+    'stall_line': '{name}: son satış {month}, ayda {rev} getiriyordu',
+})

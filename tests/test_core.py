@@ -341,7 +341,7 @@ def test_number_formatting_is_bidi_safe():
     # a percentage is a pure number, so it is isolated left-to-right: -5.4% must not become 5.4%-
     assert pct.startswith("\u2066") and pct.endswith("\u2069") and "\u2212" in pct and "-" not in pct
     # English stays plain
-    assert i18n.fmt_money(250000, "EGP", "en") == "250 K EGP"
+    assert i18n.fmt_money(250000, "EGP", "en") == "250,000 EGP"
     assert i18n.fmt_pct(-5.4) == "\u22125.4%"
 
 

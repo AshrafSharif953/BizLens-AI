@@ -1280,6 +1280,17 @@ def page_insights():
     if df.empty:
         return
     bridge_section(df)
+    st.subheader(t("stall_title"))
+    if st.button(t("stall_btn"), key="stall_check"):
+        st.toast(t("stall_done"))
+    stl = prod.stalled(df)
+    if stl.empty:
+        st.caption(t("stall_none"))
+    else:
+        for _, r in stl.head(8).iterrows():
+            st.write(t("stall_line", name="\u2068" + str(r["product"]) + "\u2069",
+                       month=_iso(i18n.month_label(r["last_month"].to_timestamp(), lang())),
+                       rev=_iso(M(r["avg_rev"]))))
     st.subheader(t("anomalies"))
     items = anom.detect_all(df)
     if not items:
@@ -1794,8 +1805,8 @@ def nav_groups() -> list[tuple[str, list[str]]]:
     analyze.append("insights")
     return [("start", ["home", "data"]), ("analyze", analyze), ("act", ["shop", "assistant", "reports"]),
             ("more", ["sources", "settings"])]
-NAV_ICONS = {"home": "◆", "data": "▲", "upload": "▲", "preview": "▤", "cleaning": "✓", "overview": "◉", "sales": "▦", "products": "■", "customers": "●",
-             "insights": "◈", "shop": "▣", "assistant": "◐", "reports": "▥", "sources": "⇄", "settings": "⚙"}
+NAV_ICONS = {p: "" for p in ("home", "data", "upload", "preview", "cleaning", "overview", "sales", "products",
+                              "customers", "insights", "shop", "assistant", "reports", "sources", "settings")}
 
 
 def _pick(g):
@@ -1812,7 +1823,6 @@ def main():
         return
     with st.sidebar:
         st.markdown(f"## Rasdix | رصدكس")
-        st.caption(i18n.tr(lang(), "tagline"))
         if frame() is not None:
             st.caption(_iso(f"{', '.join(S('file_names', []))} · {len(frame_all()):,} {t('rows')}"))
         codes = list(i18n.LANG_NAMES)
@@ -1831,7 +1841,7 @@ def main():
         for g, items in nav_groups():
             st.caption(i18n.tr(cur_lang, "grp_" + g))
             st.session_state[f"nav_{g}"] = cur if cur in items else None
-            st.radio(g, items, index=None, format_func=lambda p: NAV_ICONS[p] + "  " + i18n.tr(cur_lang, NAV_KEYS[p]), key=f"nav_{g}",
+            st.radio(g, items, index=None, format_func=lambda p: i18n.tr(cur_lang, NAV_KEYS[p]), key=f"nav_{g}",
                      label_visibility="collapsed", on_change=_pick, args=(g,))
         st.session_state["page"] = S("nav_radio")
         st.toggle(t("theme_dark"), key="dark")

@@ -680,3 +680,11 @@ ES.update({
     'fl_loss': 'Mayor bajada: {name} {v}',
     'fl_do': 'Esta semana: {action}',
 })
+
+ES.update({
+    'stall_title': 'Productos que dejaron de venderse',
+    'stall_btn': 'Revisar ahora',
+    'stall_done': 'Revisión terminada.',
+    'stall_none': 'Ningún producto dejó de venderse.',
+    'stall_line': '{name}: última venta en {month}, aportaba {rev} al mes',
+})

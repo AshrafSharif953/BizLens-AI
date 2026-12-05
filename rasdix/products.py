@@ -82,3 +82,28 @@ def abc_classes(t: pd.DataFrame) -> pd.DataFrame:
     s["abc"] = np.where(s["cum_share"] - s["revenue"] / total * 100 < 80, "A",
                         np.where(s["cum_share"] - s["revenue"] / total * 100 < 95, "B", "C")) if total else "C"
     return s
+
+
+def stalled(df: pd.DataFrame, months: int = 2) -> pd.DataFrame:
+    """Products that used to sell and then stopped: nothing in the last N months, real revenue before that.
+
+    Columns: product, last_month (Period), avg_rev (their monthly revenue before they stopped). Biggest first.
+    """
+    if df is None or df.empty or "product" not in df or "date" not in df:
+        return pd.DataFrame()
+    live = df[~df["cancelled"]] if "cancelled" in df else df
+    if live.empty:
+        return pd.DataFrame()
+    live = live.assign(_m=live["date"].dt.to_period("M"))
+    ms = sorted(live["_m"].unique())
+    if len(ms) < months + 2:
+        return pd.DataFrame()
+    recent, earlier = ms[-months:], ms[:-months]
+    rec = live[live["_m"].isin(recent)].groupby("product")["revenue"].sum()
+    old = live[live["_m"].isin(earlier)].groupby("product")["revenue"].sum()
+    last = live[live["_m"].isin(earlier)].groupby("product")["_m"].max()
+    rows = [{"product": p, "last_month": last[p], "avg_rev": float(old[p]) / len(earlier)}
+            for p in old.index if float(old[p]) > 0 and float(rec.get(p, 0.0)) <= 0]
+    if not rows:
+        return pd.DataFrame()
+    return pd.DataFrame(rows).sort_values("avg_rev", ascending=False).reset_index(drop=True)
