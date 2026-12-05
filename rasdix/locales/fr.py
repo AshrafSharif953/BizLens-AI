@@ -13,6 +13,8 @@ FR = {
 "home_cap4_t": "Interroger vos données", "home_cap4_d": "Posez vos questions en arabe ou en anglais. Les réponses viennent de vos chiffres, preuves à l'appui.",
 "home_cap5_t": "Rapporter", "home_cap5_d": "Un clic pour un PDF, Excel ou CSV à partager.",
 "home_privacy": "Votre fichier reste dans cette session, sur votre machine. Rien n'est envoyé à un service externe sans votre accord.",
+"hero_sub_web": "Transformez vos fichiers de ventes en réponses et décisions claires. Gratuit pour un usage interne en entreprise. Cette copie en ligne tourne sur un serveur : ce que vous importez n'est gardé que le temps de la session.",
+"home_privacy_web": "Dans cette copie en ligne, votre fichier est envoyé au serveur qui fait tourner cette page et n'est gardé que le temps de la session. La version Windows garde chaque fichier sur votre machine et fonctionne hors ligne.",
 "upload_title": "Importer vos données", "upload_help": "XLSX ou CSV, jusqu'à {mb} Mo. Un ou plusieurs fichiers.", "upload_drop": "Déposez des fichiers ici ou parcourez",
 "sheet_pick": "Feuille", "file_loaded": "{name} chargé : {rows} lignes, {cols} colonnes.", "demo_loaded": "Données de démo chargées.",
 "demo_store": "Boutique en ligne démo (6 000 lignes)", "demo_messy": "Exemple désordonné (pour tester le nettoyage)", "demo_arabic": "Exemple Excel en arabe",

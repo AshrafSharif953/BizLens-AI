@@ -13,6 +13,8 @@ TR = {
 "home_cap4_t": "Verinize sorun", "home_cap4_d": "Arapça veya İngilizce sorun. Yanıtlar kendi rakamlarınızdan gelir, kanıtıyla birlikte.",
 "home_cap5_t": "Raporla", "home_cap5_d": "Tek tıkla paylaşabileceğiniz PDF, Excel veya CSV.",
 "home_privacy": "Dosyanız bu oturumda, kendi makinenizde kalır. Siz açmadıkça dış bir servise hiçbir şey gönderilmez.",
+"hero_sub_web": "Ham satış dosyalarınızı net yanıtlara ve kararlara dönüştürün. Her ölçekte şirket için dahili kullanımda ücretsizdir. Bu çevrimiçi kopya bir sunucuda çalışır; yüklediğiniz dosya yalnızca oturum boyunca tutulur.",
+"home_privacy_web": "Bu çevrimiçi kopyada dosyanız bu sayfayı çalıştıran sunucuya yüklenir ve yalnızca oturum boyunca tutulur. Windows sürümü her dosyayı kendi makinenizde tutar ve çevrimdışı çalışır.",
 "upload_title": "Verinizi yükleyin", "upload_help": "XLSX veya CSV, en fazla {mb} MB. Bir veya birden çok dosya.", "upload_drop": "Dosyaları buraya bırakın veya göz atın",
 "sheet_pick": "Çalışma sayfası", "file_loaded": "{name} yüklendi: {rows} satır, {cols} sütun.", "demo_loaded": "Demo verisi yüklendi.",
 "demo_store": "Demo online mağaza (6.000 satır)", "demo_messy": "Dağınık örnek (temizliği denemek için)", "demo_arabic": "Arapça Excel örneği",

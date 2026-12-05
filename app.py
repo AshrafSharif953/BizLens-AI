@@ -52,6 +52,15 @@ def t(key: str, **kw) -> str:
     return i18n.tr(lang(), key, **kw)
 
 
+def tw(key: str, **kw) -> str:
+    """On the online copy some lines have to say the file goes to a server, not stay on the device."""
+    if webmode.is_web():
+        alt = key + "_web"
+        if alt in i18n.STRINGS.get(lang(), {}) or alt in i18n.EN:
+            return i18n.tr(lang(), alt, **kw)
+    return i18n.tr(lang(), key, **kw)
+
+
 def M(v) -> str:
     return i18n.fmt_money(v, S("currency", ""), lang())
 
@@ -731,7 +740,7 @@ def page_privacy():
 
 def page_home():
     st.markdown(f'<div class="bl-hero"><h1>Rasdix | رصدكس</h1><p style="font-size:1.25rem;font-weight:700;margin-bottom:6px">{t("tagline")}</p>'
-                f'<p>{t("hero_sub")}</p></div>', unsafe_allow_html=True)
+                f'<p>{tw("hero_sub")}</p></div>', unsafe_allow_html=True)
     if frame() is not None:
         hero_line(frame())
         five_lines(frame())
@@ -748,7 +757,7 @@ def page_home():
             st.caption(t("dec_note"))
         guide_box()
         st.markdown(
-            f'<div class="bl-muted bl-lockline">{icons.icon("lock", "bl-ic-inline")}<span>{t("home_privacy")}</span></div>',
+            f'<div class="bl-muted bl-lockline">{icons.icon("lock", "bl-ic-inline")}<span>{tw("home_privacy")}</span></div>',
             unsafe_allow_html=True)
         return
     c1, c2, _ = st.columns([1, 1, 2])
@@ -765,7 +774,7 @@ def page_home():
                         unsafe_allow_html=True)
     guide_box()
     st.markdown(
-        f'<div class="bl-muted bl-lockline">{icons.icon("lock", "bl-ic-inline")}<span>{t("home_privacy")}</span></div>',
+        f'<div class="bl-muted bl-lockline">{icons.icon("lock", "bl-ic-inline")}<span>{tw("home_privacy")}</span></div>',
         unsafe_allow_html=True)
 
 

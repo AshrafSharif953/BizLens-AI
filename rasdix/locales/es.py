@@ -13,6 +13,8 @@ ES = {
 "home_cap4_t": "Pregunte a sus datos", "home_cap4_d": "Pregunte en árabe o inglés. Las respuestas salen de sus números, con la evidencia a la vista.",
 "home_cap5_t": "Informar", "home_cap5_d": "Un clic para un PDF, Excel o CSV que puede compartir.",
 "home_privacy": "Su archivo se queda en esta sesión, en su equipo. No se envía nada a servicios externos salvo que usted lo active.",
+"hero_sub_web": "Convierta sus archivos de ventas en respuestas y decisiones claras. Gratis para uso interno en cualquier empresa. Esta copia en línea se ejecuta en un servidor: lo que sube solo se guarda durante la sesión.",
+"home_privacy_web": "En esta copia en línea su archivo se sube al servidor que sirve esta página y solo se guarda durante la sesión. La versión de Windows guarda cada archivo en su equipo y funciona sin conexión.",
 "upload_title": "Suba sus datos", "upload_help": "XLSX o CSV, hasta {mb} MB. Uno o varios archivos.", "upload_drop": "Suelte archivos aquí o explore",
 "sheet_pick": "Hoja", "file_loaded": "Cargado {name}: {rows} filas, {cols} columnas.", "demo_loaded": "Datos de demostración cargados.",
 "demo_store": "Tienda online de demostración (6.000 filas)", "demo_messy": "Ejemplo desordenado (para probar la limpieza)", "demo_arabic": "Ejemplo de Excel en árabe",
