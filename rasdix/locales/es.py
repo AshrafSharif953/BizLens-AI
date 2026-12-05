@@ -465,3 +465,5 @@ ES.update({
     "dec_empty": "Nada importante le espera ahora. Las cifras son estables.",
     "dec_pdf": "Informe de decisiones (PDF)",
 })
+
+ES.update({"nav_data": "Datos"})

@@ -24,7 +24,7 @@ from rasdix.filters import Filters, apply_filters, previous_period
 ROOT = Path(__file__).parent
 DEMOS = {"demo_store": "sample_store.csv", "demo_messy": "sample_messy.csv", "demo_arabic": "sample_store_ar.xlsx",
          "demo_expenses": "sample_expenses.csv"}
-PAGES = ["home", "upload", "preview", "cleaning", "overview", "sales", "products", "customers", "insights", "assistant", "shop", "reports", "settings"]
+PAGES = ["home", "data", "upload", "preview", "cleaning", "overview", "sales", "products", "customers", "insights", "assistant", "shop", "reports", "settings"]
 NEEDS_DATA = set(PAGES) - {"home", "upload", "settings"}
 
 st.set_page_config(page_title="Rasdix | رصدكس", page_icon="🔍", layout="wide", initial_sidebar_state="auto")
@@ -399,6 +399,17 @@ def page_preview():
             if q[key]:
                 st.warning(t("dq_" + key if key != "dupes" else "dq_dupes", n=q[key]))
         st.caption(t("dq_fix"))
+
+
+def page_data():
+    """Upload, check and clean in one place: three tabs instead of three sidebar entries."""
+    tabs = st.tabs([t("nav_upload"), t("nav_preview"), t("nav_cleaning")])
+    with tabs[0]:
+        page_upload()
+    with tabs[1]:
+        page_preview()
+    with tabs[2]:
+        page_cleaning()
 
 
 def page_cleaning():
@@ -1214,17 +1225,23 @@ def page_settings():
     st.caption(t("about"))
 
 
-PAGE_FUNCS = {"home": page_home, "upload": page_upload, "preview": page_preview, "cleaning": page_cleaning, "overview": page_overview,
+PAGE_FUNCS = {"home": page_home, "data": page_data, "upload": page_upload, "preview": page_preview, "cleaning": page_cleaning, "overview": page_overview,
               "sales": page_sales, "products": page_products, "customers": page_customers, "insights": page_insights,
               "assistant": page_assistant, "shop": page_shop, "reports": page_reports, "settings": page_settings}
-NAV_KEYS = {"home": "nav_home", "upload": "nav_upload", "preview": "nav_preview", "cleaning": "nav_cleaning", "overview": "nav_overview",
+NAV_KEYS = {"home": "nav_home", "data": "nav_data", "upload": "nav_upload", "preview": "nav_preview", "cleaning": "nav_cleaning", "overview": "nav_overview",
             "sales": "nav_sales", "products": "nav_products", "customers": "nav_customers", "insights": "nav_insights",
             "assistant": "nav_assistant", "shop": "nav_shop", "reports": "nav_reports", "settings": "nav_settings"}
 
 
-NAV_GROUPS = [("start", ["home", "upload", "preview", "cleaning"]), ("analyze", ["overview", "sales", "products", "customers", "insights"]),
-              ("act", ["shop", "assistant", "reports"]), ("more", ["settings"])]
-NAV_ICONS = {"home": "◆", "upload": "▲", "preview": "▤", "cleaning": "✓", "overview": "◉", "sales": "▦", "products": "■", "customers": "●",
+def nav_groups() -> list[tuple[str, list[str]]]:
+    """A short sidebar: one data entry, and only the analysis pages this file can actually support."""
+    kind, conf = _kind()
+    analyze = ["overview"]
+    if kind == "sales" or conf < 0.5:
+        analyze += ["sales", "products", "customers"]
+    analyze.append("insights")
+    return [("start", ["home", "data"]), ("analyze", analyze), ("act", ["shop", "assistant", "reports"]), ("more", ["settings"])]
+NAV_ICONS = {"home": "◆", "data": "▲", "upload": "▲", "preview": "▤", "cleaning": "✓", "overview": "◉", "sales": "▦", "products": "■", "customers": "●",
              "insights": "◈", "shop": "▣", "assistant": "◐", "reports": "▥", "settings": "⚙"}
 
 
@@ -1250,7 +1267,9 @@ def main():
             st.session_state["nav_radio"] = S("page", "home")
         cur_lang = lang()
         cur = S("nav_radio")
-        for g, items in NAV_GROUPS:
+        if cur in ("upload", "preview", "cleaning"):
+            cur = "data"                      # those three live inside the data page now
+        for g, items in nav_groups():
             st.caption(i18n.tr(cur_lang, "grp_" + g))
             st.session_state[f"nav_{g}"] = cur if cur in items else None
             st.radio(g, items, index=None, format_func=lambda p: NAV_ICONS[p] + "  " + i18n.tr(cur_lang, NAV_KEYS[p]), key=f"nav_{g}",

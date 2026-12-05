@@ -257,6 +257,8 @@ EN.update({
     "dec_pdf": "Decisions report (PDF)",
 })
 
+EN.update({"nav_data": "Data"})
+
 AR = {
     "app_name": "Rasdix | رصدكس", "tagline": "شوف شغلك بوضوح",
     "nav_home": "الرئيسية", "nav_upload": "رفع البيانات", "nav_preview": "معاينة البيانات", "nav_cleaning": "تنظيف البيانات",
@@ -511,6 +513,8 @@ AR.update({
     "dec_empty": "مفيش حاجة كبيرة محتاجة تدخل منك دلوقتي. الأرقام مستقرة.",
     "dec_pdf": "تقرير القرارات (PDF)",
 })
+
+AR.update({"nav_data": "البيانات"})
 
 from .locales.es import ES  # noqa: E402
 from .locales.fr import FR  # noqa: E402

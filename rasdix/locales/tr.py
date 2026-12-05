@@ -462,3 +462,5 @@ TR.update({
     "dec_empty": "Şu anda sizi bekleyen büyük bir şey yok. Rakamlar istikrarlı.",
     "dec_pdf": "Karar raporu (PDF)",
 })
+
+TR.update({"nav_data": "Veri"})
