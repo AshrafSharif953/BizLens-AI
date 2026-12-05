@@ -30,7 +30,7 @@ DEMOS = {"demo_store": "sample_store.csv", "demo_messy": "sample_messy.csv", "de
 PAGES = ["home", "data", "upload", "preview", "cleaning", "overview", "sales", "products", "customers", "insights", "dashboards", "assistant", "shop", "reports", "sources", "settings", "privacy"]
 NEEDS_DATA = set(PAGES) - {"home", "upload", "settings"}
 
-st.set_page_config(page_title="Rasdix | رصدكس", page_icon="🔍", layout="wide", initial_sidebar_state="auto")
+st.set_page_config(page_title="Rasdix | رصدكس", page_icon="static/icon.png", layout="wide", initial_sidebar_state="auto")
 
 
 # ------------------------------------------------------------------ state and helpers
