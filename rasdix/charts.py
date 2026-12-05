@@ -38,13 +38,18 @@ def trend(ts: pd.DataFrame, value: str, title: str, dark=False, rtl=False, compa
                              fill="tozeroy", fillcolor="rgba(47,128,237,.10)"))
     fig.update_layout(title=title, showlegend=compare is not None)
     fig.update_yaxes(tickformat=",.0f")     # full numbers, never 200k, so Arabic readers see the real amount
+    two_line = False
     if labels and tickvals and len(labels) == len(tickvals):
         fig.update_xaxes(tickvals=list(tickvals), ticktext=list(labels), tickangle=0, automargin=True)
-        fig.update_layout(margin=dict(l=10, r=10, t=44, b=42))
+        two_line = True
     elif labels is not None and len(labels) == len(ts):
         fig.update_xaxes(tickvals=list(ts["period"]), ticktext=list(labels), tickangle=0, automargin=True)
-        fig.update_layout(margin=dict(l=10, r=10, t=44, b=42))
-    return _style(fig, dark, 340, rtl)
+        two_line = True
+    out = _style(fig, dark, 340, rtl)
+    if two_line:
+        # a month on two lines needs the room; _style's own bottom margin cuts the second line off
+        out.update_layout(margin=dict(l=10, r=10, t=44, b=44))
+    return out
 
 
 def bars(df: pd.DataFrame, x: str, y: str, title: str, dark=False, rtl=False, horizontal=True, color: str | None = None, top: int = 10) -> go.Figure:

@@ -1132,7 +1132,12 @@ def page_customers():
                 fig.add_bar(x=nr["month"], y=nr["new"], name=t("new"), marker_color="#2F80ED")
                 fig.add_bar(x=nr["month"], y=nr["returning"], name=t("returning"), marker_color="#27AE60")
                 fig.update_layout(barmode="stack", title=t("cust_new_ret"))
-                chart(charts._style(fig, d, 340, r), "c_newret")
+                fig.update_xaxes(tickvals=list(nr["month"]),
+                                 ticktext=[i18n.month_label(m, lang(), True) for m in nr["month"]],
+                                 tickangle=0, automargin=True)
+                _f = charts._style(fig, d, 340, r)
+                _f.update_layout(margin=dict(l=10, r=10, t=44, b=44))
+                chart(_f, "c_newret")
         note(insights.chart_notes(df), "customers")
         if "last_order" in ct:
             today = df["date"].max()
