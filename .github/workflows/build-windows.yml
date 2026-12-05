@@ -10,6 +10,7 @@ on:
       - "app.py"
       - "rasdix/**"
       - "requirements.txt"
+      - "installer/**"
       - ".github/workflows/build-windows.yml"
 
 permissions:
@@ -30,20 +31,38 @@ jobs:
           pip install pyinstaller
       - name: Build
         run: pyinstaller rasdix.spec --noconfirm --clean
+      - name: Version
+        id: ver
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path rasdix/__init__.py -Pattern '__version__ = "([^"]+)"').Matches[0].Groups[1].Value
+          "version=$v" >> $env:GITHUB_OUTPUT
       - name: Zip
-        run: Compress-Archive -Path dist/Rasdix/* -DestinationPath dist/Rasdix-windows.zip -Force
+        run: Compress-Archive -Path dist/Rasdix/* -DestinationPath dist/Rasdix-windows-${{ steps.ver.outputs.version }}.zip -Force
+      - name: Installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; }
+          & $iscc "/DAppVersion=${{ steps.ver.outputs.version }}" installer/rasdix.iss
+          if (-not (Test-Path "dist/Rasdix-Setup-${{ steps.ver.outputs.version }}.exe")) { throw "installer not built" }
       - uses: actions/upload-artifact@v4
         with:
           name: Rasdix-windows
-          path: dist/Rasdix-windows.zip
+          path: |
+            dist/Rasdix-Setup-${{ steps.ver.outputs.version }}.exe
+            dist/Rasdix-windows-${{ steps.ver.outputs.version }}.zip
           if-no-files-found: error
-      - name: Publish download link
+      - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: windows-latest
-          name: Rasdix for Windows (latest build)
+          tag_name: v${{ steps.ver.outputs.version }}
+          name: Rasdix ${{ steps.ver.outputs.version }} for Windows
           body: |
-            احدث نسخة جاهزة للتشغيل على ويندوز.
-            فك الضغط وشغل Rasdix.exe. البرنامج بيشتغل على الجهاز نفسه بدون إنترنت.
-          files: dist/Rasdix-windows.zip
-          make_latest: false
+            رصدكس ${{ steps.ver.outputs.version }} لويندوز.
+            حمّل Rasdix-Setup-${{ steps.ver.outputs.version }}.exe ودوس عليه دبل كليك لتنصيب البرنامج (بدون صلاحيات أدمن). البرنامج بيشتغل على جهازك بدون إنترنت.
+            لو مش عايز تنصّب: حمّل الـ zip، فكه، وشغّل Rasdix.exe.
+          files: |
+            dist/Rasdix-Setup-${{ steps.ver.outputs.version }}.exe
+            dist/Rasdix-windows-${{ steps.ver.outputs.version }}.zip
+          make_latest: true
