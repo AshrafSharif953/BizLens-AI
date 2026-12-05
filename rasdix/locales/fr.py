@@ -775,3 +775,14 @@ FR.update({
 FR.update({
     'up_limit': "Jusqu'à 25 Mo par fichier",
 })
+
+FR.update({
+    'auto_roles': "Ce que j'ai choisi dans vos colonnes",
+    'auto_note': 'Un tableau prêt, construit à partir de votre fichier sans réglage. Modifiez-le ou supprimez-le.',
+    'auto_pick': "Changez l'un de ces choix et le tableau est reconstruit.",
+    'auto_role_date': 'Colonne de date',
+    'auto_role_revenue': 'Colonne de montant',
+    'auto_role_product': 'Colonne de produit',
+    'auto_role_city': 'Colonne de ville',
+    'auto_rebuild': 'Reconstruire le tableau',
+})

@@ -777,3 +777,14 @@ TR.update({
 TR.update({
     'up_limit': "Dosya başına 25 MB'a kadar",
 })
+
+TR.update({
+    'auto_roles': 'Sütunlarınızdan seçtiklerim',
+    'auto_note': 'Dosyanızdan ayar gerekmeden oluşan hazır pano. Değiştirin veya silin.',
+    'auto_pick': 'Bunlardan birini değiştirin, pano seçiminize göre yeniden kurulur.',
+    'auto_role_date': 'Tarih sütunu',
+    'auto_role_revenue': 'Tutar sütunu',
+    'auto_role_product': 'Ürün sütunu',
+    'auto_role_city': 'Şehir sütunu',
+    'auto_rebuild': 'Panoyu yeniden kur',
+})

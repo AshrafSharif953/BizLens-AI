@@ -780,3 +780,14 @@ ES.update({
 ES.update({
     'up_limit': 'Hasta 25 MB por archivo',
 })
+
+ES.update({
+    'auto_roles': 'Lo que elegí de tus columnas',
+    'auto_note': 'Un panel listo, creado desde tu archivo sin configuración. Cámbialo o bórralo.',
+    'auto_pick': 'Cambia cualquiera de estos y el panel se reconstruye.',
+    'auto_role_date': 'Columna de fecha',
+    'auto_role_revenue': 'Columna de importe',
+    'auto_role_product': 'Columna de producto',
+    'auto_role_city': 'Columna de ciudad',
+    'auto_rebuild': 'Reconstruir el panel',
+})

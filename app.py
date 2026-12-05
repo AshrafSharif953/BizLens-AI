@@ -16,6 +16,7 @@ from rasdix import anomaly as anom
 from rasdix import assistant as asst
 from rasdix import charts, cleaning, customers as cust, forecast as fc, i18n, brief, insights, llm, loader, metrics as mt, shop
 from rasdix import accounts, audit, bridge, debt, decisions, fx, health, peak, sources, store, trust
+from rasdix import autodash
 from rasdix import dashboards as dash
 from rasdix import products as prod
 from rasdix import templates as tpl
@@ -423,6 +424,20 @@ def trend_fig(ts: pd.DataFrame, value: str, title: str, key: str, **kw):
             ticks = [periods[i] for i in idx]
             labels = [i18n.month_label(d, lang(), True) for d in ticks]
     return chart(charts.trend(ts, value, title, dark(), rtl(), labels=labels, tickvals=ticks, **kw), key)
+
+
+COL_ALIAS = {"hour": "c_hour", "price": "c_price", "cost": "c_cost", "status": "c_status",
+             "customer_id": "c_customer_id", "order_time": "c_order_time", "unit_price": "c_price",
+             "unit_cost": "c_cost", "total": "c_revenue", "amount": "c_revenue",
+             "order_id": "c_order_id", "id": "c_order_id"}
+
+
+def col_label(col: str) -> str:
+    """A column name as the reader knows it, falling back to the file's own header."""
+    key = COL_ALIAS.get(col, f"c_{col}")
+    if key in i18n.EN:
+        return t(key)
+    return str(col).replace("_", " ")
 
 
 PLOT_CFG = {"displayModeBar": False, "displaylogo": False}   # no floating toolbar over the page
@@ -1816,6 +1831,30 @@ def page_dashboards():
     d, r = dark(), rtl()
     user = project_user()
     widgets = dash.load(user)
+    roles = autodash.guess(df)
+    if not widgets:  # a file just arrived: build the ready-made dashboard without asking for anything
+        widgets = autodash.build(df, roles)
+        dash.save(user, widgets)
+        st.caption(t("auto_note"))
+    with st.expander(t("auto_roles"), expanded=False):
+        st.caption(t("auto_pick"))
+        rc = st.columns(4)
+        allcols = [""] + list(df.columns)
+
+        def _role(label, key, val):
+            i = allcols.index(val) if val in allcols else 0
+            return rc[key].selectbox(label, allcols, index=i, key=f"auto_{label}")
+
+        r_date = _role(t("auto_role_date"), 0, roles.get("date") or "")
+        r_rev = _role(t("auto_role_revenue"), 1, roles.get("revenue") or "")
+        r_prod = _role(t("auto_role_product"), 2, roles.get("product") or "")
+        r_city = _role(t("auto_role_city"), 3, roles.get("city") or "")
+        if st.button(t("auto_rebuild"), key="auto_rebuild"):
+            widgets = autodash.build(df, {"date": r_date or None, "revenue": r_rev or None,
+                                          "product": r_prod or None, "city": r_city or None,
+                                          "profit": roles.get("profit")})
+            dash.save(user, widgets)
+            st.rerun()
     dims = [c for c in df.columns if not pd.api.types.is_numeric_dtype(df[c]) and c != "date"]
     nums = [c for c in df.columns if pd.api.types.is_numeric_dtype(df[c])]
     if not dims or not nums:
@@ -1849,7 +1888,7 @@ def page_dashboards():
             st.rerun()
         try:
             if w["kind"] == "kpi":
-                kpi_card(w["val"], M(df[w["val"]].sum()))
+                kpi_card(col_label(w["val"]), M(df[w["val"]].sum()))
             elif w["kind"] == "table":
                 tbl(_dash_frame(df, w), money=(w["val"],))
             elif w["kind"] == "donut":
@@ -2003,7 +2042,7 @@ def main():
             st.markdown("---")
             st.caption(f"{t('auth_who')}: **{current_user()}** · {t('role_' + (current_role() or 'viewer'))}")
             st.button(t("auth_signout"), on_click=_sign_out, use_container_width=True)
-    st.markdown(theme.css(dark(), rtl(), i18n.tr(lang(), "menu_label")), unsafe_allow_html=True)
+    st.markdown(theme.css(dark(), rtl(), i18n.tr(lang(), "menu_label"), t("up_drop"), t("up_browse"), t("up_limit")), unsafe_allow_html=True)
     if S("page", "home") in ("home", "data"):
         restore_offer()
     if S("_restored"):

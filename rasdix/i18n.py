@@ -1142,6 +1142,28 @@ AR.update({
     'up_limit': 'حتى 25 ميجا للملف',
 })
 
+EN.update({
+    'auto_roles': 'What I picked from your columns',
+    'auto_note': 'A ready-made dashboard, built from your file without any setup. Change it or remove it as you like.',
+    'auto_pick': 'Change any of these and the dashboard is rebuilt from your choice.',
+    'auto_role_date': 'Date column',
+    'auto_role_revenue': 'Money column',
+    'auto_role_product': 'Product column',
+    'auto_role_city': 'City column',
+    'auto_rebuild': 'Rebuild the dashboard',
+})
+
+AR.update({
+    'auto_roles': 'اللي اخترته من أعمدة ملفك',
+    'auto_note': 'لوحة جاهزة اتعملت من ملفك لوحدها من غير أي إعداد. عدّل فيها أو امسحها زي ما تحب.',
+    'auto_pick': 'غيّر أي واحد من دول واللوحة هتتبني من اختيارك.',
+    'auto_role_date': 'عمود التاريخ',
+    'auto_role_revenue': 'عمود الفلوس',
+    'auto_role_product': 'عمود المنتج',
+    'auto_role_city': 'عمود المدينة',
+    'auto_rebuild': 'أعد بناء اللوحة',
+})
+
 LANG_NAMES = {"ar": "العربية", "en": "English", "fr": "Français", "es": "Español", "tr": "Türkçe"}
 
 
