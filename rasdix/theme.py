@@ -28,13 +28,11 @@ def css(dark: bool, rtl: bool, menu: str = "Menu", up_drop: str = "", up_browse:
                 'top: .5rem; right: .5rem; left: auto !important; z-index: 1000000; } }') if rtl else ""
     up = ""
     if rtl and up_drop and up_browse and up_limit:
-        up = (f'[data-testid="stFileUploaderDropzoneInstructions"] span {{ font-size: 0 !important; }} '
-              f'[data-testid="stFileUploaderDropzoneInstructions"] span::after {{ content: "{up_drop}"; font-size: .92rem; font-weight: 600; }} '
+        up = (f'[data-testid="stFileUploaderDropzoneInstructions"] > div > span {{ display: none !important; }} '
+              f'[data-testid="stFileUploaderDropzoneInstructions"]::after {{ content: "{up_limit}"; font-size: .78rem; opacity: .8; }} '
               f'[data-testid="stFileUploaderDropzone"] button {{ font-size: 0 !important; }} '
               f'[data-testid="stFileUploaderDropzone"] button * {{ font-size: 0 !important; }} '
-              f'[data-testid="stFileUploaderDropzone"] button::after {{ content: "{up_browse}"; font-size: .9rem; font-weight: 700; }} '
-              f'[data-testid="stFileUploaderDropzone"] small {{ font-size: 0 !important; }} '
-              f'[data-testid="stFileUploaderDropzone"] small::after {{ content: "{up_limit}"; font-size: .78rem; opacity: .8; }} ')
+              f'[data-testid="stFileUploaderDropzone"] button::after {{ content: "{up_browse}"; font-size: .9rem; font-weight: 700; }} ')
     return f"""
 <style>
 @font-face {{ font-family: 'Cairo'; src: url('app/static/Cairo.ttf') format('truetype'); font-weight: 200 900; }}
