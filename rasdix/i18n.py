@@ -894,6 +894,28 @@ AR.update({
     'src_query_help_sql': 'استعلام SELECT. الاتصال للقراءة بس لو القاعدة بتدعم ده.',
 })
 
+EN.update({
+    'h_weak': 'Weakest signal: {name} ({val}). That is what pulls the score down.',
+    'h_capped': 'Held at Attention: revenue is falling or a product is losing money.',
+    'h_na_signals': 'Not enough data to score: {names}. The score uses the rest.',
+})
+
+AR.update({
+    'h_weak': 'أضعف نقطة: {name} ({val}) — دي اللي بتشد الدرجة لتحت.',
+    'h_capped': 'الدرجة متحددة على «انتباه»: الإيراد بينزل أو فيه منتج بيخسر.',
+    'h_na_signals': 'مفيش بيانات كافية لحساب: {names}. الدرجة محسوبة على الباقي.',
+})
+
+EN.update({
+    'q_line': 'Numbers from {rows} rows ({cancelled} cancelled orders left out) · {start} to {end}',
+    'q_partial': ' · the last month is partial (data through {d})',
+})
+
+AR.update({
+    'q_line': 'الأرقام من {rows} صف (استبعدنا {cancelled} طلب ملغي) · من {start} لـ {end}',
+    'q_partial': ' · الشهر الأخير لسه ناقص (البيانات لحد {d})',
+})
+
 LANG_NAMES = {"ar": "العربية", "en": "English", "fr": "Français", "es": "Español", "tr": "Türkçe"}
 
 

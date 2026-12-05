@@ -23,6 +23,8 @@ def css(dark: bool, rtl: bool, menu: str = "Menu") -> str:
     rtl_side = ('@media (min-width: 761px) { [data-testid="stAppViewContainer"] { flex-direction: row-reverse; } '
                 '[data-testid="stSidebar"] { direction: rtl; text-align: right; } }') if rtl else ""
     align = "right" if rtl else "left"
+    rtl_menu = ('@media (max-width: 760px) { [data-testid="stExpandSidebarButton"] { position: fixed !important; '
+                'top: .5rem; right: .5rem; left: auto !important; z-index: 1000000; } }') if rtl else ""
     return f"""
 <style>
 @font-face {{ font-family: 'Cairo'; src: url('app/static/Cairo.ttf') format('truetype'); font-weight: 200 900; }}
@@ -58,7 +60,7 @@ h1 {{ font-weight: 800; letter-spacing: -0.01em; }}
 .bl-muted {{ color: {muted}; }}
 .stButton > button, .stDownloadButton > button {{ border-radius: 12px; font-weight: 700; min-height: 42px; }}
 .stButton > button[kind="primary"] {{ background: {BLUE}; border: 0; }}
-{rtl_side}
+{rtl_side}{rtl_menu}
 {main_dir}
 @media (max-width: 760px) {{ .bl-hero {{ padding: 22px 18px; }} .bl-hero h1 {{ font-size: 1.6rem; }} .bl-kpi .val {{ font-size: 1.3rem; }} }}
 </style>

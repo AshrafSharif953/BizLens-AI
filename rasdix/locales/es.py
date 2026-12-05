@@ -656,3 +656,14 @@ ES.update({
     'src_cloud': 'Las fuentes en línea solo envían una petición al pulsar Leer. No se guarda ninguna contraseña ni token y nada se escribe en la fuente.',
     'src_query_help_sql': 'Una consulta SELECT.',
 })
+
+ES.update({
+    'h_weak': 'Punto más débil: {name} ({val}). Es lo que baja la puntuación.',
+    'h_capped': 'Se mantiene en Atención: las ventas bajan o un producto pierde dinero.',
+    'h_na_signals': 'Faltan datos para: {names}. La puntuación usa el resto.',
+})
+
+ES.update({
+    'q_line': 'Cifras de {rows} filas ({cancelled} pedidos cancelados excluidos) · de {start} a {end}',
+    'q_partial': ' · el último mes está incompleto (datos hasta {d})',
+})

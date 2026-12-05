@@ -788,16 +788,47 @@ def note(notes: dict, key: str):
         st.caption("\u25c6 " + t(k, **p))
 
 
+def quality_line(df):
+    """Where the numbers come from: rows used, rows left out, the period, and whether the last month is partial."""
+    if df is None or len(df) == 0:
+        return
+    col = "date" if "date" in df else ("ts" if "ts" in df else None)
+    if col is None:
+        return
+    ts = df[col].dropna()
+    if ts.empty:
+        return
+    rows = len(df)
+    cancelled = int(df["cancelled"].sum()) if "cancelled" in df else 0
+    start, end = pd.Timestamp(ts.min()), pd.Timestamp(ts.max())
+    txt = t("q_line", rows=f"{rows:,}", cancelled=f"{cancelled:,}",
+            start=_iso(i18n.month_label(start, lang())), end=_iso(i18n.month_label(end, lang())))
+    last = end + pd.offsets.MonthEnd(0)
+    if end.day < last.day - 2:
+        txt += t("q_partial", d=_iso(end.strftime("%Y-%m-%d")))
+    st.caption("\u25c6 " + txt)
+
+
 def health_card(df):
     h = health.health_score(df)
     if h["score"] is None:
         return
     col = {"good": "#16A34A", "warn": "#F59E0B", "risk": "#DC2626", "na": "#64748B"}[h["level"]]
     chips = "".join(f'<span class="bl-pill bl-info" style="margin:2px 4px">{t(p["key"])}: {p["points"]:g}/{p["max"]}</span>' for p in h["parts"])
+    pv = lambda v: (f"\u2066{v:.1f}%\u2069" if v == v else "-")
+    weak = min(h["parts"], key=lambda p: p["points"] / p["max"]) if len(h["parts"]) > 1 else None
+    extra = ""
+    if weak:
+        extra += f'<div style="margin:2px 0 4px;font-weight:600">{t("h_weak", name=t(weak["key"]), val=pv(weak["value"]))}</div>'
+    if h.get("capped"):
+        extra += f'<div class="bl-muted" style="margin:0 0 4px">{t("h_capped")}</div>'
+    missing = [k for k in ("h_margin", "h_growth", "h_cancel", "h_losing", "h_repeat") if k not in {q["key"] for q in h["parts"]}]
+    if missing:
+        extra += f'<div class="bl-muted" style="margin:0 0 4px">{t("h_na_signals", names="، ".join(t(k) for k in missing))}</div>'
     st.markdown(f'''<div class="bl-kpi" style="border-inline-start:6px solid {col};margin-bottom:12px">
       <div class="lbl">{t("health_title")}</div>
       <div class="val" style="color:{col}">{h["score"]}<span style="font-size:.5em;opacity:.7"> / 100</span> &nbsp;<span style="font-size:.5em">{t("h_" + h["level"])}</span></div>
-      <div class="bl-muted" style="margin:4px 0 8px">{t("health_sub")}</div>{chips}</div>''', unsafe_allow_html=True)
+      <div class="bl-muted" style="margin:4px 0 8px">{t("health_sub")}</div>{extra}{chips}</div>''', unsafe_allow_html=True)
     with st.expander(t("why_title")):
         st.caption(t("why_head"))
         rows = [{t("why_val"): (f'{p["value"]:.0f}%' if p["value"] == p["value"] else "-"), t("why_pts"): f'{p["points"]:g}/{p["max"]}', t("why_tip"): t("tip_" + p["key"]), "": t(p["key"])} for p in h["parts"]]
@@ -897,6 +928,7 @@ def page_overview():
     notes = insights.chart_notes(df)
     with st.container(border=True):
         hero_line(df)
+        quality_line(df)
         health_card(df)
         st.subheader(t("dec_title"))
         st.caption(t("dec_sub"))

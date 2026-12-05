@@ -651,3 +651,14 @@ FR.update({
     'src_cloud': "Les sources en ligne n'envoient une requête que lorsque vous appuyez sur Lire. Aucun mot de passe ni jeton n'est enregistré, rien n'est écrit dans la source.",
     'src_query_help_sql': 'Une requête SELECT.',
 })
+
+FR.update({
+    'h_weak': "Point le plus faible : {name} ({val}). C'est ce qui tire le score vers le bas.",
+    'h_capped': "Maintenu à Attention : le chiffre d'affaires baisse ou un produit perd de l'argent.",
+    'h_na_signals': 'Données insuffisantes pour : {names}. Le score utilise le reste.',
+})
+
+FR.update({
+    'q_line': 'Chiffres sur {rows} lignes ({cancelled} commandes annulées exclues) · de {start} à {end}',
+    'q_partial': " · le dernier mois est incomplet (données jusqu'au {d})",
+})

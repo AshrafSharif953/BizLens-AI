@@ -653,3 +653,14 @@ TR.update({
     'src_cloud': "Çevrimiçi kaynaklar yalnızca Oku'ya bastığınızda istek gönderir. Parola veya jeton kaydedilmez, kaynağa hiçbir şey yazılmaz.",
     'src_query_help_sql': 'Bir SELECT sorgusu.',
 })
+
+TR.update({
+    'h_weak': 'En zayıf sinyal: {name} ({val}). Puanı aşağı çeken bu.',
+    'h_capped': "Dikkat'te tutuldu: ciro düşüyor veya bir ürün zarar ediyor.",
+    'h_na_signals': 'Hesaplanamayan sinyaller: {names}. Puan kalanlarla hesaplandı.',
+})
+
+TR.update({
+    'q_line': '{rows} satırdan ({cancelled} iptal sipariş hariç) · {start} – {end}',
+    'q_partial': ' · son ay eksik (veriler {d} tarihine kadar)',
+})
