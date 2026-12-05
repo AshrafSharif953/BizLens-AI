@@ -1142,9 +1142,9 @@ def page_overview():
         if not _dec:
             st.caption(t("dec_empty"))
         for r in _dec:
-            _kind = r.get("kind", "exposure")
-            _tag = f'<span class="bl-pill bl-info" style="margin-inline-end:6px">{t("dk_" + _kind)}</span>'
-            _note = f' <span class="bl-muted">{t("dk_past_note")}</span>' if _kind == "past" else ""
+            _dk = r.get("kind", "exposure")
+            _tag = f'<span class="bl-pill bl-info" style="margin-inline-end:6px">{t("dk_" + _dk)}</span>'
+            _note = f' <span class="bl-muted">{t("dk_past_note")}</span>' if _dk == "past" else ""
             st.markdown(f'<div class="bl-rec"><span class="bl-pill bl-{r["level"]}">{t("h_" + r["level"]) if ("h_" + r["level"]) in i18n.EN else r["level"].upper()}</span> &nbsp; {_tag}{i18n.render_decision(lang(), r, S("currency", ""))}{_note}</div>',
                         unsafe_allow_html=True)
         if _dec:
