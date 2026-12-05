@@ -932,7 +932,10 @@ def tr(lang: str, key: str, **kw) -> str:
         out = s
     forms = _PLURAL.get(lang)
     if forms and forms[0] in out:
-        one = kw.get("n") == 1
+        try:
+            one = int(str(kw.get("n")).strip("\u2066\u2067\u2068\u2069 ")) == 1
+        except (TypeError, ValueError):
+            one = False
         out = out.replace(forms[0], forms[1] if one else forms[2])
         if one:  # singular subject needs the singular verb
             out = {"en": lambda t: t.replace(" are ", " is "),
