@@ -64,6 +64,20 @@ def _exec_summary(lang: str, c: dict, currency: str) -> str:
 
 
 # ------------------------------------------------------------------ PDF
+_LTR_RUN = re.compile("([A-Za-z0-9\u2212][A-Za-z0-9\u2212\\-_:.,/%+]*)")
+_LRE, _PDF = "\u202a", "\u202c"
+
+
+def _protect_ltr(text: str) -> str:
+    """A date or a number inside an Arabic line must not be reordered by the bidi pass.
+
+    The bidi algorithm treats "2025-01-01" as digits and separators in a right-to-left line and can flip the
+    groups, so the PDF showed dates backwards. Wrapping each Latin/number run in an LRE ... PDF embedding pins
+    it left-to-right, which is how the same text already looks in the app.
+    """
+    return _LTR_RUN.sub(lambda m: _LRE + m.group(1) + _PDF, text)
+
+
 def _shape_ar(text: str) -> str:
     try:
         import arabic_reshaper
@@ -71,7 +85,8 @@ def _shape_ar(text: str) -> str:
         _t = str(text)
         for _c in ("\u2066", "\u2067", "\u2068", "\u2069"):
             _t = _t.replace(_c, "")
-        return get_display(arabic_reshaper.reshape(_t))
+        out = get_display(arabic_reshaper.reshape(_protect_ltr(_t)))
+        return out.replace(_LRE, "").replace(_PDF, "")
     except Exception:
         return str(text)
 
@@ -107,9 +122,13 @@ def _rtl_wrap(text: str, style, width: float) -> str:
     """Greedy word wrap in logical order, then shape each line on its own so line order stays correct."""
     from reportlab.pdfbase.pdfmetrics import stringWidth
     from xml.sax.saxutils import escape
+    s = str(text)
+    bullet = ""
+    if s.startswith("• "):
+        bullet, s = "•", s[2:]
     lines: list[str] = []
     cur = ""
-    for w in str(text).split(" "):
+    for w in s.split(" "):
         cand = (cur + " " + w).strip()
         if cur and stringWidth(_shape_ar(cand), style.fontName, style.fontSize) > width - 4:
             lines.append(cur)
@@ -125,7 +144,10 @@ def _rtl_wrap(text: str, style, width: float) -> str:
             merged[-1] = merged[-1] + line
         else:
             merged.append(line)
-    return "<br/>".join(escape(_shape_ar(line)) for line in merged)
+    shaped = [escape(_shape_ar(line)) for line in merged]
+    if bullet and shaped:
+        shaped[0] = shaped[0] + " " + bullet   # display order runs left to right, so the marker goes at the end
+    return "<br/>".join(shaped)
 
 
 def build_pdf(df: pd.DataFrame, lang: str = "en", currency: str = "", business: str = "", mask: bool = False, period: str = "") -> bytes:

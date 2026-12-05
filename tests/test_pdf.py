@@ -38,3 +38,20 @@ def test_long_product_name_pdf_builds_in_both_languages(frame, lang):
     long_frame.loc[long_frame["product"] == top, "product"] = ARABIC_LONG
     pdf = reports.build_pdf(long_frame, lang, "EGP", "شركة النور للتجارة والتوزيع")
     assert pdf[:4] == b"%PDF" and len(pdf) > 5000
+
+
+def test_arabic_line_keeps_iso_dates_in_reading_order():
+    """The bidi pass used to flip "2025-01-01" into "01-01-2025" inside an Arabic line."""
+    out = reports._shape_ar("بين 2025-01-01 و2025-12-31")
+    assert "2025-01-01" in out and "2025-12-31" in out
+    assert "01-01-2025" not in out and "31-12-2025" not in out
+
+
+def test_rtl_wrap_puts_the_bullet_at_the_start_of_the_line():
+    from reportlab.lib.styles import ParagraphStyle
+
+    style = ParagraphStyle("t", fontName="DejaVu", fontSize=8.5, leading=11)
+    wrapped = reports._rtl_wrap("• ارتفاع مفاجئ في الإيرادات 2025-11-28: كانت 74,586 جنيه", style, 300)
+    first = wrapped.split("<br/>")[0]
+    assert first.endswith("•"), first            # display order is left to right, so the marker sits at the end
+    assert "2025-11-28" in wrapped
