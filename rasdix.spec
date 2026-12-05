@@ -39,7 +39,12 @@ hiddenimports += [
     "streamlit.web.bootstrap",
 ]
 # every module of the app, never a hand-written list (a missing one breaks the first import)
-hiddenimports += collect_submodules("rasdix")
+import sys as _s0
+_s0.path.insert(0, os.path.abspath("scripts"))
+import check_bundle as _cb0
+# collect_submodules("rasdix") returned nothing in the isolated child (project not on its path),
+# so list the modules straight from the source tree
+hiddenimports += _cb0.required_modules(os.path.abspath("."))
 for meta in ("streamlit", "plotly", "pandas", "numpy", "duckdb", "altair", "pyarrow"):
     try:
         datas += copy_metadata(meta)
