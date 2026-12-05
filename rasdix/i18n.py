@@ -303,6 +303,20 @@ EN.update({
     "currency_excluded": "{n} rows in another currency are left out of the numbers below.",
 })
 
+EN.update({
+    "peak_title": "Peak hours",
+    "peak_chart": "Revenue by hour of day",
+    "peak_caption": "Busiest hour: {hour} ({share} of revenue). Quietest: {quiet}.",
+    "peak_dayparts": "Daypart",
+    "peak_best": "Busiest slot: {day} at {hour}",
+    "peak_none": "This file has no order time column, so peak hours cannot be shown. Add a column like order_time (HH:MM) and upload again.",
+    "peak_share_col": "Share of revenue",
+    "dp_morning": "Morning (5-11)",
+    "dp_afternoon": "Afternoon (12-16)",
+    "dp_evening": "Evening (17-22)",
+    "dp_night": "Night (23-4)",
+})
+
 AR = {
     "app_name": "Rasdix | رصدكس", "tagline": "شوف شغلك بوضوح",
     "nav_home": "الرئيسية", "nav_upload": "رفع البيانات", "nav_preview": "معاينة البيانات", "nav_cleaning": "تنظيف البيانات",
@@ -793,6 +807,20 @@ AR.update({
 EN.update({"goal_fmt": "Target as a number: {v}"})
 AR.update({"goal_fmt": "الهدف بالمبلغ: {v}"})
 
+AR.update({
+    "peak_title": "ساعات الذروة",
+    "peak_chart": "الإيرادات حسب الساعة",
+    "peak_caption": "أكتر ساعة فيها شغل: {hour} ({share} من الإيرادات). أهدى ساعة: {quiet}.",
+    "peak_dayparts": "فترة اليوم",
+    "peak_best": "أفضل توقيت: {day} الساعة {hour}",
+    "peak_none": "الملف ده ملهوش عمود وقت الطلب، فمش ممكن نعرض ساعات الذروة. ضيف عمود وقت الطلب (HH:MM) وارفع الملف تاني.",
+    "peak_share_col": "نسبة الإيرادات",
+    "dp_morning": "صباح (5-11)",
+    "dp_afternoon": "بعد الظهر (12-16)",
+    "dp_evening": "مسا (17-22)",
+    "dp_night": "ليل (23-4)",
+})
+
 from .locales.es import ES  # noqa: E402
 from .locales.fr import FR  # noqa: E402
 from .locales.tr import TR  # noqa: E402
@@ -1094,6 +1122,24 @@ AR.update({
     'dash_del': 'شيل',
     'dash_full': 'أقصى عدد 12 رسمة.',
     'dash_need': 'اختار عمود التجميع والرقم.',
+})
+
+EN.update({
+    'up_drop': 'Drag and drop your file here',
+    'up_browse': 'Choose a file',
+})
+
+AR.update({
+    'up_drop': 'اسحب ملفك هنا',
+    'up_browse': 'اختار ملف',
+})
+
+EN.update({
+    'up_limit': 'Up to 25 MB per file',
+})
+
+AR.update({
+    'up_limit': 'حتى 25 ميجا للملف',
 })
 
 LANG_NAMES = {"ar": "العربية", "en": "English", "fr": "Français", "es": "Español", "tr": "Türkçe"}

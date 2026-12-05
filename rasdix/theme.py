@@ -11,7 +11,8 @@ RED = "#E5484D"
 PALETTE = [BLUE, NAVY, GREEN, ORANGE, "#9B51E0", "#56CCF2", "#EB5757", "#6FCF97"]
 
 
-def css(dark: bool, rtl: bool, menu: str = "Menu") -> str:
+def css(dark: bool, rtl: bool, menu: str = "Menu", up_drop: str = "", up_browse: str = "",
+        up_limit: str = "") -> str:
     bg = "#0A1424" if dark else "#F5F8FC"
     card = "#12233D" if dark else "#FFFFFF"
     text = "#E8EEF8" if dark else "#0B1F3A"
@@ -25,6 +26,15 @@ def css(dark: bool, rtl: bool, menu: str = "Menu") -> str:
     align = "right" if rtl else "left"
     rtl_menu = ('@media (max-width: 760px) { [data-testid="stExpandSidebarButton"] { position: fixed !important; '
                 'top: .5rem; right: .5rem; left: auto !important; z-index: 1000000; } }') if rtl else ""
+    up = ""
+    if rtl and up_drop and up_browse and up_limit:
+        up = (f'[data-testid="stFileUploaderDropzoneInstructions"] span {{ font-size: 0 !important; }} '
+              f'[data-testid="stFileUploaderDropzoneInstructions"] span::after {{ content: "{up_drop}"; font-size: .92rem; font-weight: 600; }} '
+              f'[data-testid="stFileUploaderDropzone"] button {{ font-size: 0 !important; }} '
+              f'[data-testid="stFileUploaderDropzone"] button * {{ font-size: 0 !important; }} '
+              f'[data-testid="stFileUploaderDropzone"] button::after {{ content: "{up_browse}"; font-size: .9rem; font-weight: 700; }} '
+              f'[data-testid="stFileUploaderDropzone"] small {{ font-size: 0 !important; }} '
+              f'[data-testid="stFileUploaderDropzone"] small::after {{ content: "{up_limit}"; font-size: .78rem; opacity: .8; }} ')
     return f"""
 <style>
 @font-face {{ font-family: 'Cairo'; src: url('app/static/Cairo.ttf') format('truetype'); font-weight: 200 900; }}
@@ -62,7 +72,7 @@ h1 {{ font-weight: 800; letter-spacing: -0.01em; }}
 .bl-muted {{ color: {muted}; }}
 .stButton > button, .stDownloadButton > button {{ border-radius: 12px; font-weight: 700; min-height: 42px; }}
 .stButton > button[kind="primary"] {{ background: {BLUE}; border: 0; }}
-{rtl_side}{rtl_menu}
+{rtl_side}{rtl_menu}{up}
 {main_dir}
 @media (max-width: 760px) {{ .bl-hero {{ padding: 22px 18px; }} .bl-hero h1 {{ font-size: 1.6rem; }} .bl-kpi .val {{ font-size: 1.3rem; }} }}
 </style>

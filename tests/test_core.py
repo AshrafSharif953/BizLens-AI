@@ -519,3 +519,36 @@ def test_decisions_pdf_builds_in_both_languages(frame, raw):
         pdf = brief.build_decisions(frame, lang, "EGP", raw)
         assert pdf[:5] == b"%PDF-"
         assert len(pdf) > 2000
+
+# ---- peak hours
+def test_parse_hours_variants():
+    h = schema.parse_hours(pd.Series(["13:45", "1:45 PM", "١٣:٤٥", "07:05", "23:59"]))
+    assert list(h) == [13, 13, 13, 7, 23]
+
+
+def test_parse_hours_numeric_and_fraction():
+    assert list(schema.parse_hours(pd.Series([14, 9, 22]))) == [14, 9, 22]
+    assert list(schema.parse_hours(pd.Series([0.5, 0.75]))) == [12, 18]
+
+
+def test_peak_hours(frame):
+    from rasdix import peak
+    assert peak.has_time(frame)
+    g = peak.by_hour(frame)
+    assert len(g) == 24
+    assert abs(g["share"].sum() - 1) < 1e-6
+    s = peak.summary(frame)
+    assert 17 <= s["peak_hour"] <= 22
+    dp = peak.dayparts_frame(frame)
+    assert list(dp["dp"]) == ["dp_morning", "dp_afternoon", "dp_evening", "dp_night"]
+    assert abs(dp["revenue"].sum() - s["total"]) < 1
+    best = peak.best_slot(frame)
+    assert 0 <= best["weekday"] <= 6 and 0 <= best["hour"] <= 23
+
+
+def test_peak_absent_without_time(frame):
+    from rasdix import peak
+    bare = frame.drop(columns=["hour"])
+    assert not peak.has_time(bare)
+    assert peak.by_hour(bare).empty
+    assert peak.summary(bare) is None

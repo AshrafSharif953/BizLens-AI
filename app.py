@@ -257,7 +257,7 @@ def _sign_out():
 
 def auth_gate():
     """Sign in, or create the first account. Only shown once an accounts file exists."""
-    st.markdown(theme.css(dark(), rtl(), i18n.tr(lang(), "menu_label")), unsafe_allow_html=True)
+    st.markdown(theme.css(dark(), rtl(), i18n.tr(lang(), "menu_label"), t("up_drop"), t("up_browse"), t("up_limit")), unsafe_allow_html=True)
     codes = list(i18n.LANG_NAMES)
     _, corner = st.columns([4, 1])
     with corner:
@@ -339,10 +339,11 @@ def users_panel():
                     st.error(t("auth_err_" + str(e)))
 
 
-def need_data() -> bool:
+def need_data(key: str = "need") -> bool:
+    """No data yet: say so once per place, with its own button id so three tabs never collide."""
     if frame() is None:
         st.info(t("needs_data"))
-        st.button(t("go_to_upload"), on_click=go, args=("upload",), type="primary")
+        st.button(t("go_to_upload"), on_click=go, args=("upload",), type="primary", key=f"need_{key}")
         return False
     return True
 
@@ -528,16 +529,6 @@ def filter_bar(df: pd.DataFrame, key: str = "flt", compare: bool = True):
         with st.expander(t("any_col_filters"), expanded=False):
             st.caption(t("any_col_hint"))
             skip = {"date", "cancelled", "product", "city", "payment", "category", "month"}
-            alias = {"hour": "c_hour", "price": "c_price", "cost": "c_cost", "status": "c_status",
-                     "customer_id": "c_customer_id", "order_time": "c_order_time", "unit_price": "c_price",
-                     "unit_cost": "c_cost", "total": "c_revenue", "amount": "c_revenue",
-                     "order_id": "c_order_id", "id": "c_order_id"}
-
-            def col_label(col: str) -> str:
-                key = alias.get(col, f"c_{col}")
-                if key in i18n.EN:
-                    return t(key)
-                return col.replace("_", " ")
             made = 0
             for col in df.columns:
                 if col in skip or df[col].isna().all():
@@ -762,7 +753,7 @@ def page_upload():
 def page_preview():
     currency_notice()
     st.title(t("preview_title"))
-    if not need_data():
+    if not need_data("preview"):
         return
     df = S("frame_orig")
     raw = S("raw")
@@ -835,7 +826,7 @@ def page_cleaning():
         return
     st.title(t("clean_title"))
     st.caption(t("clean_intro"))
-    if not need_data():
+    if not need_data("cleaning"):
         return
     orig = S("frame_orig")
     issues = cleaning.detect_issues(orig)
@@ -1833,8 +1824,10 @@ def page_dashboards():
     with st.form("dash_add", clear_on_submit=True):
         c1, c2, c3, c4 = st.columns([2, 2, 2, 1])
         kind = c1.selectbox(t("dash_kind"), list(dash.KINDS), format_func=lambda k: t("dash_k_" + k), key="dw_kind")
-        dim = c2.selectbox(t("dash_dim"), dims, index=dims.index("product") if "product" in dims else 0, key="dw_dim")
-        val = c3.selectbox(t("dash_val"), nums, index=nums.index("revenue") if "revenue" in nums else 0, key="dw_val")
+        dim = c2.selectbox(t("dash_dim"), dims, index=dims.index("product") if "product" in dims else 0,
+                           format_func=col_label, key="dw_dim")
+        val = c3.selectbox(t("dash_val"), nums, index=nums.index("revenue") if "revenue" in nums else 0,
+                           format_func=col_label, key="dw_val")
         top = c4.number_input(t("dash_top"), 3, 30, 10, key="dw_top")
         if st.form_submit_button(t("dash_add"), use_container_width=True):
             if len(widgets) >= dash.MAX_WIDGETS:
@@ -1849,7 +1842,7 @@ def page_dashboards():
     st.caption(t("dash_saved"))
     for i, w in enumerate(list(widgets)):
         head, kill = st.columns([9, 1], vertical_alignment="center")
-        head.markdown(f"**{t('dash_k_' + w['kind'])} — {w['dim']} / {w['val']}**")
+        head.markdown(f"**{t('dash_k_' + w['kind'])} — {col_label(w['dim'])} / {col_label(w['val'])}**")
         if kill.button(t("dash_del"), key=f"dw_del_{i}", use_container_width=True):
             widgets.pop(i)
             dash.save(user, widgets)

@@ -757,3 +757,26 @@ ES.update({
     'dash_full': 'Máximo 12 gráficos.',
     'dash_need': 'Elige una columna de agrupación y una medida.',
 })
+
+ES.update({
+    "peak_title": "Horas punta",
+    "peak_chart": "Ingresos por hora",
+    "peak_caption": "Hora más ocupada: {hour} ({share} de los ingresos). La más tranquila: {quiet}.",
+    "peak_dayparts": "Momento del día",
+    "peak_best": "Mejor franja: {day} a las {hour}",
+    "peak_none": "Este archivo no tiene columna de hora del pedido, así que no se pueden mostrar las horas punta. Añada una columna order_time (HH:MM) y vuelva a subirlo.",
+    "peak_share_col": "Parte de los ingresos",
+    "dp_morning": "Mañana (5-11)",
+    "dp_afternoon": "Tarde (12-16)",
+    "dp_evening": "Noche (17-22)",
+    "dp_night": "Madrugada (23-4)",
+})
+
+ES.update({
+    'up_drop': 'Arrastra tu archivo aquí',
+    'up_browse': 'Elegir un archivo',
+})
+
+ES.update({
+    'up_limit': 'Hasta 25 MB por archivo',
+})
