@@ -152,6 +152,23 @@ def _plain(s: str) -> str:
     return "".join(c for c in s if c not in "\u2066\u2067\u2068\u2069")
 
 
+def bridge_deltas(labels, deltas, title: str, fmt, dark=False, rtl=False) -> go.Figure:
+    """The four steps of the bridge on their own scale.
+
+    A waterfall that includes the two totals has to start at zero, which flattens every step next to them;
+    the totals are better said in a sentence than drawn as two walls.
+    """
+    cats = [str(c) + " · " + _plain(fmt(v)) for c, v in zip(labels, deltas)]
+    names = [str(i) for i in range(len(cats))]
+    fig = go.Figure(go.Bar(orientation="h", x=list(deltas), y=names, cliponaxis=False,
+                           marker=dict(color=[GREEN if v >= 0 else RED for v in deltas])))
+    fig.update_yaxes(tickmode="array", tickvals=names, ticktext=cats, automargin=True, autorange="reversed")
+    if rtl:
+        fig.update_xaxes(autorange="reversed")
+    fig.update_layout(title=title, showlegend=False)
+    return _style(fig, dark, 300, rtl)
+
+
 def waterfall(labels, deltas, start, end, title: str, fmt, dark=False, rtl=False) -> go.Figure:
     """Bridge chart: where the money started, what moved it, where it ended.
 

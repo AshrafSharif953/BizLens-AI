@@ -333,8 +333,10 @@ def test_detect_kind():
 def test_number_formatting_is_bidi_safe():
     from rasdix import i18n
     ar = i18n.fmt_money(-56774, "EGP", "ar")
-    assert ar.startswith("\u2067") and ar.endswith("\u2069")
-    assert "ج.م" in ar and "-" not in ar and "\u2212" in ar
+    # the number is isolated left-to-right so the minus stays on the digits, and the unit sits outside it
+    assert ar.startswith("\u2066") and "\u2069" in ar and ar.rstrip().endswith("ج.م")
+    assert "-" not in ar and "\u2212" in ar
+    assert ar.index("\u2066") < ar.index("\u2212") < ar.index("56,774")
     pct = i18n.fmt_pct(-5.4, lang="ar")
     # a percentage is a pure number, so it is isolated left-to-right: -5.4% must not become 5.4%-
     assert pct.startswith("\u2066") and pct.endswith("\u2069") and "\u2212" in pct and "-" not in pct

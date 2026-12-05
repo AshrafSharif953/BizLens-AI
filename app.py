@@ -184,6 +184,16 @@ def log(action: str, detail: str = "") -> None:
     audit.record(action, project_user(), detail)
 
 
+def bar(pct: float) -> None:
+    """A progress bar that fills from the right in Arabic. st.progress only ever fills from the left."""
+    p = max(0.0, min(float(pct or 0), 100.0))
+    side = "right" if rtl() else "left"
+    st.markdown(
+        f'<div style="position:relative;height:10px;border-radius:999px;background:#E7EDF7;overflow:hidden;margin:6px 0">'
+        f'<div style="position:absolute;{side}:0;top:0;bottom:0;width:{p:.1f}%;background:#2563EB;border-radius:999px"></div>'
+        f'</div>', unsafe_allow_html=True)
+
+
 def _act_label(action) -> str:
     key = "act_" + str(action or "")
     return t(key) if key in i18n.STRINGS.get(lang(), {}) else str(action or "")
@@ -498,6 +508,21 @@ def filter_bar(df: pd.DataFrame, key: str = "flt", compare: bool = True):
 def page_home():
     st.markdown(f'<div class="bl-hero"><h1>Rasdix | رصدكس</h1><p style="font-size:1.25rem;font-weight:700;margin-bottom:6px">{t("tagline")}</p>'
                 f'<p>{t("hero_sub")}</p></div>', unsafe_allow_html=True)
+    if frame() is not None:
+        hero_line(frame())
+        c1, c2, _ = st.columns([1, 1, 2])
+        c1.button(t("home_continue"), on_click=go, args=("overview",), type="primary", use_container_width=True)
+        c2.button(t("go_upload"), on_click=go, args=("upload",), use_container_width=True)
+        st.caption(t("home_loaded", names=_iso(", ".join(S("file_names", []))), rows=_iso(f"{len(frame_all()):,}")))
+        _top = decisions.rank(frame(), S("raw"), 3)
+        if _top:
+            st.subheader(t("home_top3"))
+            for r in _top:
+                st.markdown(f'<div class="bl-rec"><span class="bl-pill bl-{r["level"]}">{t("h_" + r["level"]) if ("h_" + r["level"]) in i18n.EN else r["level"].upper()}</span> &nbsp; {i18n.render_decision(lang(), r, S("currency", ""))}</div>',
+                            unsafe_allow_html=True)
+            st.caption(t("dec_note"))
+        st.caption("🔒 " + t("home_privacy"))
+        return
     c1, c2, _ = st.columns([1, 1, 2])
     c1.button(t("go_upload"), on_click=go, args=("upload",), type="primary", use_container_width=True)
     if c2.button(t("try_sample"), use_container_width=True):
@@ -809,6 +834,8 @@ def template_overview(kind: str, df: pd.DataFrame, raw: pd.DataFrame):
     for r in _dec:
         st.markdown(f'<div class="bl-rec"><span class="bl-pill bl-{r["level"]}">{t("h_" + r["level"]) if ("h_" + r["level"]) in i18n.EN else r["level"].upper()}</span> &nbsp; {i18n.render_decision(lang(), r, S("currency", ""))}</div>',
                     unsafe_allow_html=True)
+    if _dec:
+        st.caption(t("dec_note"))
     for sec in tpl.template(kind)["sections"]:
         if sec == "monthly":
             m = tpl.monthly(df)
@@ -869,6 +896,8 @@ def page_overview():
         for r in _dec:
             st.markdown(f'<div class="bl-rec"><span class="bl-pill bl-{r["level"]}">{t("h_" + r["level"]) if ("h_" + r["level"]) in i18n.EN else r["level"].upper()}</span> &nbsp; {i18n.render_decision(lang(), r, S("currency", ""))}</div>',
                         unsafe_allow_html=True)
+        if _dec:
+            st.caption(t("dec_note"))
     _asof = trust.as_of(df)
     if _asof is not None:
         st.caption(t("as_of_line", d=f"{_asof:%Y-%m-%d}"))
@@ -1250,11 +1279,11 @@ def bridge_section(df):
         st.caption(t("br_none"))
         return
     pct = b["total"] / b["prev_rev"] * 100 if b["prev_rev"] else 0
-    st.write(t("br_sub", prev=_iso(b["prev"]), cur=_iso(b["cur"]), total=_iso(M(b["total"])), pct=_iso(f"{pct:+.1f}%")))
-    fig = charts.waterfall([b["prev"], t("br_volume"), t("br_price"), t("br_new"), t("br_lost"), b["cur"]],
-                           [b["volume"], b["price"], b["new"], b["lost"]],
-                           b["prev_rev"], b["cur_rev"], "", M, dark=dark(), rtl=rtl())
-    chart(fig, "br_waterfall")
+    st.write(t("br_sub", prev=_iso(b["prev"]), cur=_iso(b["cur"]), total=_iso(M(b["total"])), pct=_iso(P(pct))))
+    fig = charts.bridge_deltas([t("br_volume"), t("br_price"), t("br_new"), t("br_lost")],
+                               [b["volume"], b["price"], b["new"], b["lost"]], "", M, dark=dark(), rtl=rtl())
+    chart(fig, "br_deltas")
+    st.caption(t("br_ends", prev=_iso(M(b["prev_rev"])), cur=_iso(M(b["cur_rev"]))))
     if b["top_down"] and abs(b["top_down"][0][1]) > abs(b["total"]):
         st.caption(t("br_offset", big=_iso(M(abs(b["top_down"][0][1]))), net=_iso(M(abs(b["total"])))))
     if abs(b.get("check", 0.0)) <= max(1.0, abs(b["total"]) * 0.001):
@@ -1292,6 +1321,12 @@ def tracker_section(cur):
     st.caption(t("tk_sub"))
     base = st.session_state.get("tracker", pd.DataFrame({"decision": pd.Series(dtype="string"), "owner": pd.Series(dtype="string"), "deadline": pd.Series(dtype="datetime64[ns]"),
                                                          "expected_gain": pd.Series(dtype="float"), "actual_gain": pd.Series(dtype="float"), "status": pd.Series(dtype="string")}))
+    if base.empty and not S("tracker_open"):
+        st.caption(t("tk_empty"))
+        if st.button(t("tk_add"), type="primary"):
+            st.session_state["tracker_open"] = True
+            st.rerun()
+        return
     ed = st.data_editor(base, num_rows="dynamic", use_container_width=True, key="tracker_ed", column_config={
         "decision": st.column_config.TextColumn(t("tk_decision")), "owner": st.column_config.TextColumn(t("tk_owner")),
         "deadline": st.column_config.DateColumn(t("tk_deadline")), "expected_gain": st.column_config.NumberColumn(t("tk_expected")),
@@ -1330,7 +1365,11 @@ def hero_line(df):
         return
     pct = b["total"] / b["prev_rev"] * 100
     key = "hero_up" if pct > 1 else ("hero_down" if pct < -1 else "hero_flat")
-    parts = [t(key, pct=_iso(f"{abs(pct):.1f}%"), cur=_iso(b["cur"]))]
+    try:
+        period = i18n.month_label(pd.Period(str(b["cur"])).start_time, lang())
+    except Exception:
+        period = str(b["cur"])
+    parts = [t(key, pct=_iso(f"{abs(pct):.1f}%"), cur=_iso(period))]
     side = b["top_down"] if pct < 0 else b["top_up"]
     name = str(side[0][0]).strip() if side else ""
     if name and name.lower() not in ("nan", "none", "<na>", "nat"):
@@ -1387,8 +1426,9 @@ def page_shop():
     st.subheader(t("goal_title"))
     mrev = float(live[live["date"].dt.to_period("M") == live["date"].max().to_period("M")]["revenue"].sum())
     target = st.number_input(t("goal_input"), min_value=0.0, value=float(round(mrev * 1.1, -3)) or 1000.0, step=1000.0, format="%.0f")
+    st.caption(t("goal_fmt", v=_iso(M(target))))
     g = shop.goal_progress(df, target)
-    st.progress(min(g["pct"] / 100, 1.0))
+    bar(g["pct"])
     if g["days_left"] == 0:
         st.write(t("goal_done", got=_iso(M(g["got"])), pct=_iso(f'{g["pct"]:.0f}')))
     else:
@@ -1652,6 +1692,8 @@ def main():
     with st.sidebar:
         st.markdown(f"## 🔍 Rasdix | رصدكس")
         st.caption(i18n.tr(lang(), "tagline"))
+        if frame() is not None:
+            st.caption(_iso(f"{', '.join(S('file_names', []))} · {len(frame_all()):,} {t('rows')}"))
         codes = list(i18n.LANG_NAMES)
         choice = st.selectbox("lang", codes, format_func=lambda x: i18n.LANG_NAMES[x], label_visibility="collapsed",
                               index=codes.index(lang()) if lang() in codes else 0, key="lang_radio")
@@ -1671,8 +1713,6 @@ def main():
             st.radio(g, items, index=None, format_func=lambda p: NAV_ICONS[p] + "  " + i18n.tr(cur_lang, NAV_KEYS[p]), key=f"nav_{g}",
                      label_visibility="collapsed", on_change=_pick, args=(g,))
         st.session_state["page"] = S("nav_radio")
-        if frame() is not None:
-            st.caption(f"{', '.join(S('file_names', []))} · {len(frame()):,} {t('rows')}")
         st.toggle(t("theme_dark"), key="dark")
         if accounts.has_users() and current_user():
             st.markdown("---")

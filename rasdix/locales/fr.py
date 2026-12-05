@@ -592,3 +592,14 @@ FR.update({
     "act_clear_session": "a vidé la session",
     "act_saved_delete": "a supprimé le travail enregistré",
 })
+
+FR.update({
+    "br_ends": "De {prev} à {cur}.",
+    "home_continue": "Continuer vers la vue d'ensemble",
+    "home_top3": "Vos trois actions principales",
+    "home_loaded": "{names} · {rows} lignes chargées. Tout ce qui suit vient de votre fichier.",
+    "tk_add": "Ajouter une décision",
+    "dec_note": "Les chiffres portent sur la dernière période du fichier. Un client qui a arrêté d'acheter est affiché avec ce qu'il dépensait, pas avec de l'argent récupérable aujourd'hui.",
+})
+
+FR.update({"goal_fmt": "Objectif en clair : {v}"})

@@ -351,14 +351,14 @@ AR = {
     "nav_shop": "متابعة التنفيذ", "shop_title": "متابعة التنفيذ", "shop_intro": "هدف الشهر مقابل اللي عملته فعلاً، توقع الكاش، القرارات اللي ماشية، والفلوس اللي ليك عند الناس. كله محسوب من ملفك وبدون إنترنت.",
     "wa_title": "ملخص اليوم جاهز للنسخ", "wa_sub": "انسخه وابعته لفريقك أو لمديرك. مفيش حاجة بتتبعت لأي حد.",
     "goal_title": "هدف الشهر", "goal_input": "هدف مبيعات الشهر ده", "goal_text": "لحد دلوقتي {got} ({pct}% من الهدف). بالمعدل ده هتخلص قرب {pace}. فاضل {left} يوم ومحتاج {need} في اليوم.",
-    "cash_title": "توقع الربح للشهر الجاي (٣٠ يوم)", "cash_fixed": "المصاريف الثابتة الشهرية: إيجار ومرتبات", "cash_text": "المتوقع بعد المصاريف الثابتة: {exp}. المدى المحتمل: من {lo} لحد {hi}.",
+    "cash_title": "توقع الربح للشهر الجاي (30 يوم)", "cash_fixed": "المصاريف الثابتة الشهرية: إيجار ومرتبات", "cash_text": "المتوقع بعد المصاريف الثابتة: {exp}. المدى المحتمل: من {lo} لحد {hi}.",
     "cash_note": "تقدير بسيط من آخر 30 يوم: الربح ناقص المصاريف الثابتة اللي كتبتها. مش داخل فيه فواتير لسه ماتدفعتش، ولا شراء مخزون، ولا أقساط.", "stock_title": "حركة المنتجات", "stock_note": "بطيء = ماتباعش من 30 يوم أو أكتر. سريع = بيتباع أسرع من أغلب المنتجات. إعادة الطلب = تغطية أسبوع للمنتجات السريعة.",
     "days_title": "أحسن أيام الأسبوع", "flag_slow": "بطيء", "flag_fast": "سريع", "flag_normal": "عادي",
     "c_sold_recent": "اتباع (30 يوم)", "c_days_since_sale": "أيام من آخر بيع", "c_flag": "الحالة", "c_reorder_7d": "إعادة طلب (أسبوع)",
     "nav_customers": "عملاؤك (مين المخلص ومين بيسيبك)", "nav_assistant": "اسأل عن متجرك", "nav_reports": "التقارير", "nav_settings": "الإعدادات",
     "nav_insights": "إيه اللي اتغير فجأة وإيه المتوقع",
     "language": "اللغة", "theme_dark": "الوضع الليلي", "currency": "رمز العملة", "currency_help": "يظهر بجانب القيم المالية، مثل ج.م أو $.",
-    "hero_sub": "حوّل ملفات المبيعات الخام إلى إجابات وقرارات واضحة. مجاني ومفتوح المصدر وخاص بشكل افتراضي.",
+    "hero_sub": "حوّل ملفات مبيعاتك الخام لإجابات وقرارات واضحة. مجاني ومفتوح المصدر وبيشتغل عندك مش عند حد تاني.",
     "start": "ابدأ التحليل", "try_sample": "جرّب البيانات التجريبية", "go_upload": "ارفع ملفي",
     "home_cap1_t": "ارفع وافحص", "home_cap1_d": "Excel أو CSV. نتعرف على الأعمدة والأنواع والقيم الناقصة والتكرار تلقائياً.",
     "home_cap2_t": "نظّف بأمان", "home_cap2_d": "تشوف كل تصحيح مقترح قبل وبعد. ملفك الأصلي مش بيتغير أبداً.",
@@ -492,7 +492,7 @@ AR = {
     "action_title": "مركز قرارات المنتجات", "action_sub": "إيه اللي تصلحه الأول وتعمل فيه إيه.", "col_problem": "المشكلة", "col_action": "اللي المفروض تعمله",
     "prob_losing_money": "بيتباع بأقل من التكلفة", "prob_low_margin": "هامش ربح ضعيف جدًا", "prob_declining": "مبيعاته بتنزل",
     "act_losing": "ارفع السعر أو فاوض على التكلفة", "act_thin": "جرّب ترفع السعر شوية", "act_declining": "راجع السعر والمخزون والعروض",
-    "today_title": "أهم ٣ حاجات تعملها", "today_sub": "أهم القرارات من بياناتك، الأهم الأول.",
+    "today_title": "أهم 3 حاجات تعملها", "today_sub": "أهم القرارات من بياناتك، الأهم الأول.",
     "c_margin_pct": "الهامش %", "c_change_pct": "التغيّر %", "c_before": "قبل", "c_recent": "مؤخرًا", "c_avg_unit_cost": "متوسط تكلفة الوحدة", "c_cum_share": "النسبة التراكمية %", "c_abc": "الفئة",
     "c_payment": "الدفع", "c_last_order": "آخر طلب", "c_first_order": "أول طلب", "c_days_since": "أيام من آخر طلب",
     "more_kpis": "مؤشرات أكتر", "preset": "فترة سريعة", "pr_all": "كل البيانات", "pr_7": "آخر 7 أيام", "pr_30": "آخر 30 يوم", "pr_90": "آخر 90 يوم", "pr_month": "آخر شهر في البيانات",
@@ -772,6 +772,27 @@ AR.update({
     "act_saved_delete": "مسح الشغل المحفوظ",
 })
 
+EN.update({
+    "br_ends": "From {prev} to {cur}.",
+    "home_continue": "Continue to the overview",
+    "home_top3": "Your top three actions",
+    "home_loaded": "{names} · {rows} rows loaded. Everything below is from your own file.",
+    "tk_add": "Add a decision",
+    "dec_note": "Figures are for the last period in the file. A customer who stopped buying is shown with what they used to spend, not money you can recover today.",
+})
+
+AR.update({
+    "br_ends": "من {prev} لـ {cur}.",
+    "home_continue": "كمّل للنظرة العامة",
+    "home_top3": "أهم تلات أفعال عندك",
+    "home_loaded": "{names} · {rows} صف محمّلين. كل اللي تحت من ملفك انت.",
+    "tk_add": "ضيف قرار",
+    "dec_note": "الأرقام على آخر فترة في الملف. العميل اللي بطّل يشتري بنعرض اللي كان بيصرفه، مش فلوس تقدر ترجّعها النهارده.",
+})
+
+EN.update({"goal_fmt": "Target as a number: {v}"})
+AR.update({"goal_fmt": "الهدف بالمبلغ: {v}"})
+
 from .locales.es import ES  # noqa: E402
 from .locales.fr import FR  # noqa: E402
 from .locales.tr import TR  # noqa: E402
@@ -845,8 +866,14 @@ def fmt_money(v, currency: str = "", lang: str = "en") -> str:
         body = f"{a:,.0f}"
     if ar and currency.strip().upper() == "EGP":
         currency = "ج.م"
+    if ar:
+        # the sign has to stay attached to the digits: inside a right-to-left isolate it jumps to the other end,
+        # so the number goes in a left-to-right isolate and the Arabic unit follows it in the sentence.
+        digits = f"{sign}{body.split(' ')[0]}"
+        unit = body.split(" ", 1)[1] if " " in body else ""
+        return f"\u2066{digits}\u2069" + (f" {unit}" if unit else "") + (f" {currency}" if currency else "")
     out = f"{sign}{body} {currency}".strip()
-    return _isolate(out) if ar else out
+    return out
 
 
 MONTH_NAMES = {

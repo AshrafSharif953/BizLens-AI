@@ -594,3 +594,14 @@ TR.update({
     "act_clear_session": "oturumu temizledi",
     "act_saved_delete": "kayıtlı çalışmayı sildi",
 })
+
+TR.update({
+    "br_ends": "{prev} ile {cur} arası.",
+    "home_continue": "Genel görünüme geç",
+    "home_top3": "En önemli üç işiniz",
+    "home_loaded": "{names} · {rows} satır yüklendi. Aşağıdaki her şey kendi dosyanızdan.",
+    "tk_add": "Karar ekle",
+    "dec_note": "Rakamlar dosyadaki son döneme aittir. Almayı bırakan bir müşteri, bugün geri kazanılabilir para değil, eskiden harcadığı tutarla gösterilir.",
+})
+
+TR.update({"goal_fmt": "Hedef rakamla: {v}"})
