@@ -120,6 +120,7 @@ def test_refresh_remembers_rows(csv_file):
     assert sources.list_sources()[0]["last_rows"] == 2
 
 
+@pytest.mark.skipif(os.name == "nt", reason="Windows has no POSIX modes; access follows the user's profile ACL")
 def test_file_is_private(csv_file):
     sources.add("file", str(csv_file))
     mode = os.stat(os.environ["RASDIX_SOURCES"]).st_mode & 0o777

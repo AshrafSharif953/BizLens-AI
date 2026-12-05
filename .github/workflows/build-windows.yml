@@ -33,6 +33,7 @@ jobs:
         run: |
           pip install pytest
           python -m pytest -q
+          python scripts/apptest_all_pages.py ar en
       - name: Build
         run: pyinstaller rasdix.spec --noconfirm --clean
       - name: Version

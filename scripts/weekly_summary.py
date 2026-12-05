@@ -24,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import pandas as pd  # noqa: E402
 
 from rasdix import bridge, brief, decisions, health, i18n, loader, schema  # noqa: E402
+from rasdix.console import utf8_console  # noqa: E402
 
 BIDI = dict.fromkeys(map(ord, "\u2066\u2067\u2068\u2069\u200e\u200f"))
 
@@ -88,6 +89,7 @@ def maybe_mail(subject: str, body: str, pdf: Path) -> bool:
 
 
 def main(argv=None) -> int:
+    utf8_console()
     ap = argparse.ArgumentParser(description="Rasdix weekly summary and alerts")
     ap.add_argument("file", type=Path)
     ap.add_argument("--lang", default="ar", choices=list(i18n.LANG_NAMES))

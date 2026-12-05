@@ -78,7 +78,7 @@ def best_slot(df: pd.DataFrame) -> dict | None:
     d = d[d["date"].notna()]
     if d.empty:
         return None
-    d = d.assign(weekday=d["date"].dt.weekday)
+    d = d.assign(weekday=d["date"].dt.day_of_week)
     g = d.groupby(["weekday", "hour"])["revenue"].sum()
     if g.empty or g.max() <= 0:
         return None

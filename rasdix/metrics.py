@@ -86,7 +86,7 @@ def weekday_pattern(df: pd.DataFrame) -> pd.DataFrame:
     live = df[~df["cancelled"]] if "cancelled" in df else df
     if "date" not in live or live.empty:
         return pd.DataFrame()
-    d = live.assign(weekday=live["date"].dt.dayofweek).groupby("weekday")["revenue"].sum().reindex(range(7), fill_value=0)
+    d = live.assign(weekday=live["date"].dt.day_of_week).groupby("weekday")["revenue"].sum().reindex(range(7), fill_value=0)
     return d.reset_index()
 
 

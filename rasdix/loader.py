@@ -8,6 +8,11 @@ from dataclasses import dataclass
 
 import pandas as pd
 
+def is_text_dtype(dtype) -> bool:
+    """True for a column that holds text, whatever the pandas version calls it (object, string or str)."""
+    return bool(pd.api.types.is_object_dtype(dtype) or pd.api.types.is_string_dtype(dtype))
+
+
 MAX_BYTES = 25 * 1024 * 1024
 MAX_ROWS = 500_000
 ALLOWED = {".csv", ".xlsx", ".xlsm", ".tsv", ".txt", ".json", ".xml", ".parquet"}
@@ -220,6 +225,6 @@ def neutralize_formulas(df: pd.DataFrame) -> pd.DataFrame:
     """Prefix text cells that start with =, +, -, @ so spreadsheets never treat them as formulas on export."""
     out = df.copy()
     for c in out.columns:
-        if out[c].dtype == object or str(out[c].dtype).startswith("string"):
+        if is_text_dtype(out[c].dtype):
             out[c] = out[c].map(lambda v: "'" + v if isinstance(v, str) and v[:1] in ("=", "+", "-", "@") else v)
     return out

@@ -9,6 +9,8 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
+from . import loader
+
 
 @dataclass
 class Issue:
@@ -117,7 +119,7 @@ def apply_cleaning(frame: pd.DataFrame, actions: dict) -> tuple[pd.DataFrame, li
     log: list[str] = []
     if actions.get("trim_text"):
         for c in df.columns:
-            if str(df[c].dtype).startswith("string") or df[c].dtype == object:
+            if loader.is_text_dtype(df[c].dtype):
                 df[c] = df[c].astype("string").str.strip()
         log.append("trim_text")
     if actions.get("unify_names"):

@@ -36,6 +36,7 @@ def test_unicode_detail_survives(tmp_audit):
     assert row["user"] == "أشرف" and "تصدير المبيعات" in row["detail"]
 
 
+@pytest.mark.skipif(os.name == "nt", reason="Windows has no POSIX modes; access follows the user's profile ACL")
 def test_file_is_private(tmp_audit):
     audit.record("upload", "ashraf")
     assert os.stat(tmp_audit).st_mode & 0o777 == 0o600

@@ -18,9 +18,11 @@ sys.path.insert(0, str(ROOT))
 import pandas as pd  # noqa: E402
 
 from rasdix import reports, schema, sources, store  # noqa: E402
+from rasdix.console import utf8_console  # noqa: E402
 
 
 def main(argv=None) -> int:
+    utf8_console()
     ap = argparse.ArgumentParser(description="Refresh Rasdix sources and write the reports, offline.")
     ap.add_argument("--user", default="default", help="project name (the same name the app saves under)")
     ap.add_argument("--out", default=str(ROOT / "data" / "reports"), help="where the reports go")

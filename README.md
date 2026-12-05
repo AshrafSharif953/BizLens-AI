@@ -15,7 +15,6 @@ Arabic (Egyptian tone), English, French, Spanish and Turkish UI, dark and light 
 - **Overview dashboard** — revenue, orders, average basket, growth, top categories, and trend charts with date/store/category filters.
 - **Sales analytics** — by period, weekday, category, and store; contribution and Pareto views.
 - **Peak hours** — busiest hour, quietest hour and four dayparts from an order-time column, plus the single best weekday-and-hour slot.
-- **Peak hours** — busiest hour, quietest hour and four dayparts from an order-time column, plus the single best weekday-and-hour slot.
 - **Products** — margins, loss-makers, thin margins, price changes, fading sellers, and dead stock.
 - **Customers** — segments (RFM-style), top customers, churn risk, and repeat-rate stats.
 - **Insights** — automatic anomaly detection (outages, spikes, cancellations) with plain-language explanations and severity levels.
@@ -58,7 +57,7 @@ pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-The test suite (run `python -m pytest -q`, about 160 tests; CI runs it on every build and fails the build if one fails) covers schema detection, cleaning, metrics, anomalies, forecasting, assistant guardrails, report generation, i18n completeness, and formula-injection safety.
+The test suite (run `python -m pytest -q`, about 160 tests) covers schema detection, cleaning, metrics, anomalies, forecasting, assistant guardrails, report generation, i18n completeness, and formula-injection safety. A page smoke test (`python scripts/apptest_all_pages.py ar en`) opens all 15 pages in both languages and fails on any exception. CI runs both on Windows with the newest pandas before it builds anything, and fails the build if one test fails.
 
 ## Project structure
 

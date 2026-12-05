@@ -76,7 +76,7 @@ def stock_tools(df: pd.DataFrame, days: int = 30) -> pd.DataFrame:
 
 def best_days(df: pd.DataFrame, lang: str = "ar") -> pd.DataFrame:
     live = _live(df)
-    g = live.groupby(live["date"].dt.dayofweek)["revenue"].sum().reindex(range(7), fill_value=0)
+    g = live.groupby(live["date"].dt.day_of_week)["revenue"].sum().reindex(range(7), fill_value=0)
     out = pd.DataFrame({"day": [(AR_DAYS if lang == "ar" else EN_DAYS)[i] for i in range(7)], "revenue": g.values})
     if live["date"].dt.hour.nunique() > 1:  # real times exist
         h = live.groupby(live["date"].dt.hour)["revenue"].sum()

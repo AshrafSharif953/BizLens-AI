@@ -2,7 +2,7 @@
 import numpy as np
 import pandas as pd
 
-from rasdix import cleaning, customers, schema
+from rasdix import cleaning, customers, loader, schema
 
 
 def test_accounting_parentheses_are_negative():
@@ -34,7 +34,7 @@ def test_rfm_survives_customers_with_no_valid_date():
 def _series(n=210, season=0.3, noise=0.05, seed=3):
     rng = np.random.default_rng(seed)
     idx = pd.date_range("2025-01-01", periods=n)
-    base = 1000 * (1 + season * np.sin(2 * np.pi * idx.dayofweek / 7))
+    base = 1000 * (1 + season * np.sin(2 * np.pi * idx.day_of_week / 7))
     return pd.DataFrame({"date": idx, "revenue": base * (1 + noise * rng.standard_normal(n))})
 
 
@@ -54,3 +54,23 @@ def test_forecast_survives_missing_days_and_an_outage():
     d = d[~d["date"].between("2025-04-01", "2025-04-21")].sample(frac=0.9, random_state=1).sort_values("date")
     r = forecast.forecast_revenue(d, horizon=30, freq="D")
     assert r is not None and len(r.forecast) == 30 and (r.forecast["forecast"] >= 0).all()
+
+
+def test_numbers_come_back_as_plain_floats():
+    """Callers compare and format these values, so a missing one must be nan, not a nullable NA."""
+    out = schema.to_number(pd.Series(["1,200", "bad", None]))
+    assert str(out.dtype) == "float64"
+    assert np.isnan(out.iloc[1]) and np.isnan(out.iloc[2]) and out.iloc[0] == 1200.0
+
+
+def test_iso_dates_are_never_read_day_first():
+    got = schema.parse_dates(pd.Series(["2025-03-04", "2025-12-01 10:30"]), dayfirst=True)
+    assert got.iloc[0] == pd.Timestamp("2025-03-04")
+    assert got.iloc[1] == pd.Timestamp("2025-12-01 10:30")
+
+
+def test_formula_guard_covers_every_text_dtype():
+    """pandas 3 names a text column `str`; the guard used to test for `object` and quietly let formulas through."""
+    for dtype in ("object", "string"):
+        df = pd.DataFrame({"a": pd.Series(["=1+1", "+x", "ok"], dtype=dtype)})
+        assert list(loader.neutralize_formulas(df)["a"]) == ["'=1+1", "'+x", "ok"], dtype

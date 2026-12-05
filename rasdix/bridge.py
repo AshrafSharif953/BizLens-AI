@@ -35,7 +35,8 @@ def bridge(df: pd.DataFrame) -> dict | None:
         return g
 
     a, b = agg(prev), agg(cur)
-    j = a.join(b, how="outer", lsuffix="0", rsuffix="1").fillna({"rev0": 0, "q0": 0, "rev1": 0, "q1": 0})
+    # suffix by hand: DataFrame.join only learned `suffixes` in pandas 3, and this has to run on both
+    j = a.add_suffix("0").join(b.add_suffix("1"), how="outer").fillna({"rev0": 0, "q0": 0, "rev1": 0, "q1": 0})
     both = j[(j["q0"] > 0) & (j["q1"] > 0)]
     volume = float(((both["q1"] - both["q0"]) * both["p0"]).sum())
     price = float(((both["p1"] - both["p0"]) * both["q1"]).sum())

@@ -66,6 +66,7 @@ def test_nothing_to_save():
         store.save_project("ashraf", raw=None)
 
 
+@pytest.mark.skipif(os.name == "nt", reason="Windows has no POSIX modes; access follows the user's profile ACL")
 def test_file_is_private():
     p = store.save_project("ashraf", raw=frame())
     mode = os.stat(p).st_mode & 0o777

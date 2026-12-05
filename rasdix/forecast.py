@@ -26,7 +26,7 @@ def _design(idx: pd.DatetimeIndex, t0: int, freq: str, k: int) -> np.ndarray:
     t = np.arange(t0, t0 + n, dtype=float)
     cols = [np.ones(n), t]
     if freq == "D":
-        dow = idx.dayofweek.values
+        dow = idx.day_of_week.values
         for d in range(1, 7):
             cols.append((dow == d).astype(float))
     elif freq == "W":

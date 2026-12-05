@@ -111,6 +111,8 @@ def detect_mapping(df: pd.DataFrame) -> dict[str, str | None]:
 
 
 DATE_PART = re.compile(r"^\s*(\d{1,4})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{1,4})")
+# year-first text: 2025-03-04 is 4 March in every locale, so it is never read day-first
+ISO_DATE = re.compile(r"^\s*\d{4}\s*[-/.]\s*\d{1,2}\s*[-/.]\s*\d{1,2}(?:[ T]\d{1,2}:\d{2}.*)?\s*$")
 
 # Excel stores a date as a day count from 1899-12-30. These bounds are 1954-2119, wide enough for any real
 # business file and narrow enough that an order number or an amount is never mistaken for a date.
@@ -170,7 +172,13 @@ def _parse_text(txt: pd.Series, dayfirst: bool | None) -> pd.Series:
     numeric_pair = first.notna() & parts[2].notna() & (parts[0].str.len() != 4)
     out = out.where(~(numeric_pair & (second > 12)), m)   # second value over 12: it has to be the month
     out = out.where(~(numeric_pair & (first > 12)), d)    # first value over 12: it has to be the day
-    return out.where(out.notna(), m).where(out.notna(), d)
+    out = out.where(out.notna(), m).where(out.notna(), d)
+    # A four-digit year first settles the order on its own, so an ISO column is never read day-first.
+    # pandas 3 applies dayfirst to year-first text too, which would turn 2025-03-04 into 3 April.
+    iso_rows = txt.str.match(ISO_DATE, na=False)
+    if iso_rows.any():
+        out = out.mask(iso_rows & m.notna(), m)
+    return out
 
 
 def parse_dates(series: pd.Series, dayfirst: bool | None = None) -> pd.Series:
@@ -332,7 +340,10 @@ def to_number(series: pd.Series) -> pd.Series:
         except ValueError:
             return np.nan
     out = pd.to_numeric(s.map(fix), errors="coerce")
-    return out.where(~paren, -out.abs())
+    # plain float64 with nan, never a nullable dtype: callers compare and format these values directly
+    out = pd.Series(np.asarray(out.astype("float64")), index=s.index)
+    neg = np.asarray(paren.fillna(False), dtype=bool)
+    return out.where(~neg, -out.abs())
 
 
 def standardize(df: pd.DataFrame, mapping: dict[str, str | None], dayfirst: bool | None = None) -> pd.DataFrame:

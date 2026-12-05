@@ -41,7 +41,7 @@ def daily_revenue_anomalies(df: pd.DataFrame, z_cut: float = 3.0) -> list[Anomal
     if len(d) < 14:
         return []
     # compare against the same weekday's local level to avoid flagging normal weekly seasonality
-    dow = d.groupby(d.index.dayofweek).transform("median")
+    dow = d.groupby(d.index.day_of_week).transform("median")
     ratio = (d / dow.replace(0, np.nan)).fillna(1.0)
     base = ratio.rolling(28, center=True, min_periods=7).median().fillna(1.0)
     resid = ratio - base

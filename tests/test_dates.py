@@ -53,7 +53,7 @@ def test_excel_serials_survive_next_to_text_dates():
     txt, truth = _dmy_file()
     serial = (truth - pd.Timestamp("1899-12-30")).dt.days
     idx = np.random.RandomState(7).choice(len(txt), 565, replace=False)
-    mixed = txt.copy()
+    mixed = txt.astype(object).copy()          # object, so numbers and text can share the column
     mixed.iloc[idx] = serial.iloc[idx].astype(float)
     got = schema.parse_dates(mixed)
     assert int(got.isna().sum()) == 0
