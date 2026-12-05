@@ -63,6 +63,10 @@ h1, h2, h3, h4, p, label, span, div {{ color: inherit; }}
 h1 {{ font-weight: 800; letter-spacing: -0.01em; }}
 .bl-card {{ background: {card}; border: 1px solid {border}; border-radius: 16px; padding: 16px 18px; box-shadow: 0 1px 2px rgba(11,31,58,.05); margin-bottom: 12px; }}
 .bl-kpi {{ background: {card}; border: 1px solid {border}; border-radius: 16px; padding: 14px 16px; min-height: 104px; }}
+.bl-ic {{ width: 22px; height: 22px; display: block; margin-bottom: 8px; color: {BLUE}; }}
+.bl-ic-inline {{ width: 15px; height: 15px; flex: 0 0 15px; color: {muted}; }}
+.bl-lockline {{ display: flex; align-items: center; gap: 6px; justify-content: flex-start; }}
+[dir="rtl"] .bl-ic[data-dir="1"] {{ transform: scaleX(-1); }}
 .bl-kpi .lbl {{ color: {muted}; font-size: .82rem; font-weight: 600; }}
 .bl-kpi .val {{ font-size: 1.65rem; font-weight: 800; line-height: 1.25; margin-top: 2px; }}
 .bl-kpi .dlt {{ font-size: .82rem; font-weight: 700; margin-top: 2px; }}

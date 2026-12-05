@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+from rasdix import icons
 from rasdix import __version__
 from rasdix import anomaly as anom
 from rasdix import assistant as asst
@@ -404,6 +405,9 @@ def set_dataset(raw: pd.DataFrame, names: list[str], mapping: dict | None = None
     log("upload", f"{', '.join(names) or '-'} · {len(raw):,}")
 
 
+HOME_ICONS = {1: "upload", 2: "clean", 3: "chart", 4: "ask", 5: "report"}
+
+
 def _bdi_dir() -> str:
     return "rtl" if rtl() else "ltr"
 
@@ -690,7 +694,9 @@ def page_home():
                             unsafe_allow_html=True)
             st.caption(t("dec_note"))
         guide_box()
-        st.caption("🔒 " + t("home_privacy"))
+        st.markdown(
+            f'<div class="bl-muted bl-lockline">{icons.icon("lock", "bl-ic-inline")}<span>{t("home_privacy")}</span></div>',
+            unsafe_allow_html=True)
         return
     c1, c2, _ = st.columns([1, 1, 2])
     c1.button(t("go_upload"), on_click=go, args=("upload",), type="primary", use_container_width=True)
@@ -701,10 +707,13 @@ def page_home():
     cols = st.columns(5)
     for i, n in enumerate(range(1, 6)):
         with cols[i]:
-            st.markdown(f'<div class="bl-card"><b>{t(f"home_cap{n}_t")}</b><div class="bl-muted" style="margin-top:6px;font-size:.88rem">{t(f"home_cap{n}_d")}</div></div>',
+            st.markdown(f'<div class="bl-card">{icons.icon(HOME_ICONS[n])}<b>{t(f"home_cap{n}_t")}</b>'
+                        f'<div class="bl-muted" style="margin-top:6px;font-size:.88rem">{t(f"home_cap{n}_d")}</div></div>',
                         unsafe_allow_html=True)
     guide_box()
-    st.caption("🔒 " + t("home_privacy"))
+    st.markdown(
+        f'<div class="bl-muted bl-lockline">{icons.icon("lock", "bl-ic-inline")}<span>{t("home_privacy")}</span></div>',
+        unsafe_allow_html=True)
 
 
 def _load_demo(key: str):
