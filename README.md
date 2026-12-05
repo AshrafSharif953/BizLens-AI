@@ -21,6 +21,7 @@ Arabic (Egyptian tone), English, French, Spanish and Turkish UI, dark and light 
 - **AI assistant** — a rules-based assistant that answers questions like "why did sales drop in June?" from your actual data. It never guesses: if the data can't answer, it says so. An optional bring-your-own LLM mode exists but is off by default, needs explicit consent, and sends aggregates only.
 - **Forecasting** — simple, honest next-period forecasts with confidence bands and a clear warning when the data is too thin.
 - **Reports** — one-click PDF, Excel, and CSV exports, safe against spreadsheet formula injection.
+- **Decision layer** — the five things a manager should look at first, ranked by the money at stake rather than by rule order, each with the amount involved, the reason and the action, plus a one-page decisions PDF.
 - **Decisions** — variance bridge (why revenue changed), what-if scenarios, decision tracker, debt tracker with reminder text, one-page executive brief PDF, data quality check, and a "why this score" breakdown.
 - **Templates for other file types** — an expenses or invoices file gets its own overview (total amount, records, average, month-on-month change, biggest groups by category) instead of a sales dashboard; sales-only pages say so plainly when the file is another kind.
 - **Customization** — 5 complete languages (ar, en, fr, es, tr: every UI string translated, Arabic right-to-left), dark/light, per-page filters, Cairo and Inter fonts.

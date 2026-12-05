@@ -59,7 +59,7 @@ TR = {
 "about": "Rasdix | رصدكس ücretsiz ve açık kaynaktır (MIT).",
 "health_title": "İşletme sağlığı", "health_sub": "Marj, büyüme, iptaller, zarar ettiren ürünler ve tekrar alan müşterilerden 0-100 arası basit bir puan.",
 "h_margin": "Kâr marjı", "h_growth": "Aylık büyüme", "h_cancel": "İptal edilen siparişler", "h_losing": "Zarar ettiren ürünler", "h_repeat": "Tekrar alan müşteriler",
-"h_good": "Sağlıklı", "h_warn": "Dikkat gerekli", "h_risk": "Risk altında", "h_na": "Yeterli veri yok",
+"h_good": "Sağlıklı", "h_warn": "Dikkat gerekli", "h_risk": "Risk altında", "h_info": "Bilgi", "h_na": "Yeterli veri yok",
 "why_title": "Bu puan neden?", "why_head": "Her satır değerinizi, aldığınız puanı ve daha fazla puan için ne yapacağınızı gösterir.", "why_val": "Değeriniz", "why_pts": "Puan", "why_tip": "Nasıl puan kazanılır",
 "tip_h_margin": "Düşük marjlı ürünlerde fiyatı biraz artırın veya maliyeti düşürün. %30 marj tam puan verir.",
 "tip_h_growth": "Son iki tam ay karşılaştırılır. %10 veya üzeri büyüme tam puan verir.",
@@ -448,4 +448,17 @@ TR.update({
     "tpl_group": "Grup", "tpl_amount": "Tutar", "tpl_share": "Pay",
     "tpl_generic_note": "Buradaki her rakam dosyanızdan hesaplanır. Hiçbir şey tahmin edilmez veya gönderilmez.",
     "tpl_sales_only": "Bu sayfa satış verisini analiz eder. Dosyanız {kind} görünüyor, bu yüzden satış bölümleri gizlendi.",
+})
+
+TR.update({
+    "dec_title": "Önce bakılacak beş şey",
+    "dec_sub": "Kural sırasına göre değil, risk altındaki paraya göre sıralandı.",
+    "dec_losing": "Zarar eden ürünler: {n}. En kötüsü {name}: {loss}. Fiyatı veya maliyeti düzeltin ya da satışı durdurun.",
+    "dec_cancel": "İptal edilen siparişler {amount} tutarındaydı. İptallerin toplandığı ödeme yöntemini veya şehri bulun.",
+    "dec_declining": "Satışı düşen ürünler: {n}. {name} {drop} geriledi ve size {lost} kaybettirdi. Fiyatı ve stoğu kontrol edin.",
+    "dec_at_risk": "{n} müşteri alışverişi bıraktı, değerleri {value}. Kaybetmeden arayın.",
+    "dec_change": "Son ay öncekine göre {delta} ({pct}) değişti. Planlamadan önce nedenini bulun.",
+    "dec_top_group": "{field} göre {name} tek başına toplamın {share} kadarı ({amount}). O düşerse toplam da düşer.",
+    "dec_empty": "Şu anda sizi bekleyen büyük bir şey yok. Rakamlar istikrarlı.",
+    "dec_pdf": "Karar raporu (PDF)",
 })

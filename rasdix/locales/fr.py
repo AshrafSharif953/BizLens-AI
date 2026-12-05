@@ -60,7 +60,7 @@ FR = {
 "about": "Rasdix | رصدكس est gratuit et open source (MIT).",
 "health_title": "Santé de l'activité", "health_sub": "Un score simple de 0 à 100 basé sur la marge, la croissance, les annulations, les produits déficitaires et les clients récurrents.",
 "h_margin": "Marge", "h_growth": "Croissance mensuelle", "h_cancel": "Commandes annulées", "h_losing": "Produits déficitaires", "h_repeat": "Clients récurrents",
-"h_good": "En bonne santé", "h_warn": "À surveiller", "h_risk": "À risque", "h_na": "Données insuffisantes",
+"h_good": "En bonne santé", "h_warn": "À surveiller", "h_risk": "À risque", "h_info": "Info", "h_na": "Données insuffisantes",
 "why_title": "Pourquoi ce score ?", "why_head": "Chaque ligne montre votre valeur, vos points et comment en gagner davantage.", "why_val": "Votre valeur", "why_pts": "Points", "why_tip": "Comment gagner des points",
 "tip_h_margin": "Augmentez un peu les prix ou réduisez le coût des produits à faible marge. 30 % de marge donne tous les points.",
 "tip_h_growth": "On compare les deux derniers mois complets. 10 % de croissance ou plus donne tous les points.",
@@ -446,4 +446,17 @@ FR.update({
     "tpl_group": "Groupe", "tpl_amount": "Montant", "tpl_share": "Part",
     "tpl_generic_note": "Chaque chiffre est calculé à partir de votre fichier. Rien n'est estimé ni envoyé.",
     "tpl_sales_only": "Cette page analyse des ventes. Votre fichier ressemble à {kind}, donc les sections de vente sont masquées.",
+})
+
+FR.update({
+    "dec_title": "Les cinq points à regarder en premier",
+    "dec_sub": "Classés par l'argent en jeu, pas par ordre de règle.",
+    "dec_losing": "Produits à perte : {n}. Le pire : {name}, {loss}. Corrigez le prix ou le coût, ou arrêtez la vente.",
+    "dec_cancel": "Les commandes annulées valaient {amount}. Cherchez le moyen de paiement ou la ville où les annulations se concentrent.",
+    "dec_declining": "Produits en baisse : {n}. {name} a chuté de {drop} et vous a coûté {lost}. Vérifiez prix et stock.",
+    "dec_at_risk": "{n} clients achetaient et se sont tus, pour {value}. Appelez-les avant de les perdre.",
+    "dec_change": "Le dernier mois a bougé de {delta} ({pct}) par rapport au précédent. Trouvez la raison avant de planifier.",
+    "dec_top_group": "{name} représente à lui seul {share} du total ({amount}) par {field}. S'il baisse, tout baisse.",
+    "dec_empty": "Rien d'important ne vous attend maintenant. Les chiffres sont stables.",
+    "dec_pdf": "Rapport de décisions (PDF)",
 })

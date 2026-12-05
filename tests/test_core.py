@@ -487,3 +487,33 @@ def test_template_monthly_and_change():
     m = templates.monthly(d)
     assert len(m) == 2
     assert round(templates.change(d), 1) == 50.0
+
+
+# ---- decision layer
+def test_decisions_are_ranked_by_money(frame, raw):
+    from rasdix import decisions
+    items = decisions.rank(frame, raw, 5)
+    assert 1 <= len(items) <= 5
+    amounts = [i["amount"] for i in items]
+    assert amounts == sorted(amounts, reverse=True)
+    keys = {i["key"] for i in items}
+    assert keys <= {"dec_losing", "dec_cancel", "dec_declining", "dec_at_risk", "dec_change", "dec_top_group"}
+    for it in items:
+        assert i18n.tr("en", it["key"], **{k: "x" for k in it["params"]}) != it["key"]
+
+
+def test_decisions_work_for_a_non_sales_file():
+    from pathlib import Path as _P
+    from rasdix import decisions
+    raw = pd.read_csv(_P(__file__).resolve().parents[1] / "data" / "sample_expenses.csv")
+    fr = schema.standardize(raw, schema.detect_mapping(raw))
+    items = decisions.rank(fr, raw, 5)
+    assert items and items[0]["key"] in ("dec_top_group", "dec_change")
+
+
+def test_decisions_pdf_builds_in_both_languages(frame, raw):
+    from rasdix import brief
+    for lang in ("ar", "en"):
+        pdf = brief.build_decisions(frame, lang, "EGP", raw)
+        assert pdf[:5] == b"%PDF-"
+        assert len(pdf) > 2000

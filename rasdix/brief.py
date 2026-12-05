@@ -85,3 +85,55 @@ def build_brief(df: pd.DataFrame, lang: str = "ar", currency: str = "", business
     SimpleDocTemplate(buf, pagesize=A4, leftMargin=1.8 * cm, rightMargin=1.8 * cm, topMargin=1.6 * cm, bottomMargin=1.4 * cm,
                       title=T("brief_title"), author="Rasdix").build(story)
     return buf.getvalue()
+
+
+def build_decisions(df: pd.DataFrame, lang: str = "ar", currency: str = "", raw: pd.DataFrame | None = None) -> bytes:
+    """One page: the five things to look at first, ranked by the money at stake."""
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle
+    from reportlab.lib.units import cm
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    from reportlab.platypus import Paragraph as P, SimpleDocTemplate, Spacer
+    from xml.sax.saxutils import escape
+
+    from . import decisions as dec
+
+    rtl = lang == "ar"
+    font, bold = "Helvetica", "Helvetica-Bold"
+    try:
+        if "DejaVu" not in pdfmetrics.getRegisteredFontNames():
+            pdfmetrics.registerFont(TTFont("DejaVu", str(FONT_DIR / "DejaVuSans.ttf")))
+            pdfmetrics.registerFont(TTFont("DejaVu-Bold", str(FONT_DIR / "DejaVuSans-Bold.ttf")))
+        font, bold = "DejaVu", "DejaVu-Bold"
+    except Exception:
+        pass
+    W = A4[0] - 3.6 * cm
+    al = 2 if rtl else 0
+    NAVY = colors.HexColor("#0B1F3A")
+    h1 = ParagraphStyle("h1", fontName=bold, fontSize=19, textColor=NAVY, alignment=al, leading=25)
+    pp = ParagraphStyle("p", fontName=font, fontSize=10.5, textColor=colors.HexColor("#1D2B44"), alignment=al, leading=16)
+    sm = ParagraphStyle("s", fontName=font, fontSize=8, textColor=colors.HexColor("#5B6B85"), alignment=al, leading=11)
+    T = lambda k, **kw: i18n.tr(lang, k, **kw)
+
+    def clean(text):
+        return str(text).translate({c: None for c in (0x2066, 0x2067, 0x2068, 0x2069, 0x200e, 0x200f)})
+
+    def para(text, style):
+        text = clean(text)
+        return P(_rtl_wrap(text, style, W) if rtl else escape(str(text)), style)
+
+    brand = T("app_name") if rtl else "Rasdix"
+    story = [para(T("dec_title"), h1), para(brand + "  -  " + T("dec_sub"), sm), Spacer(1, 12)]
+    items = dec.rank(df, raw, 5)
+    if not items:
+        story.append(para(T("dec_empty"), pp))
+    for i, it in enumerate(items, 1):
+        story.append(para(f"{i}. " + i18n.render_decision(lang, it, currency), pp))
+        story.append(Spacer(1, 6))
+    story += [Spacer(1, 12), para(T("tpl_generic_note"), sm)]
+    buf = io.BytesIO()
+    SimpleDocTemplate(buf, pagesize=A4, leftMargin=1.8 * cm, rightMargin=1.8 * cm, topMargin=1.6 * cm, bottomMargin=1.4 * cm,
+                      title=T("dec_pdf"), author="Rasdix").build(story)
+    return buf.getvalue()

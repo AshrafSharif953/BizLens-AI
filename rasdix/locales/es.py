@@ -59,7 +59,7 @@ ES = {
 "about": "Rasdix | رصدكس es gratuito y de código abierto (MIT).",
 "health_title": "Salud del negocio", "health_sub": "Una puntuación simple de 0 a 100 según margen, crecimiento, cancelaciones, productos con pérdidas y clientes recurrentes.",
 "h_margin": "Margen", "h_growth": "Crecimiento mensual", "h_cancel": "Pedidos cancelados", "h_losing": "Productos con pérdidas", "h_repeat": "Clientes recurrentes",
-"h_good": "Saludable", "h_warn": "Requiere atención", "h_risk": "En riesgo", "h_na": "Datos insuficientes",
+"h_good": "Saludable", "h_warn": "Requiere atención", "h_risk": "En riesgo", "h_info": "Info", "h_na": "Datos insuficientes",
 "why_title": "¿Por qué esta puntuación?", "why_head": "Cada línea muestra su valor, los puntos obtenidos y cómo ganar más.", "why_val": "Su valor", "why_pts": "Puntos", "why_tip": "Cómo ganar puntos",
 "tip_h_margin": "Suba un poco los precios o reduzca el coste de los productos de bajo margen. Un margen del 30% da todos los puntos.",
 "tip_h_growth": "Se comparan los dos últimos meses completos. Un crecimiento del 10% o más da todos los puntos.",
@@ -451,4 +451,17 @@ ES.update({
     "tpl_group": "Grupo", "tpl_amount": "Importe", "tpl_share": "Parte",
     "tpl_generic_note": "Cada cifra se calcula desde su archivo. Nada se estima ni se envía.",
     "tpl_sales_only": "Esta página analiza ventas. Su archivo parece {kind}, así que las secciones de ventas están ocultas.",
+})
+
+ES.update({
+    "dec_title": "Las cinco cosas que mirar primero",
+    "dec_sub": "Ordenadas por el dinero en juego, no por orden de regla.",
+    "dec_losing": "Productos con pérdidas: {n}. El peor: {name}, {loss}. Corrija el precio o el coste, o deje de venderlo.",
+    "dec_cancel": "Los pedidos cancelados valían {amount}. Busque el medio de pago o la ciudad donde se concentran.",
+    "dec_declining": "Productos en descenso: {n}. {name} cayó {drop} y le costó {lost}. Revise precio y stock.",
+    "dec_at_risk": "{n} clientes compraban y se callaron, por {value}. Llámelos antes de perderlos.",
+    "dec_change": "El último mes se movió {delta} ({pct}) frente al anterior. Encuentre la razón antes de planificar.",
+    "dec_top_group": "{name} solo es {share} del total ({amount}) por {field}. Si cae, cae todo.",
+    "dec_empty": "Nada importante le espera ahora. Las cifras son estables.",
+    "dec_pdf": "Informe de decisiones (PDF)",
 })

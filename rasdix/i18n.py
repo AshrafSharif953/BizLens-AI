@@ -188,7 +188,7 @@ EN = {
     "download": "Download", "yes": "Yes", "no": "No", "close": "Close", "version": "Version",
     "health_title": "Business health", "health_sub": "A simple 0-100 score from margin, growth, cancellations, losing products and repeat customers.",
     "h_margin": "Profit margin", "h_growth": "Monthly growth", "h_cancel": "Cancelled orders", "h_losing": "Products losing money", "h_repeat": "Repeat customers",
-    "h_good": "Healthy", "h_warn": "Needs attention", "h_risk": "At risk", "h_na": "Not enough data", "health_pts": "points",
+    "h_good": "Healthy", "h_warn": "Needs attention", "h_risk": "At risk", "h_info": "Info", "h_na": "Not enough data", "health_pts": "points",
     "action_title": "Product action center", "action_sub": "What to fix first, and what to do about it.", "col_problem": "Problem", "col_action": "Suggested action",
     "prob_losing_money": "Selling below cost", "prob_low_margin": "Very thin margin", "prob_declining": "Sales are falling",
     "act_losing": "Raise the price or renegotiate the cost", "act_thin": "Try a small price increase", "act_declining": "Check price, stock and promotion",
@@ -242,6 +242,19 @@ EN.update({
     "tpl_group": "Group", "tpl_amount": "Amount", "tpl_share": "Share",
     "tpl_generic_note": "Every figure here is computed from your file. Nothing is estimated or sent anywhere.",
     "tpl_sales_only": "This page analyses sales data. Your file looks like {kind}, so the sales sections are hidden.",
+})
+
+EN.update({
+    "dec_title": "The five things to look at first",
+    "dec_sub": "Ranked by the money at stake, not by rule order.",
+    "dec_losing": "Products losing money: {n}. Worst is {name} at {loss}. Fix the price or the cost, or stop selling it.",
+    "dec_cancel": "Cancelled orders were worth {amount}. Find the payment method or city where cancellations cluster.",
+    "dec_declining": "Products falling: {n}. {name} is down {drop} and has cost you {lost}. Check price and stock.",
+    "dec_at_risk": "{n} customers used to buy and went quiet, worth {value}. Call them before they are gone.",
+    "dec_change": "The last month moved by {delta} ({pct}) against the month before. Find the reason before you plan.",
+    "dec_top_group": "{name} alone is {share} of the total ({amount}) by {field}. If it slips, the whole total slips.",
+    "dec_empty": "Nothing big needs you right now. The numbers are steady.",
+    "dec_pdf": "Decisions report (PDF)",
 })
 
 AR = {
@@ -429,7 +442,7 @@ AR = {
     "download": "تحميل", "yes": "نعم", "no": "لا", "close": "إغلاق", "version": "الإصدار",
     "health_title": "صحة النشاط", "health_sub": "درجة بسيطة من 100 مبنية على الهامش والنمو والإلغاء والمنتجات الخاسرة وتكرار الشراء.",
     "h_margin": "هامش الربح", "h_growth": "النمو الشهري", "h_cancel": "الطلبات الملغية", "h_losing": "منتجات بتخسر", "h_repeat": "عملاء بيرجعوا يشتروا",
-    "h_good": "كويس", "h_warn": "محتاج انتباه", "h_risk": "في خطر", "h_na": "البيانات مش كفاية", "health_pts": "نقطة",
+    "h_good": "كويس", "h_warn": "محتاج انتباه", "h_risk": "في خطر", "h_info": "للعلم", "h_na": "البيانات مش كفاية", "health_pts": "نقطة",
     "action_title": "مركز قرارات المنتجات", "action_sub": "إيه اللي تصلحه الأول وتعمل فيه إيه.", "col_problem": "المشكلة", "col_action": "اللي المفروض تعمله",
     "prob_losing_money": "بيتباع بأقل من التكلفة", "prob_low_margin": "هامش ربح ضعيف جدًا", "prob_declining": "مبيعاته بتنزل",
     "act_losing": "ارفع السعر أو فاوض على التكلفة", "act_thin": "جرّب ترفع السعر شوية", "act_declining": "راجع السعر والمخزون والعروض",
@@ -484,6 +497,19 @@ AR.update({
     "tpl_group": "المجموعة", "tpl_amount": "المبلغ", "tpl_share": "النسبة",
     "tpl_generic_note": "كل رقم هنا محسوب من ملفك. مفيش تقديرات ومفيش حاجة بتتبعت لأي مكان.",
     "tpl_sales_only": "الصفحة دي بتحلل بيانات مبيعات. ملفك شكله {kind}، فالأقسام الخاصة بالمبيعات متخفية.",
+})
+
+AR.update({
+    "dec_title": "أهم 5 حاجات تبص لها",
+    "dec_sub": "مرتبة بحسب الفلوس المعرضة للخطر، مش بحسب ترتيب القواعد.",
+    "dec_losing": "منتجات بتخسرك: {n}. أخطرهم {name} بخسارة {loss}. ظبط السعر أو التكلفة أو وقف بيعه.",
+    "dec_cancel": "طلبات ملغية قيمتها {amount}. شوف أكتر طريقة دفع أو مدينة بيتلغي فيها.",
+    "dec_declining": "منتجات مبيعاتها نازلة: {n}. {name} نزل {drop} وخسرك {lost}. راجع السعر والمخزون.",
+    "dec_at_risk": "{n} عميل كانوا بيشتروا وبطلوا، قيمتهم {value}. كلمهم قبل ما يروحوا.",
+    "dec_change": "الشهر الأخير اتحرك {delta} ({pct}) عن اللي قبله. اعرف السبب قبل ما تحط خطة.",
+    "dec_top_group": "{name} لوحده {share} من الإجمالي ({amount}) حسب {field}. لو اتأثر، الإجمالي كله يتأثر.",
+    "dec_empty": "مفيش حاجة كبيرة محتاجة تدخل منك دلوقتي. الأرقام مستقرة.",
+    "dec_pdf": "تقرير القرارات (PDF)",
 })
 
 from .locales.es import ES  # noqa: E402
@@ -577,6 +603,20 @@ def fmt_delta(v) -> str:
 
 
 # ------------------------------------------------------------------ renderers
+def render_decision(lang: str, item: dict, currency: str = "") -> str:
+    """One line a manager can act on: what happened, how much it is worth, what to do."""
+    p = dict(item.get("params") or {})
+    for k in ("loss", "lost", "value", "amount", "delta"):
+        if k in p:
+            p[k] = fmt_money(p[k], currency, lang)
+    for k in ("share", "drop", "pct"):
+        if k in p:
+            p[k] = fmt_pct(p[k], lang=lang)
+    if "field" in p:
+        p["field"] = tr(lang, "f_" + str(p["field"]))
+    return tr(lang, item["key"], **p)
+
+
 def render_recommendation(lang: str, rec: dict, currency: str = "") -> str:
     p = dict(rec["params"])
     for k in ("loss", "value"):

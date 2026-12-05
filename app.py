@@ -15,7 +15,7 @@ from rasdix import __version__
 from rasdix import anomaly as anom
 from rasdix import assistant as asst
 from rasdix import charts, cleaning, customers as cust, forecast as fc, i18n, brief, insights, llm, loader, metrics as mt, shop
-from rasdix import bridge, debt, health, peak, trust
+from rasdix import bridge, debt, decisions, health, peak, trust
 from rasdix import products as prod
 from rasdix import templates as tpl
 from rasdix import reports, schema, theme
@@ -511,6 +511,14 @@ def template_overview(kind: str, df: pd.DataFrame, raw: pd.DataFrame):
             kpi_card(lbl, val)
     if s["last"] is not None:
         st.caption(t("as_of_line", d=f"{s['last']:%Y-%m-%d}"))
+    st.subheader(t("dec_title"))
+    st.caption(t("dec_sub"))
+    _dec = decisions.rank(df, raw, 5)
+    if not _dec:
+        st.caption(t("dec_empty"))
+    for r in _dec:
+        st.markdown(f'<div class="bl-rec"><span class="bl-pill bl-{r["level"]}">{t("h_" + r["level"]) if ("h_" + r["level"]) in i18n.EN else r["level"].upper()}</span> &nbsp; {i18n.render_decision(lang(), r, S("currency", ""))}</div>',
+                    unsafe_allow_html=True)
     for sec in tpl.template(kind)["sections"]:
         if sec == "monthly":
             m = tpl.monthly(df)
@@ -562,10 +570,13 @@ def page_overview():
     with st.container(border=True):
         hero_line(df)
         health_card(df)
-        st.subheader(t("today_title"))
-        st.caption(t("today_sub"))
-        for r in insights.recommendations(df, 12)[:3]:
-            st.markdown(f'<div class="bl-rec"><span class="bl-pill bl-{r["level"]}">{t("h_" + r["level"]) if ("h_" + r["level"]) in i18n.EN else r["level"].upper()}</span> &nbsp; {i18n.render_recommendation(lang(), r, S("currency", ""))}</div>',
+        st.subheader(t("dec_title"))
+        st.caption(t("dec_sub"))
+        _dec = decisions.rank(df, S("raw"), 5)
+        if not _dec:
+            st.caption(t("dec_empty"))
+        for r in _dec:
+            st.markdown(f'<div class="bl-rec"><span class="bl-pill bl-{r["level"]}">{t("h_" + r["level"]) if ("h_" + r["level"]) in i18n.EN else r["level"].upper()}</span> &nbsp; {i18n.render_decision(lang(), r, S("currency", ""))}</div>',
                         unsafe_allow_html=True)
     _asof = trust.as_of(df)
     if _asof is not None:
@@ -1144,6 +1155,11 @@ def page_reports():
             st.session_state["rep_brief"] = brief.build_brief(df, rl, cur, biz)
     if S("rep_brief"):
         st.download_button(t("dl_brief"), S("rep_brief"), "rasdix_brief.pdf", "application/pdf", use_container_width=True)
+    if st.button(t("dec_pdf"), use_container_width=True):
+        with st.spinner(t("creating")):
+            st.session_state["rep_dec"] = brief.build_decisions(df, rl, cur, S("raw"))
+    if S("rep_dec"):
+        st.download_button(t("dec_pdf"), S("rep_dec"), "rasdix_decisions.pdf", "application/pdf", use_container_width=True)
     d1, d2, d3 = st.columns(3)
     if S("rep_pdf"):
         d1.download_button(t("dl_pdf"), S("rep_pdf"), "rasdix_report.pdf", "application/pdf", use_container_width=True)
