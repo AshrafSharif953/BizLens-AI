@@ -706,3 +706,7 @@ FR.update({
     'c_date': 'Date',
     'c_order_no': 'Commande',
 })
+
+FR.update({
+    'see_rows': 'Voir les lignes',
+})

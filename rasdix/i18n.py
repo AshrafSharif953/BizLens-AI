@@ -1004,6 +1004,14 @@ AR.update({
     'c_order_no': 'الطلب',
 })
 
+EN.update({
+    'see_rows': 'See rows',
+})
+
+AR.update({
+    'see_rows': 'شوف الصفوف',
+})
+
 LANG_NAMES = {"ar": "العربية", "en": "English", "fr": "Français", "es": "Español", "tr": "Türkçe"}
 
 
@@ -1087,6 +1095,26 @@ MONTH_NAMES = {
     "es": ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"),
     "tr": ("Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"),
 }
+
+
+CITY_AR = {
+    "alexandria": "الإسكندرية", "aswan": "أسوان", "cairo": "القاهرة", "giza": "الجيزة",
+    "luxor": "الأقصر", "mansoura": "المنصورة", "port said": "بورسعيد", "suez": "السويس",
+    "tanta": "طنطا", "ismailia": "الإسماعيلية", "faiyum": "الفيوم", "minya": "المنيا",
+    "asyut": "أسيوط", "sohag": "سوهاج", "qena": "قنا", "damietta": "دمياط", "zagazig": "الزقازيق",
+    "6th of october": "السادس من أكتوبر", "new cairo": "القاهرة الجديدة", "sharm el sheikh": "شرم الشيخ",
+    "hurghada": "الغردقة", "damanhour": "دمنهور", "banha": "بنها", "kafr el sheikh": "كفر الشيخ",
+}
+
+
+def city_label(name, lang: str = "en") -> str:
+    """City as the reader knows it: Arabic in the Arabic interface, untouched when not in the list."""
+    if name is None:
+        return name
+    if lang != "ar":
+        return name
+    key = str(name).strip().lower()
+    return CITY_AR.get(key, name)
 
 
 def month_label(d, lang: str = "en", two_lines: bool = False) -> str:

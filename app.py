@@ -390,6 +390,8 @@ def tbl(df: pd.DataFrame, money: tuple = (), pct: tuple = (), height: int | None
         st.caption(t("none_found"))
         return
     d = df.copy()
+    if "city" in d.columns:
+        d["city"] = d["city"].map(lambda v: i18n.city_label(v, lang()))
     for c in d.columns:
         if c in money:
             d[c] = d[c].map(M)
@@ -442,7 +444,9 @@ def product_panel(df, names, clicked=None):
     st.subheader(t("drill_title"))
     names = list(names)
     start = clicked if clicked in names else names[0]
-    name = st.selectbox(t("drill_pick"), names, index=names.index(start), key=f"drill_{clicked}")
+    if st.session_state.get("drill_pick_sel") in names:
+        start = st.session_state["drill_pick_sel"]
+    name = st.selectbox(t("drill_pick"), names, index=names.index(start), key="drill_pick_sel")
     p = live[live["product"] == name]
     c1, c2, c3, c4 = st.columns(4)
     with c1:
@@ -468,6 +472,8 @@ def product_panel(df, names, clicked=None):
     heads = {"date": t("c_date"), "order_id": t("c_order_no"), "customer": t("c_customer"), "city": t("c_city"),
              "quantity": t("c_quantity"), "revenue": t("c_revenue"), "profit": t("c_profit")}
     view = rows.copy()
+    if "city" in view.columns:
+        view["city"] = view["city"].map(lambda v: i18n.city_label(v, lang()))
     if "date" in view:
         view["date"] = pd.to_datetime(view["date"]).dt.strftime("%d/%m/%Y")
     for mc in ("revenue", "profit"):
@@ -1047,6 +1053,7 @@ def page_overview():
     with c3:
         ct = mt.by_dimension(df, "city")
         if not ct.empty:
+            ct["city"] = ct["city"].map(lambda v: i18n.city_label(v, lang()))
             chart(charts.bars(ct, "city", "revenue", t("chart_by_city"), dark(), rtl(), top=8), "ov_city")
     with c4:
         pm = mt.by_dimension(df, "payment")
@@ -1112,6 +1119,7 @@ def page_sales():
     if "city" in df and "month" in df:
         heat = df[~df["cancelled"]].groupby(["city", "month"])["revenue"].sum().reset_index()
         heat["month"] = heat["month"].dt.strftime("%Y-%m")
+        heat["city"] = heat["city"].map(lambda v: i18n.city_label(v, lang()))
         chart(charts.heatmap(heat, "month", "city", "revenue", t("city_month_heat"), dark(), rtl()), "s_heat")
     c5, c6 = st.columns(2)
     for col, dim, key in ((c5, "payment", "cancel_by_payment"), (c6, "city", "cancel_by_city")):
@@ -1161,6 +1169,13 @@ def page_products():
     with c1:
         clicked = chart(charts.bars(pt, "product", "revenue", t("top_by_revenue"), d, r, top=10), "p_rev", select=True)
         clicked_name = (clicked.get("y") if clicked and isinstance(clicked.get("y"), str) else clicked.get("x") if clicked else None)
+        tops = pt.sort_values("revenue", ascending=False)["product"].head(10).tolist()
+        if tops:
+            st.caption("▼ " + t("see_rows"))
+            bcols = st.columns(3)
+            for i, nm in enumerate(tops):
+                if bcols[i % 3].button(nm, key=f"see_rows_{i}", use_container_width=True):
+                    st.session_state["drill_pick_sel"] = nm
     with c2:
         if has_profit:
             chart(charts.profit_bars(pt.sort_values("profit", ascending=False), "product", "profit", t("top_by_profit"), d, r, top=10), "p_prof")
@@ -1294,7 +1309,9 @@ def page_customers():
     else:
         g1, g2 = st.columns([3, 2])
         with g1:
-            chart(charts.bars(cg, "city", "revenue", t("chart_by_city"), d, r, top=12), "c_city")
+            cgc = cg.copy()
+            cgc["city"] = cgc["city"].map(lambda v: i18n.city_label(v, lang()))
+            chart(charts.bars(cgc, "city", "revenue", t("chart_by_city"), d, r, top=12), "c_city")
         with g2:
             tbl(cg, money=("revenue", "profit"))
 

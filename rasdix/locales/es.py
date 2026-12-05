@@ -711,3 +711,7 @@ ES.update({
     'c_date': 'Fecha',
     'c_order_no': 'Pedido',
 })
+
+ES.update({
+    'see_rows': 'Ver filas',
+})

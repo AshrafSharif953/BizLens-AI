@@ -708,3 +708,7 @@ TR.update({
     'c_date': 'Tarih',
     'c_order_no': 'Sipariş',
 })
+
+TR.update({
+    'see_rows': 'Satırları gör',
+})
