@@ -1,0 +1,4 @@
+# Optional database drivers for the "SQL database" source. Install only the one you need:
+#   pip install -r requirements-extra.txt
+psycopg2-binary>=2.9   # PostgreSQL
+pymysql>=1.1           # MySQL / MariaDB

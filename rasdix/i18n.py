@@ -637,7 +637,7 @@ AR.update({
 EN.update({
     "nav_sources": "Sources",
     "src_title": "Data sources",
-    "src_intro": "Point Rasdix at a file, a folder or a local database on this machine. Nothing is uploaded anywhere.",
+    "src_intro": "Point Rasdix at a file, a folder or a local database on this machine, or optionally at a read-only online source that is yours (Google Sheets, SQL, Shopify). Nothing is uploaded anywhere.",
     "src_saved": "Connected sources",
     "src_none": "Nothing connected yet. Add one below.",
     "src_add": "Add a source",
@@ -678,7 +678,7 @@ EN.update({
 AR.update({
     "nav_sources": "المصادر",
     "src_title": "مصادر البيانات",
-    "src_intro": "وصّل رصدكس بملف أو فولدر أو قاعدة بيانات على الجهاز ده. مفيش حاجة بتترفع على أي مكان.",
+    "src_intro": "وصّل رصدكس بملف أو فولدر أو قاعدة بيانات على الجهاز ده، أو اختياريًا بمصدر أونلاين للقراءة فقط تابع ليك (Google Sheets أو SQL أو Shopify). مفيش حاجة بتترفع على أي مكان.",
     "src_saved": "المصادر الموصّلة",
     "src_none": "مفيش حاجة موصّلة لسه. ضيف مصدر من تحت.",
     "src_add": "ضيف مصدر",
@@ -842,6 +842,56 @@ EN.update({
 
 AR.update({
     'guide_title': 'إزاي تستخدم رصدكس (دليل قصير)',
+})
+
+EN.update({
+    'src_kind_sheets': 'Google Sheet (online)',
+    'src_kind_sql': 'SQL database (online, read-only)',
+    'src_kind_shopify': 'Shopify store (online)',
+    'src_need_sheets': 'A sheet published to the web (File, Share, Publish to web, CSV) or shared as anyone with the link can view. Paste its link.',
+    'src_need_sql': 'A database address kept in an environment variable named RASDIX_DB_something (Rasdix never stores the address or password), plus a SELECT query. Needs the database driver installed. Tested on SQLite only.',
+    'src_need_shopify': 'Your shop address (name.myshopify.com) and the NAME of an environment variable that holds an Admin API token (RASDIX_SHOPIFY_something) with read access to orders. Tested on sample data, not a live shop. An exported orders CSV also works as a normal file.',
+    'src_path_file': 'Path on this machine',
+    'src_path_folder': 'Folder on this machine',
+    'src_path_sqlite': 'Path of the .db file',
+    'src_path_sheets': 'Google Sheets link',
+    'src_path_sql': 'Environment variable name (RASDIX_DB_...)',
+    'src_path_shopify': 'Shop address (name.myshopify.com)',
+    'src_query_shopify': 'Token variable name (RASDIX_SHOPIFY_...)',
+    'src_err_bad_sheet_url': 'That is not a Google Sheets link (https://docs.google.com/spreadsheets/...).',
+    'src_err_sheet_private': 'Google asked for a sign-in. Publish the sheet to the web or share it as anyone with the link can view.',
+    'src_err_bad_var': 'The variable name must start with RASDIX_DB_ (SQL) or RASDIX_SHOPIFY_ (Shopify).',
+    'src_err_var_unset': 'That environment variable is not set on this machine.',
+    'src_err_driver_missing': 'The driver for that database is not installed.',
+    'src_err_bad_shop': 'Use the shop address in the form name.myshopify.com.',
+    'src_err_net_error': 'Could not reach the service. Check the internet and the details.',
+    'src_cloud': 'Online sources send a request from this machine to that service only when you press Read. Rasdix never saves a password or token, never writes anything back, and the rest of the app keeps working offline.',
+    'src_query_help_sql': 'A SELECT query. The connection is read-only where the database supports it.',
+})
+
+AR.update({
+    'src_kind_sheets': 'Google Sheet (أونلاين)',
+    'src_kind_sql': 'قاعدة بيانات SQL (أونلاين، قراءة بس)',
+    'src_kind_shopify': 'متجر Shopify (أونلاين)',
+    'src_need_sheets': 'شيت منشور على الويب (ملف، مشاركة، نشر على الويب، CSV) أو متشارك بـ«أي حد معاه الرابط يشوف». الصق الرابط.',
+    'src_need_sql': 'عنوان قاعدة البيانات يتحط في متغير بيئة اسمه RASDIX_DB_حاجة (رصدكس مبيحفظش العنوان ولا الباسورد) + استعلام SELECT. محتاج درايفر القاعدة يكون متثبت. اتجرب على SQLite بس.',
+    'src_need_shopify': 'عنوان المتجر (name.myshopify.com) و**اسم** متغير بيئة فيه توكن Admin API (RASDIX_SHOPIFY_حاجة) بصلاحية قراءة الطلبات. اتجرب على بيانات تجريبية مش متجر حقيقي. وملف الطلبات المصدّر CSV بيشتغل كملف عادي.',
+    'src_path_file': 'المسار على الجهاز',
+    'src_path_folder': 'الفولدر على الجهاز',
+    'src_path_sqlite': 'مسار ملف الـ db',
+    'src_path_sheets': 'رابط Google Sheets',
+    'src_path_sql': 'اسم متغير البيئة (RASDIX_DB_...)',
+    'src_path_shopify': 'عنوان المتجر (name.myshopify.com)',
+    'src_query_shopify': 'اسم متغير التوكن (RASDIX_SHOPIFY_...)',
+    'src_err_bad_sheet_url': 'ده مش رابط Google Sheets (https://docs.google.com/spreadsheets/...).',
+    'src_err_sheet_private': 'جوجل طلب تسجيل دخول. انشر الشيت على الويب أو شاركه بـ«أي حد معاه الرابط يشوف».',
+    'src_err_bad_var': 'اسم المتغير لازم يبدأ بـ RASDIX_DB_ (SQL) أو RASDIX_SHOPIFY_ (Shopify).',
+    'src_err_var_unset': 'متغير البيئة ده مش متظبط على الجهاز ده.',
+    'src_err_driver_missing': 'درايفر القاعدة دي مش متثبت.',
+    'src_err_bad_shop': 'اكتب عنوان المتجر بالشكل name.myshopify.com.',
+    'src_err_net_error': 'معرفتش أوصل للخدمة. اتأكد من الإنترنت والبيانات.',
+    'src_cloud': 'المصادر الأونلاين بتبعت طلب من الجهاز ده للخدمة دي لما تدوس اقرا بس. رصدكس مبيحفظش باسورد ولا توكن، ومبيكتبش حاجة في المصدر، وباقي البرنامج بيفضل شغال أوفلاين.',
+    'src_query_help_sql': 'استعلام SELECT. الاتصال للقراءة بس لو القاعدة بتدعم ده.',
 })
 
 LANG_NAMES = {"ar": "العربية", "en": "English", "fr": "Français", "es": "Español", "tr": "Türkçe"}

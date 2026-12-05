@@ -1,7 +1,7 @@
-"""Data sources that work without the internet: a file, a folder that files land in, a local SQLite database.
+"""Data sources: a file, a folder that files land in, a local SQLite database (all offline), and three optional online ones (see remote.py).
 
-Everything here reads from this machine. There is no network call anywhere in this module, and the
-SQLite connection is opened read-only, so a pasted query can never change the database.
+The first three read from this machine only, and the SQLite connection is opened read-only, so a pasted
+query can never change the database. The online kinds live in remote.py and only run when connected.
 """
 from __future__ import annotations
 
@@ -16,7 +16,8 @@ import pandas as pd
 
 from . import loader
 
-KINDS = ("file", "folder", "sqlite")
+KINDS = ("file", "folder", "sqlite", "sheets", "sql", "shopify")
+REMOTE = ("sheets", "sql", "shopify")
 EXTS = (".csv", ".xlsx", ".xlsm", ".tsv", ".txt")
 MAX_BYTES = loader.MAX_BYTES
 _WRITE_WORDS = ("insert", "update", "delete", "drop", "alter", "attach", "detach", "pragma",
@@ -69,6 +70,8 @@ def add(kind: str, path: str, query: str | None = None, label: str = "") -> dict
     if not p:
         raise ValueError("no_path")
     target = Path(p).expanduser()
+    if kind in REMOTE:
+        return _add_remote(kind, p, (query or "").strip(), label)
     if kind in ("file", "folder"):
         if not target.exists():
             raise ValueError("missing_path")
@@ -87,6 +90,33 @@ def add(kind: str, path: str, query: str | None = None, label: str = "") -> dict
     rec = {"id": _id(kind, str(target), q), "kind": kind, "path": str(target), "query": q,
            "label": (label or "").strip() or target.name, "added_at": time.strftime("%Y-%m-%d %H:%M"),
            "last_read": None, "last_rows": None}
+    rows = [r for r in _read() if r.get("id") != rec["id"]]
+    rows.append(rec)
+    _write(rows)
+    return rec
+
+
+def _add_remote(kind: str, p: str, q: str, label: str) -> dict:
+    """Sheets, SQL and Shopify: nothing secret is saved, only a link or the NAME of an environment variable."""
+    from . import remote
+    if kind == "sheets":
+        remote.sheets_url(p)
+        q = ""
+    elif kind == "sql":
+        if not remote.DB_VAR.match(p):
+            raise ValueError("bad_var")
+        if not q:
+            raise ValueError("no_query")
+        if not _is_select(q):
+            raise ValueError("write_query")
+    else:
+        if not remote.SHOP_HOST.match(p.lower()):
+            raise ValueError("bad_shop")
+        if not remote.SHOP_VAR.match(q):
+            raise ValueError("bad_var")
+    rec = {"id": _id(kind, p, q), "kind": kind, "path": p, "query": q or None,
+           "label": (label or "").strip() or (p if kind != "sheets" else "Google Sheet"),
+           "added_at": time.strftime("%Y-%m-%d %H:%M"), "last_read": None, "last_rows": None}
     rows = [r for r in _read() if r.get("id") != rec["id"]]
     rows.append(rec)
     _write(rows)
@@ -119,6 +149,8 @@ def read_source(rec: dict) -> tuple[pd.DataFrame | None, str | None]:
     """(frame, error key). Never raises: the page shows the error instead of a stack trace."""
     kind = rec.get("kind")
     target = Path(str(rec.get("path") or ""))
+    if kind in REMOTE:
+        return _read_remote(rec)
     try:
         if kind == "file":
             if not target.is_file():
@@ -154,6 +186,28 @@ def read_source(rec: dict) -> tuple[pd.DataFrame | None, str | None]:
     except Exception:
         return None, "read_error"
     return None, "bad_kind"
+
+
+def _read_remote(rec: dict) -> tuple[pd.DataFrame | None, str | None]:
+    from . import remote
+    kind, path, q = rec["kind"], str(rec.get("path") or ""), str(rec.get("query") or "")
+    try:
+        if kind == "sheets":
+            return remote.read_sheet(path), None
+        if kind == "sql":
+            if not _is_select(q):
+                return None, "write_query"
+            return remote.read_sql(path, q), None
+        return remote.read_shopify(path, q), None
+    except loader.LoadError as e:
+        return None, e.key
+    except ValueError as e:
+        return None, str(e) if str(e) in REMOTE_ERRORS else "read_error"
+    except Exception:
+        return None, "net_error"
+
+
+REMOTE_ERRORS = ("bad_sheet_url", "sheet_private", "bad_var", "var_unset", "driver_missing", "bad_query", "bad_shop")
 
 
 def refresh(sid: str) -> tuple[dict | None, pd.DataFrame | None, str | None]:

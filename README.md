@@ -28,7 +28,7 @@ Arabic (Egyptian tone), English, French, Spanish and Turkish UI, dark and light 
 
 ## Privacy
 
-- 100% local: no telemetry, no tracking, no external calls in the core app.
+- 100% local: no telemetry, no tracking, no external calls in the core app. The only network calls are the optional online sources (Google Sheet, SQL server, Shopify) and only when you connect one and press Read.
 - Uploaded files stay in the session; nothing is sent anywhere.
 - Optional LLM mode is opt-in, off by default, and sends aggregated numbers only — never raw rows.
 
@@ -41,6 +41,8 @@ python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\act
 pip install -r requirements.txt
 streamlit run app.py
 ```
+
+**Windows, no command line:** install Python 3.10+ (tick "Add python.exe to PATH"), double-click `setup.bat` once, then `run.bat`. These scripts are written but have not been run on a real Windows machine yet.
 
 Open http://localhost:8501, upload `data/sample_store.csv` (included) or your own file, and explore.
 
@@ -80,6 +82,16 @@ scripts/                Sample-data generator and page smoke tests
 tests/                  Pytest suite
 data/                   Sample datasets
 ```
+
+## Data sources
+
+File, folder and local SQLite work offline. Three online sources are optional (Sources page):
+
+- **Google Sheet**: a sheet published to the web or shared as "anyone with the link can view". Paste the link.
+- **SQL database**: put the address in an environment variable named `RASDIX_DB_<name>` (never stored by Rasdix) and give a SELECT query. For PostgreSQL or MySQL install the driver from `requirements-extra.txt`. Tested on SQLite only.
+- **Shopify**: shop address plus the name of an environment variable `RASDIX_SHOPIFY_<name>` holding an Admin API token with read access to orders. Tested on recorded sample data, not a live shop. An exported orders CSV also works as a normal file.
+
+Nothing is written back to any source and no password or token is saved.
 
 ## Limits (honest ones)
 

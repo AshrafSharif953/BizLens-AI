@@ -1599,10 +1599,16 @@ def page_sources():
         st.error(t("src_err_" + S("_src_error")))
         st.session_state["_src_error"] = None
     st.subheader(t("src_add"))
+    kind = st.selectbox(t("src_kind"), list(sources.KINDS), format_func=lambda k: t("src_kind_" + k))
+    st.caption(t("src_need_" + kind))
     with st.form("add_source"):
-        kind = st.selectbox(t("src_kind"), list(sources.KINDS), format_func=lambda k: t("src_kind_" + k))
-        path = st.text_input(t("src_path"), placeholder="\u2066/home/you/exports/sales.csv\u2069")
-        query = st.text_input(t("src_query"), help=t("src_query_help")) if kind == "sqlite" else ""
+        path = st.text_input(t("src_path_" + kind), placeholder="\u2066/home/you/exports/sales.csv\u2069" if kind in ("file", "folder", "sqlite") else "")
+        if kind in ("sqlite", "sql"):
+            query = st.text_input(t("src_query"), help=t("src_query_help" if kind == "sqlite" else "src_query_help_sql"))
+        elif kind == "shopify":
+            query = st.text_input(t("src_query_shopify"))
+        else:
+            query = ""
         label = st.text_input(t("src_label"))
         if st.form_submit_button(t("src_save"), type="primary"):
             try:

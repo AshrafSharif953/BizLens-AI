@@ -527,7 +527,7 @@ FR.update({
 FR.update({
     "nav_sources": "Sources",
     "src_title": "Sources de données",
-    "src_intro": "Branchez Rasdix sur un fichier, un dossier ou une base locale de cette machine. Rien n'est envoyé ailleurs.",
+    "src_intro": "Branchez Rasdix sur un fichier, un dossier ou une base locale de cette machine, ou en option sur une source en ligne en lecture seule qui vous appartient (Google Sheets, SQL, Shopify). Rien n'est envoyé ailleurs.",
     "src_saved": "Sources connectées",
     "src_none": "Rien de connecté pour l'instant. Ajoutez-en une ci-dessous.",
     "src_add": "Ajouter une source",
@@ -625,4 +625,29 @@ FR.update({
 
 FR.update({
     'guide_title': 'Comment utiliser Rasdix (guide court)',
+})
+
+FR.update({
+    'src_kind_sheets': 'Google Sheet (en ligne)',
+    'src_kind_sql': 'Base SQL (en ligne, lecture seule)',
+    'src_kind_shopify': 'Boutique Shopify (en ligne)',
+    'src_need_sheets': 'Une feuille publiée sur le web ou partagée à toute personne disposant du lien. Collez son lien.',
+    'src_need_sql': "L'adresse de la base dans une variable d'environnement RASDIX_DB_xxx (jamais enregistrée), plus une requête SELECT. Pilote requis. Testé sur SQLite seulement.",
+    'src_need_shopify': "Adresse de la boutique (nom.myshopify.com) et NOM d'une variable d'environnement contenant un jeton Admin API (RASDIX_SHOPIFY_xxx) en lecture des commandes. Testé sur des données d'exemple.",
+    'src_path_file': 'Chemin sur cette machine',
+    'src_path_folder': 'Dossier sur cette machine',
+    'src_path_sqlite': 'Chemin du fichier .db',
+    'src_path_sheets': 'Lien Google Sheets',
+    'src_path_sql': 'Nom de la variable (RASDIX_DB_...)',
+    'src_path_shopify': 'Adresse de la boutique (nom.myshopify.com)',
+    'src_query_shopify': 'Nom de la variable du jeton (RASDIX_SHOPIFY_...)',
+    'src_err_bad_sheet_url': "Ce n'est pas un lien Google Sheets.",
+    'src_err_sheet_private': 'Google demande une connexion. Publiez la feuille ou partagez-la par lien.',
+    'src_err_bad_var': 'Le nom doit commencer par RASDIX_DB_ ou RASDIX_SHOPIFY_.',
+    'src_err_var_unset': "Cette variable d'environnement n'est pas définie.",
+    'src_err_driver_missing': "Le pilote de cette base n'est pas installé.",
+    'src_err_bad_shop': 'Utilisez nom.myshopify.com.',
+    'src_err_net_error': 'Service injoignable.',
+    'src_cloud': "Les sources en ligne n'envoient une requête que lorsque vous appuyez sur Lire. Aucun mot de passe ni jeton n'est enregistré, rien n'est écrit dans la source.",
+    'src_query_help_sql': 'Une requête SELECT.',
 })

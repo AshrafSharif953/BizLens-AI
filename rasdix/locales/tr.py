@@ -529,7 +529,7 @@ TR.update({
 TR.update({
     "nav_sources": "Kaynaklar",
     "src_title": "Veri kaynakları",
-    "src_intro": "Rasdix'i bu makinedeki bir dosyaya, klasöre veya yerel veritabanına bağlayın. Hiçbir yere yüklenmez.",
+    "src_intro": "Rasdix'i bu makinedeki bir dosyaya, klasöre veya yerel veritabanına ya da isteğe bağlı olarak size ait salt okunur bir çevrimiçi kaynağa (Google Sheets, SQL, Shopify) bağlayın. Hiçbir yere yüklenmez.",
     "src_saved": "Bağlı kaynaklar",
     "src_none": "Henüz bağlı bir şey yok. Aşağıdan ekleyin.",
     "src_add": "Kaynak ekle",
@@ -627,4 +627,29 @@ TR.update({
 
 TR.update({
     'guide_title': 'Rasdix nasıl kullanılır (kısa rehber)',
+})
+
+TR.update({
+    'src_kind_sheets': 'Google Sheet (çevrimiçi)',
+    'src_kind_sql': 'SQL veritabanı (çevrimiçi, salt okunur)',
+    'src_kind_shopify': 'Shopify mağazası (çevrimiçi)',
+    'src_need_sheets': "Web'de yayımlanmış veya bağlantıya sahip herkesle paylaşılmış bir sayfa. Bağlantısını yapıştırın.",
+    'src_need_sql': 'Veritabanı adresi RASDIX_DB_xxx adlı bir ortam değişkeninde (asla kaydedilmez) ve bir SELECT sorgusu. Sürücü gerekir. Yalnızca SQLite ile denendi.',
+    'src_need_shopify': 'Mağaza adresi (ad.myshopify.com) ve sipariş okuma yetkili Admin API jetonunu tutan ortam değişkeninin ADI (RASDIX_SHOPIFY_xxx). Örnek veriyle denendi.',
+    'src_path_file': 'Bu makinedeki yol',
+    'src_path_folder': 'Bu makinedeki klasör',
+    'src_path_sqlite': '.db dosyasının yolu',
+    'src_path_sheets': 'Google Sheets bağlantısı',
+    'src_path_sql': 'Değişken adı (RASDIX_DB_...)',
+    'src_path_shopify': 'Mağaza adresi (ad.myshopify.com)',
+    'src_query_shopify': 'Jeton değişkeni adı (RASDIX_SHOPIFY_...)',
+    'src_err_bad_sheet_url': 'Bu bir Google Sheets bağlantısı değil.',
+    'src_err_sheet_private': 'Google giriş istedi. Sayfayı yayımlayın veya bağlantıyla paylaşın.',
+    'src_err_bad_var': 'Ad RASDIX_DB_ veya RASDIX_SHOPIFY_ ile başlamalı.',
+    'src_err_var_unset': 'Bu ortam değişkeni tanımlı değil.',
+    'src_err_driver_missing': 'Bu veritabanının sürücüsü kurulu değil.',
+    'src_err_bad_shop': 'ad.myshopify.com kullanın.',
+    'src_err_net_error': 'Servise ulaşılamadı.',
+    'src_cloud': "Çevrimiçi kaynaklar yalnızca Oku'ya bastığınızda istek gönderir. Parola veya jeton kaydedilmez, kaynağa hiçbir şey yazılmaz.",
+    'src_query_help_sql': 'Bir SELECT sorgusu.',
 })
